@@ -43,6 +43,14 @@ struct ArcSample {
     rcmodel::Result value;
     rcmodel::Drive drive;
 };
+__global__ void sample_values(size_t n,const ArcSample* samples,rcmodel::Result* values) {
+    size_t e=size_t(blockIdx.x)*blockDim.x+threadIdx.x;
+    if(e<n) values[e]=samples[e].value;
+}
+extern "C" int dsta_sample_values(size_t edges,const void* samples,rcmodel::Result* out) {
+    if(edges) sample_values<<<(2*edges+255)/256,256>>>(2*edges,static_cast<const ArcSample*>(samples),out);
+    return cudaGetLastError();
+}
 __global__ void electrical(int first, int count, int nx, int ny, int budget, int nets,
                            const int* dst, const int* slot, const Index* row, const Index* arcs,
                            const double* wires, const double* xs, const double* ys, const double* zs,
@@ -222,6 +230,63 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
         at[tags*node+i]=t;
     }
 }
+// Unbounded-by-template launch tags for exact small-design enumeration and
+// larger K studies. Sorted finite entries precede one nonfinite sentinel.
+__global__ void propagate_wide(int count,int width,int budget,const Index* nodes,const Index* row,
+        const Index* arcs,const ArcSample* samples,const double* shift,double* la,double* ea,double* ls,double* es,
+        Index* lt,Index* et,double* le,double* ee,rcmodel::Drive* lw,rcmodel::Drive* ew) {
+    int thread=blockIdx.x*blockDim.x+threadIdx.x;
+    if(thread>=2*count) return;
+    bool late=thread<count;
+    int k=late?thread:thread-count, mode=!late, cols=late&&(budget&1)?3:1;
+    int v=nodes[2*k], used=0;
+    double* at=late?la:ea; double* extra=late?le:ee; Index* tags=late?lt:et;
+    double identity=late?-INFINITY:INFINITY, slew=identity, pi=identity, reg=identity;
+    auto time=[&](int node,int rank)->double& {return rank?extra[size_t(node)*(width-1)+rank-1]:at[size_t(node)*cols];};
+    rcmodel::Drive wave{};
+    for(Index j=row[k];j<row[k+1];j++) {
+        const auto& sample=samples[2*j+mode];
+        if(!isfinite(sample.value.slew)) continue;
+        const auto* a=arcs+6*j; int src=a[0];
+        double delay=sample.value.delay+(shift?shift[a[5]]:0.);
+        if(late?sample.value.slew>slew:sample.value.slew<slew) {
+            slew=sample.value.slew;
+            if(a[2]>=0) wave=sample.drive;
+        }
+        if(cols==3) {
+            pi=fmax(pi,at[3*src+1]+delay);
+            double from=at[3*src+2];
+            if(isfinite(from)) reg=fmax(reg,(a[4] && a[4]!=-2?0.:from)+delay);
+        }
+        int limit=a[4]?1:width;
+        for(int r=0;r<limit;r++) {
+            double value=time(src,r)+delay;
+            if(!isfinite(value)) break;
+            Index label=a[4]<0?0:a[4]?a[4]:tags[size_t(src)*width+r], inserted=label;
+            for(int b=0;b<=used && b<width;b++) {
+                Index& id=tags[size_t(v)*width+b];double& t=time(v,b);
+                if(b==used) {id=label;t=value;++used;break;}
+                Index old=id;
+                if((late?value>t:value<t) || (value==t && label<id)) {
+                    double previous=t;t=value;value=previous;label=id;id=inserted;
+                    // From this point the displaced pair continues down the list.
+                    for(int q=b+1;old!=inserted && q<=used && q<width;q++) {
+                        auto& next_id=tags[size_t(v)*width+q];auto& next=time(v,q);
+                        if(q==used){next_id=label;next=value;++used;break;}
+                        old=next_id;auto prior=next;next_id=label;next=value;label=old;value=prior;
+                    }
+                    break;
+                }
+                if(old==inserted) break;
+            }
+        }
+    }
+    if(used<width) time(v,used)=identity;
+    if(!used) tags[size_t(v)*width]=0;
+    if(cols==3){at[3*v+1]=pi;at[3*v+2]=reg;}
+    (late?ls:es)[v]=isfinite(slew)?slew:0.;
+    (late?lw:ew)[v]=wave;
+}
 extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candidates,const Index* nodes,const Index* row,
          const Index* arcs,const double* wire,const double* xs,const double* ys,const double* zs,
          const Index* sizes,const double* cap,const double* ext,const double* shift,const double* coeff,
@@ -243,7 +308,11 @@ extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candi
         case 2: run(std::integral_constant<int,2>{}); break;
         case 4: run(std::integral_constant<int,4>{}); break;
         case 8: run(std::integral_constant<int,8>{}); break;
-        default: return cudaErrorInvalidValue;
+        default:
+            if(candidates<1 || !samples) return cudaErrorInvalidValue;
+            propagate_wide<<<(2*n+127)/128,128,0,stream>>>(n,candidates,budget,nodes,row,arcs,samples,shift,
+                      late_at,early_at,late_sl,early_sl,late_tags,early_tags,late_extra,early_extra,late_wave,early_wave);
+            break;
     }
     return cudaGetLastError();
 }

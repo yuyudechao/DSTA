@@ -1,0 +1,220 @@
+// First-order pullback for the hard, finite-K physical timing objective.
+// Included after Graph, Schedule and Clocks (their storage owns all views).
+#pragma once
+enum Expression { CheckClock, CheckInput, LatchOpen, Constant, PortData, PortReg, PortInput };
+struct Choice { int phase=-1, check=-1, expression=Constant; };
+struct PhaseTape {
+    const Clocks *clock=nullptr, *opposite=nullptr;
+    vector<double> at[2], sl[2], extra[2];
+    vector<I> tags[2];
+    vector<rcmodel::Result> values; // ordered arc x early/late
+};
+
+struct PhysicalPullback {
+    const Graph& g;
+    const Schedule& s;
+    const PhaseTape& tape;
+    int h, K;
+    const Clocks* clock; // CPU capture/CRPR clock cone or GPU data sweep
+    vector<double>& dload;
+    vector<double>& ddelay;
+    struct Seed { double slew=0.; map<int,double> delay; };
+    map<int,Seed,greater<int>> pending; // destination slots in reverse topological order
+
+    double slew(int v) const { return clock ? clock->time(v).slew[h] : tape.sl[h][v]; }
+    void slew_seed(int v,double w) {
+        if(w && s.slot[v]>=0) pending[s.slot[v]].slew+=w;
+    }
+    void delay_seed(int e,double w) {
+        ddelay[e]+=w;
+        if(w) pending[s.slot[g.arcs[e].d]].delay[e]+=w;
+    }
+    int slew_parent(int v) const {
+        if(clock) return clock->time(v).slew_parent[h];
+        int slot=s.slot[v], best=-1;
+        if(slot<0) return -1;
+        double extremum=h?INFINITY:-INFINITY;
+        for(I j=s.row[slot];j<s.row[slot+1];j++) {
+            double t=tape.values[2*j+h].slew;
+            if(h?t<extremum:t>extremum) {best=s.order[j]; extremum=t;}
+        }
+        return best;
+    }
+    void clock_arrival(int v,double weight) {
+        for(int e=clock->time(v).arrival_parent[h]; e>=0; e=clock->time(v).arrival_parent[h]) {
+            delay_seed(e,weight);
+            v=g.arcs[e].s;
+        }
+    }
+    // Rank >= 0 selects a retained physical launch tag. Negative ranks select
+    // a primary-input budget (-1) or a register budget excluding latency (-2).
+    double arrival(int v,int rank) const {
+        int cols=(!h && g.cfg.budget)?3:1;
+        if(rank<=0) return tape.at[h][cols*v-rank];
+        return tape.extra[h][(K-1)*v+rank-1];
+    }
+    void path(int v,int rank,double weight) {
+        while(s.slot[v]>=0) {
+            int slot=s.slot[v], winner=-1, parent_rank=0;
+            I wanted=rank<0?0:tape.tags[h][K*v+rank];
+            double best=h?INFINITY:-INFINITY;
+            for(I j=s.row[slot];j<s.row[slot+1];j++) {
+                int e=s.order[j]; const auto& a=g.arcs[e];
+                const auto sample=tape.values[2*j+h];
+                if(!isfinite(sample.slew)) continue;
+                double delay=sample.delay+g.arc_shift(e);
+                int width=(a.launch || g.pins[a.s/2].inst<0 || rank<0)?1:K;
+                for(int k=0;k<width;k++) {
+                    int r=rank<0?rank:k;
+                    double at=arrival(a.s,r);
+                    if(!isfinite(at)) continue;
+                    I tag=a.launch?tape.clock->id[a.s]:tape.tags[h][K*a.s+k];
+                    if(rank>=0 && tag!=wanted) continue;
+                    double value=(a.launch && r==-2?0.:at)+delay;
+                    if(h?value<best:value>best) {best=value; winner=e; parent_rank=r;}
+                }
+            }
+            require(winner>=0,"Cannot reconstruct retained native launch");
+            const auto& arc=g.arcs[winner];
+            delay_seed(winner,weight);
+            if(rank==-2 && arc.launch) break;
+            rank=parent_rank; v=arc.s;
+        }
+    }
+    rcmodel::Result evaluate_gate(int e,double input,double cap_delta,rcmodel::Drive& drive) const {
+        const auto& a=g.arcs[e]; int rf=a.d%2, n=g.nets.size(), lane=(2*h+rf)*n+a.net;
+        const double* th=g.thresholds(a.d/2).data()+5*rf;
+        auto lookup=[&](double c) {
+            return rcmodel::Result{g.tech.tables[a.t].value(input,c),max(0.,g.tech.tables[a.st].value(input,c))};
+        };
+        return rcmodel::cell(lookup,g.caps[lane]+cap_delta,g.caps[4*n+lane],g.caps[8*n+lane],
+                             th[0],th[1],th[2],th[3],drive);
+    }
+    // For a wire, differentiate the receiver waveform *composed* with its
+    // driving arc. This carries poles, ramp width and threshold time through
+    // the sweep, including when the delay and slew predecessor differ.
+    void local(int e,double wd,double ws) {
+        const auto& a=g.arcs[e];
+        int gate=a.t>=0?e:slew_parent(a.s);
+        if(gate<0) return; // primary-input waveform is a fixed boundary
+        const auto& driver=g.arcs[gate];
+        int n=g.nets.size(), lane=(2*h+driver.d%2)*n+driver.net;
+        double tr=slew(driver.s);
+        auto eval=[&](double input,double delta) {
+            rcmodel::Drive wave{};
+            auto value=evaluate_gate(gate,input,delta,wave);
+            if(gate!=e) {
+                const double* th=g.thresholds(a.s/2).data()+5*(a.d%2);
+                value=rcmodel::wire(value.slew,h?a.early_wire:a.wire,th[0],th[1],th[2],th[3],false,wave);
+                auto [scale, shift]=g.receiver_scale(a.s,a.d);
+                value.delay+=shift*value.slew; value.slew*=scale;
+            }
+            return value;
+        };
+        auto vjp=[&](rcmodel::Result plus,rcmodel::Result minus,double span) {
+            return (wd*(plus.delay-minus.delay)+ws*(plus.slew-minus.slew))/span;
+        };
+        double dx=1.e-5*max(1.,abs(tr)), dxm=min(dx,max(0.,tr));
+        double dy=1.e-5*max(1.,g.caps[lane]), dym=min(dy,max(0.,g.caps[lane]-g.caps[4*n+lane]));
+        if(s.slot[driver.s]>=0)
+            slew_seed(driver.s,vjp(eval(tr+dx,0.),eval(tr-dxm,0.),dx+dxm));
+        dload[driver.net]+=vjp(eval(tr,dy),eval(tr,-dym),dy+dym);
+    }
+    void finish() {
+        while(!pending.empty()) {
+            auto entry=pending.extract(pending.begin());
+            int slot=entry.key(),v=s.nodes[2*slot]; auto& seed=entry.mapped();
+            int st=seed.slew?slew_parent(v):-1;
+            if(st>=0) seed.delay.try_emplace(st,0.);
+            for(auto [e,wd]:seed.delay)
+                if(wd || (e==st && seed.slew)) local(e,wd,e==st?seed.slew:0.);
+        }
+    }
+};
+
+py::dict reverse_native(const Graph& g,const Schedule& s,int K,const vector<PhaseTape>& phases,
+                        const vector<Choice> (&choices)[2],const vector<double> (&slack)[2]) {
+    vector<double> dc[2],dd[2];
+    for(int check=0;check<2;check++) {
+        dc[check].resize(g.nets.size()); dd[check].resize(g.arcs.size());
+        vector<vector<int>> active(phases.size());
+        int worst=-1;
+        for(int pin=0;pin<int(g.pins.size());pin++) {
+            int v=2*pin+(slack[check][2*pin+1]<slack[check][2*pin]);
+            if(slack[check][v]>=0.) continue;
+            if(g.cfg.objective=="tns") active[choices[check][v].phase].push_back(v);
+            else if(worst<0 || slack[check][v]<slack[check][worst]) worst=v;
+        }
+        if(worst>=0) active[choices[check][worst].phase].push_back(worst);
+        for(size_t i=0;i<phases.size();i++) {
+            if(active[i].empty()) continue;
+            const auto& p=phases[i]; int h=check, other=1-h;
+            PhysicalPullback data{g,s,p,h,K,nullptr,dc[h],dd[h]}, capture_data{g,s,p,other,K,nullptr,dc[h],dd[h]};
+            PhysicalPullback same{g,s,p,other,K,p.clock,dc[h],dd[h]}, opp{g,s,p,other,K,p.opposite,dc[h],dd[h]};
+            double sign=h?1.:-1.;
+            for(int v:active[i]) {
+                const Choice& choice=choices[h][v];
+                int expr=choice.expression;
+                if(expr==Constant) continue;
+                if(expr==PortData || expr==PortInput || expr==PortReg) {
+                    data.path(v,expr==PortData?0:expr==PortInput?-1:-2,sign);
+                    continue;
+                }
+                const auto& c=g.checks[choice.check];
+                int ck=expr==LatchOpen ? c.ck^1 : c.ck;
+                auto& clock=p.clock->reachable[ck]?same:opp;
+                if(expr!=LatchOpen && c.tab>=0) {
+                    const auto& table=g.tech.tables[c.tab];
+                    double x=data.slew(v),y=clock.slew(ck);
+                    // NLDM is bilinear within each grid cell, including extrapolation.
+                    size_t a=clamp<int>(upper_bound(table.x.begin(),table.x.end(),x)-table.x.begin()-1,0,table.x.size()-2);
+                    size_t b=clamp<int>(upper_bound(table.y.begin(),table.y.end(),y)-table.y.begin()-1,0,table.y.size()-2);
+                    data.slew_seed(v,-(table.value(table.x[a+1],y)-table.value(table.x[a],y))/(table.x[a+1]-table.x[a]));
+                    clock.slew_seed(ck,-(table.value(x,table.y[b+1])-table.value(x,table.y[b]))/(table.y[b+1]-table.y[b]));
+                }
+                if(expr==CheckInput) {data.path(v,-1,-1.); continue;}
+                clock.clock_arrival(ck,-sign);
+                int best_rank=0,common=-1;
+                double best=h?INFINITY:-INFINITY;
+                for(int rank=0;rank<K;rank++) {
+                    double at=data.arrival(v,rank);
+                    if(!isfinite(at)) break;
+                    int a=p.tags[h][K*v+rank],b=p.clock->id[c.ck],last=-1;
+                    for(int j=0;j<p.clock->depth;j++) {
+                        int node=p.clock->paths[a*p.clock->depth+j];
+                        if(node<0 || node!=p.clock->paths[b*p.clock->depth+j]) break;
+                        last=node;
+                    }
+                    double credit=last<0?0.:abs(data.arrival(last,0)-capture_data.arrival(last,0));
+                    double corrected=at+sign*credit;
+                    if(h?corrected<best:corrected>best) {best=corrected;best_rank=rank;common=last;}
+                }
+                data.path(v,best_rank,sign);
+                if(common>=0) {
+                    double diff=data.arrival(common,0)-capture_data.arrival(common,0);
+                    double w=(diff>0.)-(diff<0.);
+                    if(w) {data.path(common,0,w);capture_data.path(common,0,-w);}
+                }
+            }
+            data.finish(); capture_data.finish(); same.finish(); opp.finish();
+        }
+    }
+    py::dict out;
+    vector<string> nets,src,dst;
+    vector<int> edge_ids,src_rf,dst_rf;
+    vector<double> load[2],delay[2];
+    for(size_t i=0;i<g.nets.size();i++) if(dc[0][i] || dc[1][i]) {
+        nets.emplace_back(g.nets[i].name);
+        for(int h=0;h<2;h++) load[h].push_back(dc[h][i]);
+    }
+    for(size_t i=0;i<g.arcs.size();i++) if(dd[0][i] || dd[1][i]) {
+        auto& a=g.arcs[i];
+        edge_ids.push_back(i);src.emplace_back(g.name(a.s/2));dst.emplace_back(g.name(a.d/2));
+        src_rf.push_back(a.s%2);dst_rf.push_back(a.d%2);
+        for(int h=0;h<2;h++) delay[h].push_back(dd[h][i]);
+    }
+    out["net_names"]=nets;out["edge_ids"]=edge_ids;out["src_pin"]=src;out["dst_pin"]=dst;
+    out["src_rf"]=src_rf;out["dst_rf"]=dst_rf;out["setup_dload"]=load[0];out["hold_dload"]=load[1];
+    out["setup_ddelay"]=delay[0];out["hold_ddelay"]=delay[1];
+    return out;
+}

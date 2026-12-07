@@ -28,7 +28,7 @@ KERNEL = SRC.with_name('design_forward.cu')
 
 
 def binary():
-    version = sha256(SRC.read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
+    version = sha256(SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
     return ROOT/'cache'/f'_native_design_{version}.so'
 
 
@@ -101,8 +101,14 @@ def try_main(argv):
     parser.add_argument('--device', default='auto')
     parser.add_argument('--scene', default='TC')
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
-    parser.add_argument('--candidates', type=int, default=4)
+    parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=4)
     parser.add_argument('--endpoints', type=Path)
+    parser.add_argument('--physical-gradients', type=Path, metavar='SPARSE.npz')
+    parser.add_argument('--objective', choices=('wns','tns'),default='wns')
+    parser.add_argument('--load',action='append',nargs=2,default=[])
+    parser.add_argument('--native-edge-delay',action='append',nargs=2,default=[])
+    parser.add_argument('--output-load', type=float)
+    parser.add_argument('--input-slew', type=float)
     parser.add_argument('--trace-pins', type=Path)
     parser.add_argument('--electrical', choices=('node','edge','merged'), default='edge')
     parser.add_argument('--profile', action='store_true')
@@ -113,7 +119,7 @@ def try_main(argv):
     options, rest = parser.parse_known_args(argv)
     if rest or not options.design or options.device == 'cpu' or not binary().exists():
         return False
-    if options.candidates not in (1, 2, 4, 8) or options.workers < 1:
+    if options.candidates < 0 or options.workers < 1:
         return False
     if options.device not in ('auto', 'cuda') and not options.device.startswith('cuda:'):
         return False
@@ -139,6 +145,22 @@ def try_main(argv):
         tech, hit = technology(lefs, libs, Path(folder), options.workers)
     tech_seconds = perf_counter()-tech_start
     config = asdict(constraints)
+    if options.physical_gradients and options.electrical != 'edge':
+        parser.error('physical gradients require edge-parallel electrical propagation')
+    for key, values, convert in [('load_delta',options.load,str),('arc_delta',options.native_edge_delay,int)]:
+        changes = {}
+        for name,value in values:
+            number=float(value)
+            if not np.isfinite(number): parser.error('non-finite electrical perturbation')
+            name=convert(name)
+            changes[name]=changes.get(name,0.)+number
+        config[key]=changes
+    if options.physical_gradients:
+        config["objective"]=options.objective
+    for opt, key in [(options.output_load,'output_load'),(options.input_slew,'input_slew')]:
+        if opt is not None:
+            if not np.isfinite(opt) or opt<0: parser.error('invalid electrical boundary')
+            config[key]=opt
     config["profile"] = options.profile
     if options.trace_pins:
         config["trace_pins"] = set(options.trace_pins.read_text().splitlines())
@@ -151,6 +173,10 @@ def try_main(argv):
         index = int(options.device.split(':')[1]) if ':' in options.device else 0
         metrics = native.run(str(net), tech, config, wire_rc,
                              options.workers, options.candidates, index, str(path) if path else '')
+        if options.physical_gradients:
+            with options.physical_gradients.open('wb') as stream:
+                np.savez_compressed(stream, **metrics.pop('gradients'))
+            metrics['gradient_model']='native_hard_active_path'
         if options.trace_pins:
             for record in metrics['trace']:
                 for key, value in record.items():
@@ -163,7 +189,7 @@ def try_main(argv):
     if options.profile:
         metrics['profile']['technology_s'] = tech_seconds
     metrics.update(scene=options.scene, clock_period_ps=constraints.period, state='independent', device='cuda',
-                   kernel='cuda_fused', launch_candidates=options.candidates, cache_hit=False,
+                   kernel='cuda_fused', cache_hit=False,
                    technology_cache_hit=hit, runtime_seconds=perf_counter() - start)
     print(json.dumps(metrics, indent=2, allow_nan=False))
     return True
