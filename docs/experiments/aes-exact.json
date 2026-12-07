@@ -1,0 +1,94 @@
+{
+  "comparison": {
+    "setup": {
+      "edges": 1382,
+      "max_abs_ps": 0.0,
+      "different": 0
+    },
+    "hold": {
+      "edges": 1382,
+      "max_abs_ps": 0.0,
+      "different": 0
+    }
+  },
+  "runs": [
+    {
+      "profile": {
+        "def_s": 0.032115179,
+        "rc_s": 0.074165324,
+        "h2d_s": 0.010688602000000002,
+        "d2h_s": 0.001562659,
+        "forward_s": 0.042070759,
+        "endpoint_s": 0.000460387,
+        "clocks_s": 0.016051573,
+        "technology_s": 0.1553700849181041
+      },
+      "launch_candidates": 4,
+      "timing": {
+        "setup": {
+          "wns_ps": -257.1630238822225,
+          "tns_ps": -39155.12916203843,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.6240333001740215,
+          "tns_ps": -88.72017471354302,
+          "endpoint_edges": 1382
+        }
+      },
+      "pins": 52205,
+      "nets": 15846,
+      "rf_arcs": 193288,
+      "endpoint_pins": 691,
+      "build_seconds": 0.305663821,
+      "propagate_and_gradient_seconds": 0.08279042,
+      "scene": "TC",
+      "clock_period_ps": 308.0,
+      "state": "independent",
+      "device": "cuda",
+      "kernel": "cuda_fused",
+      "cache_hit": false,
+      "technology_cache_hit": true,
+      "runtime_seconds": 0.581099504022859
+    },
+    {
+      "profile": {
+        "def_s": 0.032861458,
+        "rc_s": 0.065058406,
+        "h2d_s": 0.12941121700000002,
+        "d2h_s": 0.003117092,
+        "forward_s": 0.082799886,
+        "endpoint_s": 0.002304797,
+        "clocks_s": 0.010989893,
+        "technology_s": 0.16889440501108766
+      },
+      "launch_candidates": 563,
+      "timing": {
+        "setup": {
+          "wns_ps": -257.1630238822225,
+          "tns_ps": -39155.12916203843,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.6240333001740215,
+          "tns_ps": -88.72017471354302,
+          "endpoint_edges": 1382
+        }
+      },
+      "pins": 52205,
+      "nets": 15846,
+      "rf_arcs": 193288,
+      "endpoint_pins": 691,
+      "build_seconds": 0.293951268,
+      "propagate_and_gradient_seconds": 0.63722684,
+      "scene": "TC",
+      "clock_period_ps": 308.0,
+      "state": "independent",
+      "device": "cuda",
+      "kernel": "cuda_fused",
+      "cache_hit": false,
+      "technology_cache_hit": true,
+      "runtime_seconds": 1.168139771092683
+    }
+  ]
+}

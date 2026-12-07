@@ -1,0 +1,74 @@
+{
+  "aes": {
+    "warmup_s": [
+      0.6279891899321228,
+      0.3663901580730453
+    ],
+    "evaluate_backward_s": [
+      [
+        0.5324137039715424,
+        0.2662335520144552
+      ],
+      [
+        0.4987617559963837,
+        0.2709588148863986
+      ],
+      [
+        0.5096061580115929,
+        0.28016427892725915
+      ]
+    ],
+    "timing": {
+      "setup": {
+        "wns_ps": -268.4305714758672,
+        "tns_ps": -42806.325896995906
+      },
+      "hold": {
+        "wns_ps": -8.446173900576774,
+        "tns_ps": -359.3089986805173
+      }
+    }
+  },
+  "aes/scan": {
+    "error": "These SDC constraints require the native CUDA inference backend. Build it using python -m dsta.design_cuda and use the default design analysis."
+  },
+  "jpeg": {
+    "warmup_s": [
+      0.9637570719933137,
+      0.6021907611284405
+    ],
+    "evaluate_backward_s": [
+      [
+        0.8516195879783481,
+        0.49831796798389405
+      ],
+      [
+        0.7964221369475126,
+        0.45476132398471236
+      ],
+      [
+        0.7927283890312538,
+        0.44924792903475463
+      ]
+    ],
+    "timing": {
+      "setup": {
+        "wns_ps": -454.57111973915573,
+        "tns_ps": -252689.19342911258
+      },
+      "hold": {
+        "wns_ps": -4.423838086641727,
+        "tns_ps": -115.74334257914879
+      }
+    }
+  },
+  "jpeg/scan": {
+    "error": "These SDC constraints require the native CUDA inference backend. Build it using python -m dsta.design_cuda and use the default design analysis."
+  },
+  "nyuzi": {
+    "error": "These SDC constraints require the native CUDA inference backend. Build it using python -m dsta.design_cuda and use the default design analysis."
+  },
+  "coralnpu": {
+    "error": "These SDC constraints require the native CUDA inference backend. Build it using python -m dsta.design_cuda and use the default design analysis."
+  }
+}

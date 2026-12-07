@@ -1,0 +1,74 @@
+{
+  "aes": {
+    "setup": {
+      "count": 1382,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 1382,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  },
+  "aes/scan": {
+    "setup": {
+      "count": 1390,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 1390,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  },
+  "jpeg": {
+    "setup": {
+      "count": 8897,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 8780,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  },
+  "jpeg/scan": {
+    "setup": {
+      "count": 8905,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 8780,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  },
+  "nyuzi": {
+    "setup": {
+      "count": 89778,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 81988,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  },
+  "coralnpu": {
+    "setup": {
+      "count": 260101,
+      "different": 0,
+      "max_abs_ps": 0.0
+    },
+    "hold": {
+      "count": 258858,
+      "different": 0,
+      "max_abs_ps": 0.0
+    }
+  }
+}

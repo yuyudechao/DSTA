@@ -1,0 +1,386 @@
+{
+  "aes": {
+    "samples": {
+      "dsta": [
+        0.9253689059987664
+      ],
+      "opensta": [
+        6.235522498958744
+      ]
+    },
+    "median_s": {
+      "dsta": 0.9253689059987664,
+      "opensta": 6.235522498958744
+    },
+    "first_import_s": 1.4973302899161354,
+    "speedup": 6.738418006631246,
+    "errors": {
+      "setup": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.15490715324662477,
+        "p99_ps": 0.18897285996808896,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.037556194374408686,
+        "max_ps": 0.42592407439400404,
+        "worst_pin": "sa23_sr\\[7\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -240.22185718458132,
+        "worst_reference_ps": -239.79593311018732
+      },
+      "hold": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.03375387305938205,
+        "p99_ps": 0.06785802000328317,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.011890612243022545,
+        "max_ps": 0.09499076534201834,
+        "worst_pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 74.2399864640304,
+        "worst_reference_ps": 74.14499569868838
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -257.1630238822225,
+        "tns_ps": -39155.12916203843,
+        "endpoint_edges": 1382
+      },
+      "hold": {
+        "wns_ps": -6.6240333001740215,
+        "tns_ps": -88.72017471354302,
+        "endpoint_edges": 1382
+      }
+    },
+    "opensta_wns_tns": [
+      -257.16792584340453,
+      -39144.44590691346,
+      -6.625172632723775,
+      -89.02339976302187
+    ]
+  },
+  "aes/scan": {
+    "samples": {
+      "dsta": [
+        1.0154705460881814
+      ],
+      "opensta": [
+        6.909111646935344
+      ]
+    },
+    "median_s": {
+      "dsta": 1.0154705460881814,
+      "opensta": 6.909111646935344
+    },
+    "first_import_s": 1.531105682021007,
+    "speedup": 6.803852335797212,
+    "errors": {
+      "setup": {
+        "compared": 1390,
+        "rf_samples": 1390,
+        "p95_ps": 0.09893685276937131,
+        "p99_ps": 0.19270419982937215,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.02731214423448074,
+        "max_ps": 0.430853773113256,
+        "worst_pin": "sa23_sr\\[7\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -265.1968961968718,
+        "worst_reference_ps": -264.76604242375856
+      },
+      "hold": {
+        "compared": 1390,
+        "rf_samples": 1390,
+        "p95_ps": 0.035261432485423676,
+        "p99_ps": 0.06749865697758466,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.01419017915511008,
+        "max_ps": 0.10510451594548442,
+        "worst_pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 86.79595345980552,
+        "worst_reference_ps": 86.69084894386003
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -286.65088331653715,
+        "tns_ps": -44253.07910164123,
+        "endpoint_edges": 1390
+      },
+      "hold": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "endpoint_edges": 1390
+      }
+    },
+    "opensta_wns_tns": [
+      -286.2267922676409,
+      -44244.72521691314,
+      4.262826203138559,
+      0.0
+    ]
+  },
+  "jpeg": {
+    "samples": {
+      "dsta": [
+        1.3815176960779354
+      ],
+      "opensta": [
+        13.265541940927505
+      ]
+    },
+    "median_s": {
+      "dsta": 1.3815176960779354,
+      "opensta": 13.265541940927505
+    },
+    "first_import_s": 1.9708424450363964,
+    "speedup": 9.602151299681331,
+    "errors": {
+      "setup": {
+        "compared": 8897,
+        "rf_samples": 8897,
+        "p95_ps": 0.1985372486143432,
+        "p99_ps": 0.4888569534847296,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.1637469717277791,
+        "max_ps": 12.968531475619784,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_5.macu.mult_res\\[15\\]$_DFFE_PP_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -324.2669629524339,
+        "worst_reference_ps": -311.29843147681413
+      },
+      "hold": {
+        "compared": 8780,
+        "rf_samples": 8780,
+        "p95_ps": 0.016207413403720405,
+        "p99_ps": 0.0335220753139763,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.006301077236047635,
+        "max_ps": 0.13341574507384735,
+        "worst_pin": "fdct_zigzag.dct_mod.ddin\\[7\\]$_DFFE_PN0P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 164.95231038855528,
+        "worst_reference_ps": 164.81889464348143
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -442.9086184365908,
+        "tns_ps": -235004.18312240258,
+        "endpoint_edges": 8897
+      },
+      "hold": {
+        "wns_ps": -4.990175456399649,
+        "tns_ps": -110.69045625403568,
+        "endpoint_edges": 8780
+      }
+    },
+    "opensta_wns_tns": [
+      -442.72713273230124,
+      -234529.55133507203,
+      -4.9799192547439475,
+      -111.01691788084622
+    ]
+  },
+  "jpeg/scan": {
+    "samples": {
+      "dsta": [
+        1.4535870699910447
+      ],
+      "opensta": [
+        16.803340033977292
+      ]
+    },
+    "median_s": {
+      "dsta": 1.4535870699910447,
+      "opensta": 16.803340033977292
+    },
+    "first_import_s": 2.425247994950041,
+    "speedup": 11.559912977267206,
+    "errors": {
+      "setup": {
+        "compared": 8905,
+        "rf_samples": 8905,
+        "p95_ps": 0.2056672878208388,
+        "p99_ps": 0.4252663467175841,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.1639251718720115,
+        "max_ps": 12.947546651394873,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_5.macu.mult_res\\[15\\]$_DFFE_PP_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -331.8981903254379,
+        "worst_reference_ps": -318.950643674043
+      },
+      "hold": {
+        "compared": 8780,
+        "rf_samples": 8780,
+        "p95_ps": 0.01859710884889942,
+        "p99_ps": 0.04689821458790505,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.008044130575866074,
+        "max_ps": 0.12737612863512027,
+        "worst_pin": "fdct_zigzag.dct_mod.ddin\\[7\\]$_DFFE_PN0P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 164.963062895364,
+        "worst_reference_ps": 164.83568676672888
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -455.09121941988496,
+        "tns_ps": -244763.29761398822,
+        "endpoint_edges": 8905
+      },
+      "hold": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "endpoint_edges": 8780
+      }
+    },
+    "opensta_wns_tns": [
+      -454.90389233293627,
+      -244285.35994047706,
+      4.6347370386001785,
+      0.0
+    ]
+  },
+  "nyuzi": {
+    "samples": {
+      "dsta": [
+        5.817339814035222
+      ],
+      "opensta": [
+        63.177430354990065
+      ]
+    },
+    "median_s": {
+      "dsta": 5.817339814035222,
+      "opensta": 63.177430354990065
+    },
+    "first_import_s": 6.534218322951347,
+    "speedup": 10.860192523490694,
+    "errors": {
+      "setup": {
+        "compared": 89778,
+        "rf_samples": 89778,
+        "p95_ps": 0.4405559920703623,
+        "p99_ps": 0.6015310923831084,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.1443145641213635,
+        "max_ps": 10.765826547628876,
+        "worst_pin": "u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen\\[5\\].sram_dirty_flags.sram/w0_addr_in[3]",
+        "worst_rf": 1,
+        "worst_dsta_ps": 436.7963707237436,
+        "worst_reference_ps": 426.03054417611474
+      },
+      "hold": {
+        "compared": 81988,
+        "rf_samples": 81988,
+        "p95_ps": 0.07320626884466316,
+        "p99_ps": 0.19404576440711355,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.015506326428287087,
+        "max_ps": 6.696491658452558,
+        "worst_pin": "u_nyuzi.l2_cache.l2_cache_arb_stage.l2a_request\\[528\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 63.209841214039514,
+        "worst_reference_ps": 56.513349555586956
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -737.3097553161292,
+        "tns_ps": -2464567.1957316045,
+        "endpoint_edges": 89778
+      },
+      "hold": {
+        "wns_ps": -45.33479235923755,
+        "tns_ps": -263176.01973401126,
+        "endpoint_edges": 81988
+      }
+    },
+    "opensta_wns_tns": [
+      -736.9834742476655,
+      -2463204.737068736,
+      -45.35505304659182,
+      -263215.0994941185
+    ]
+  },
+  "coralnpu": {
+    "samples": {
+      "dsta": [
+        21.86922588897869
+      ],
+      "opensta": [
+        285.2795874660369
+      ]
+    },
+    "median_s": {
+      "dsta": 21.86922588897869,
+      "opensta": 285.2795874660369
+    },
+    "first_import_s": 22.624633986037225,
+    "speedup": 13.044795865856763,
+    "errors": {
+      "setup": {
+        "compared": 260101,
+        "rf_samples": 260101,
+        "p95_ps": 3.774828799165789,
+        "p99_ps": 3.9406184602157737,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.5337494583439087,
+        "max_ps": 10.312783502864477,
+        "worst_pin": "instantiatedModules_1_2.tl_to_spi_bulk_q.sink.io_deq_bits_deq_bits_reg.io_q\\[37\\]$_DFFE_PP_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 17434.53278459025,
+        "worst_reference_ps": 17444.845568093115
+      },
+      "hold": {
+        "compared": 258858,
+        "rf_samples": 258858,
+        "p95_ps": 2.331708358464854,
+        "p99_ps": 2.5114487935093566,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.18416741063533562,
+        "max_ps": 4.5713677433361966,
+        "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_alu_rs.dataout\\[817\\]$_DFFE_PP_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 70.6994152256307,
+        "worst_reference_ps": 66.1280474822945
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -1573.5241628752688,
+        "tns_ps": -10027795.326431304,
+        "endpoint_edges": 260101
+      },
+      "hold": {
+        "wns_ps": -25.895032662740714,
+        "tns_ps": -345138.0959790745,
+        "endpoint_edges": 258858
+      }
+    },
+    "opensta_wns_tns": [
+      -1573.2029012838211,
+      -10020609.806815628,
+      -25.8908450234685,
+      -345587.9777902737
+    ]
+  }
+}

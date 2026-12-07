@@ -1,0 +1,102 @@
+{
+  "BC": {
+    "timing": {
+      "setup": {
+        "wns_ps": -179.75774749277045,
+        "tns_ps": -28105.597273460615,
+        "endpoint_edges": 1382
+      },
+      "hold": {
+        "wns_ps": -17.521272352787253,
+        "tns_ps": -1631.1572287837046,
+        "endpoint_edges": 1382
+      }
+    },
+    "errors": {
+      "setup": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.08277834102154746,
+        "p99_ps": 0.19353600541943877,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.0321035086852583,
+        "max_ps": 0.5517253828456603,
+        "worst_pin": "sa30_sr\\[3\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -132.29864431276596,
+        "worst_reference_ps": -131.7469189299203
+      },
+      "hold": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.035878307678396504,
+        "p99_ps": 0.07353081851853968,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.012119439335181883,
+        "max_ps": 0.11381668965254477,
+        "worst_pin": "u0.w\\[3\\]\\[10\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 53.17813749325767,
+        "worst_reference_ps": 53.29195418291022
+      }
+    },
+    "opensta": [
+      -179.72251464826172,
+      -28096.684090428425,
+      -17.52326062032239,
+      -1632.512458549229
+    ]
+  },
+  "WC": {
+    "timing": {
+      "setup": {
+        "wns_ps": -406.59759311509066,
+        "tns_ps": -58563.24586335834,
+        "endpoint_edges": 1382
+      },
+      "hold": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "endpoint_edges": 1382
+      }
+    },
+    "errors": {
+      "setup": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.20944263994932447,
+        "p99_ps": 0.3568470627343093,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.05756563583222984,
+        "max_ps": 2.679498392440223,
+        "worst_pin": "sa02_sr\\[0\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": -321.12243707732216,
+        "worst_reference_ps": -318.44293868488194
+      },
+      "hold": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.05321617462907967,
+        "p99_ps": 0.0755247808288691,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.016941781444177715,
+        "max_ps": 0.09648400297888315,
+        "worst_pin": "u0.w\\[3\\]\\[29\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": 155.6222039411941,
+        "worst_reference_ps": 155.71868794417298
+      }
+    },
+    "opensta": [
+      -406.51004784564293,
+      -58541.232306197344,
+      3.508790480388768,
+      0.0
+    ]
+  }
+}

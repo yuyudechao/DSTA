@@ -1,0 +1,91 @@
+{
+  "python": "3.11.9 (main, Apr 19 2024, 16:48:06) [GCC 11.2.0]",
+  "python_platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "torch": "2.0.1",
+  "numpy": "1.26.4",
+  "cuda_runtime": "11.8",
+  "gpus": [
+    "NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04",
+    "NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04",
+    "NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04"
+  ],
+  "compile": [
+    "Cuda compilation tools, release 12.0, V12.0.140",
+    "Build cuda_12.0.r12.0/compiler.32267302_0"
+  ],
+  "counters": "ERR_NVGPUCTRPERM",
+  "cpu_model": "Intel Xeon Gold 6146",
+  "baseline_commit": "9cde49c",
+  "instrumented_baseline": "0bddd15",
+  "adjoint_commit": "80f6fac",
+  "profiled_native": "a948476",
+  "openroad": "8443f6ff39",
+  "opensta": "e983e15b2cb346badf8f23725fd3914d25312c44",
+  "jpeg_cprofile": {
+    "baseline": {
+      "process_profile_s": 1.6371414110000029,
+      "_find_and_load": {
+        "own_s": 0.001129924,
+        "inclusive_s": 0.171292528
+      },
+      "technology": {
+        "own_s": 0.0010419350000000001,
+        "inclusive_s": 0.157602304
+      },
+      "try_main": {
+        "own_s": 0.000219702,
+        "inclusive_s": 1.463115484
+      },
+      "<built-in method _native_design.run>": {
+        "own_s": 1.196567756,
+        "inclusive_s": 1.196567756
+      }
+    },
+    "optimized": {
+      "process_profile_s": 1.2087652159999982,
+      "_find_and_load": {
+        "own_s": 0.00109202,
+        "inclusive_s": 0.162998161
+      },
+      "inputs": {
+        "own_s": 9.7354e-05,
+        "inclusive_s": 0.161604287
+      },
+      "technology": {
+        "own_s": 0.00045947900000000005,
+        "inclusive_s": 0.155141031
+      },
+      "try_main": {
+        "own_s": 0.0007624950000000001,
+        "inclusive_s": 1.044608428
+      },
+      "<built-in method _native_design.run>": {
+        "own_s": 0.741572097,
+        "inclusive_s": 0.741572097
+      }
+    }
+  },
+  "nominal_port_probe": [
+    "STATUS read_sdc 2.0000000072549875e-15",
+    "STATUS set_mode 2.0000000072549875e-15",
+    "STATUS define_scene 0.0",
+    "STATUS set_scene 0.0",
+    "STATUS end 0.0",
+    "STATUS set_load 2.0000000072549875e-15",
+    "STATUS final_mode 2.0000000072549875e-15"
+  ],
+  "corrected_port_probe": [
+    "PORT_CAP min 2.0000000072549873 fF",
+    "PORT_CAP max 2.0000000072549873 fF"
+  ],
+  "clean_rebuild_wall_s": {
+    "baseline": {
+      "lib": 0.26,
+      "native": 32.08
+    },
+    "optimized": {
+      "lib": 0.24,
+      "native": 41.37
+    }
+  }
+}

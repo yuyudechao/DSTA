@@ -1,0 +1,374 @@
+{
+  "aes": {
+    "samples": {
+      "dsta": [
+        1.1283489160705358
+      ],
+      "opensta": [
+        6.508747223066166
+      ]
+    },
+    "median_s": {
+      "dsta": 1.1283489160705358,
+      "opensta": 6.508747223066166
+    },
+    "first_import_s": 1.795258468016982,
+    "speedup": 5.7683816861656725,
+    "errors": {
+      "setup": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.16956363283314035,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.07374574797398968,
+        "max_ps": 6.635807607354593,
+        "worst_pin": "sa23_sr\\[6\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -262.5994467803726,
+        "worst_reference_ps": -255.963639173018
+      },
+      "hold": {
+        "compared": 1382,
+        "rf_samples": 1382,
+        "p95_ps": 0.03375387305938205,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.011890612243022545,
+        "max_ps": 0.09499076534201834,
+        "worst_pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 74.2399864640304,
+        "worst_reference_ps": 74.14499569868838
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -262.5994467803726,
+        "tns_ps": -39188.51290491644,
+        "endpoint_edges": 1382
+      },
+      "hold": {
+        "wns_ps": -6.6240333001740215,
+        "tns_ps": -88.72017471354302,
+        "endpoint_edges": 1382
+      }
+    },
+    "opensta_wns_tns": [
+      -257.16792584340453,
+      -39144.44590691346,
+      -6.625172632723775,
+      -89.02339976302187
+    ]
+  },
+  "aes/scan": {
+    "samples": {
+      "dsta": [
+        1.1135495259659365
+      ],
+      "opensta": [
+        6.999757043085992
+      ]
+    },
+    "median_s": {
+      "dsta": 1.1135495259659365,
+      "opensta": 6.999757043085992
+    },
+    "first_import_s": 1.7706871619448066,
+    "speedup": 6.285986280685746,
+    "errors": {
+      "setup": {
+        "compared": 1390,
+        "rf_samples": 1390,
+        "p95_ps": 0.10238775686079148,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.06353006122799419,
+        "max_ps": 6.645581954125305,
+        "worst_pin": "sa23_sr\\[6\\]$_DFF_P_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -292.8713195098928,
+        "worst_reference_ps": -286.2257375557675
+      },
+      "hold": {
+        "compared": 1390,
+        "rf_samples": 1390,
+        "p95_ps": 0.035261432485423676,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.01419017915511008,
+        "max_ps": 0.10510451594548442,
+        "worst_pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 86.79595345980552,
+        "worst_reference_ps": 86.69084894386003
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -292.8713195098928,
+        "tns_ps": -44285.19775513592,
+        "endpoint_edges": 1390
+      },
+      "hold": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "endpoint_edges": 1390
+      }
+    },
+    "opensta_wns_tns": [
+      -286.2267922676409,
+      -44244.72521691314,
+      4.262826203138559,
+      0.0
+    ]
+  },
+  "jpeg": {
+    "samples": {
+      "dsta": [
+        1.8167121299775317
+      ],
+      "opensta": [
+        13.110945328022353
+      ]
+    },
+    "median_s": {
+      "dsta": 1.8167121299775317,
+      "opensta": 13.110945328022353
+    },
+    "first_import_s": 2.5102229740004987,
+    "speedup": 7.216853518881114,
+    "errors": {
+      "setup": {
+        "compared": 8897,
+        "rf_samples": 8897,
+        "p95_ps": 0.20749143570817521,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.20018211721934157,
+        "max_ps": 13.556343804315361,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_4.macu.mult_res\\[14\\]$_DFFE_PP_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": -284.2593593634082,
+        "worst_reference_ps": -270.7030155590928
+      },
+      "hold": {
+        "compared": 8780,
+        "rf_samples": 8780,
+        "p95_ps": 0.7552676201336607,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.11290319949718967,
+        "max_ps": 3.0836246892033614,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_7.coef\\[10\\]$_DFFE_PP_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 63.07286049028676,
+        "worst_reference_ps": 59.989235801083396
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -442.9086184365908,
+        "tns_ps": -235146.51312085876,
+        "endpoint_edges": 8897
+      },
+      "hold": {
+        "wns_ps": -4.990175456399649,
+        "tns_ps": -111.43959505244031,
+        "endpoint_edges": 8780
+      }
+    },
+    "opensta_wns_tns": [
+      -442.72713273230124,
+      -234529.55133507203,
+      -4.9799192547439475,
+      -111.01691788084622
+    ]
+  },
+  "jpeg/scan": {
+    "samples": {
+      "dsta": [
+        1.8177214050665498
+      ],
+      "opensta": [
+        15.662976084975526
+      ]
+    },
+    "median_s": {
+      "dsta": 1.8177214050665498,
+      "opensta": 15.662976084975526
+    },
+    "first_import_s": 2.494205615017563,
+    "speedup": 8.616818859764749,
+    "errors": {
+      "setup": {
+        "compared": 8905,
+        "rf_samples": 8905,
+        "p95_ps": 0.21263474224820128,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.1979633752722451,
+        "max_ps": 13.572046745767807,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_4.macu.mult_res\\[14\\]$_DFFE_PP_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": -291.9348795298082,
+        "worst_reference_ps": -278.3628327840404
+      },
+      "hold": {
+        "compared": 8780,
+        "rf_samples": 8780,
+        "p95_ps": 0.9561898900012372,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.16077930470296556,
+        "max_ps": 3.198092461284304,
+        "worst_pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_7.coef\\[10\\]$_DFFE_PP_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": 71.94625240390637,
+        "worst_reference_ps": 68.74815994262207
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -455.09121941988496,
+        "tns_ps": -244889.8607582967,
+        "endpoint_edges": 8905
+      },
+      "hold": {
+        "wns_ps": 0.0,
+        "tns_ps": 0.0,
+        "endpoint_edges": 8780
+      }
+    },
+    "opensta_wns_tns": [
+      -454.90389233293627,
+      -244285.35994047706,
+      4.6347370386001785,
+      0.0
+    ]
+  },
+  "nyuzi": {
+    "samples": {
+      "dsta": [
+        6.755062157986686
+      ],
+      "opensta": [
+        60.71132174809463
+      ]
+    },
+    "median_s": {
+      "dsta": 6.755062157986686,
+      "opensta": 60.71132174809463
+    },
+    "first_import_s": 7.082522684009746,
+    "speedup": 8.987529696719971,
+    "errors": {
+      "setup": {
+        "compared": 89778,
+        "rf_samples": 89778,
+        "p95_ps": 0.5397923636331348,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.24249022779656454,
+        "max_ps": 18.040553931330408,
+        "worst_pin": "u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen\\[4\\].line_valid\\[177\\]$_DFFE_PP0P_/D",
+        "worst_rf": 1,
+        "worst_dsta_ps": -346.9051561483687,
+        "worst_reference_ps": -328.8646022170383
+      },
+      "hold": {
+        "compared": 81988,
+        "rf_samples": 81988,
+        "p95_ps": 0.07364021529613177,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.030235427816080164,
+        "max_ps": 7.185379478702657,
+        "worst_pin": "m_araddr[18]",
+        "worst_rf": 0,
+        "worst_dsta_ps": 773.227831172907,
+        "worst_reference_ps": 766.0424516942044
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -737.3097553161292,
+        "tns_ps": -2464309.36503937,
+        "endpoint_edges": 89778
+      },
+      "hold": {
+        "wns_ps": -45.33479235923755,
+        "tns_ps": -263176.01973401126,
+        "endpoint_edges": 81988
+      }
+    },
+    "opensta_wns_tns": [
+      -736.9834742476655,
+      -2462952.5796626695,
+      -45.35505304659182,
+      -263215.0994941185
+    ]
+  },
+  "coralnpu": {
+    "samples": {
+      "dsta": [
+        29.185343253077008
+      ],
+      "opensta": [
+        285.2809004189912
+      ]
+    },
+    "median_s": {
+      "dsta": 29.185343253077008,
+      "opensta": 285.2809004189912
+    },
+    "first_import_s": 29.390558434999548,
+    "speedup": 9.7748002463159,
+    "errors": {
+      "setup": {
+        "compared": 260101,
+        "rf_samples": 260101,
+        "p95_ps": 3.78651106114944,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.5552339223065725,
+        "max_ps": 31.811230254713337,
+        "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_alu_rs.mem\\[4\\]\\[588\\]$_DFFE_PP_/D",
+        "worst_rf": 0,
+        "worst_dsta_ps": -161.27120867152644,
+        "worst_reference_ps": -193.08243892623977
+      },
+      "hold": {
+        "compared": 258858,
+        "rf_samples": 258858,
+        "p95_ps": 2.4927837580765666,
+        "reference_only": 0,
+        "dsta_only": 0,
+        "mae_ps": 0.20663549846702783,
+        "max_ps": 6.246287864225678,
+        "worst_pin": "io_external_devices_ports_0_a_bits_mask[2]",
+        "worst_rf": 0,
+        "worst_dsta_ps": 1092.6542514550554,
+        "worst_reference_ps": 1086.4079635908297
+      }
+    },
+    "dsta_timing": {
+      "setup": {
+        "wns_ps": -1573.5738866215238,
+        "tns_ps": -10028765.272787455,
+        "endpoint_edges": 260101
+      },
+      "hold": {
+        "wns_ps": -25.895032662740714,
+        "tns_ps": -345137.81203106,
+        "endpoint_edges": 258858
+      }
+    },
+    "opensta_wns_tns": [
+      -1573.2029012838211,
+      -10020609.806815628,
+      -25.8908450234685,
+      -345587.9777902737
+    ]
+  }
+}

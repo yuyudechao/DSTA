@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "kernels": [
+      {
+        "name": "propagate",
+        "calls": 67,
+        "ms": 581.793677,
+        "registers": 174,
+        "block_x": 128
+      },
+      {
+        "name": "choose_launch",
+        "calls": 2,
+        "ms": 0.029439999999999997,
+        "registers": 32,
+        "block_x": 128
+      }
+    ],
+    "memcpy": [
+      {
+        "copyKind": 1,
+        "calls": 20,
+        "bytes": 160166520,
+        "ms": 30.431424
+      },
+      {
+        "copyKind": 2,
+        "calls": 6,
+        "bytes": 17734592,
+        "ms": 3.643704
+      }
+    ],
+    "cuda_api": [
+      {
+        "name": "cudaMemcpy_v3020",
+        "calls": 26,
+        "ms": 617.4368509999999
+      },
+      {
+        "name": "cudaFree_v3020",
+        "calls": 27,
+        "ms": 5.000501
+      },
+      {
+        "name": "cudaMalloc_v3020",
+        "calls": 27,
+        "ms": 3.3151279999999996
+      },
+      {
+        "name": "cudaLaunchKernel_v7000",
+        "calls": 69,
+        "ms": 1.6934799999999999
+      },
+      {
+        "name": "cudaMemset_v3020",
+        "calls": 3,
+        "ms": 0.100439
+      },
+      {
+        "name": "cuGetProcAddress_v2",
+        "calls": 383,
+        "ms": 0.082727
+      },
+      {
+        "name": "cuInit",
+        "calls": 1,
+        "ms": 0.003454
+      },
+      {
+        "name": "cuModuleGetLoadingMode",
+        "calls": 2,
+        "ms": 0.00108
+      }
+    ]
+  },
+  "final": {
+    "kernels": [
+      {
+        "name": "electrical",
+        "calls": 67,
+        "ms": 138.32823199999999,
+        "registers": 130,
+        "block_x": 128
+      },
+      {
+        "name": "propagate",
+        "calls": 67,
+        "ms": 4.822877,
+        "registers": 174,
+        "block_x": 128
+      },
+      {
+        "name": "choose_launch",
+        "calls": 2,
+        "ms": 0.033312,
+        "registers": 32,
+        "block_x": 128
+      }
+    ],
+    "memcpy": [
+      {
+        "copyKind": 1,
+        "calls": 22,
+        "bytes": 165250488,
+        "ms": 31.316537
+      },
+      {
+        "copyKind": 2,
+        "calls": 6,
+        "bytes": 17734592,
+        "ms": 2.740912
+      }
+    ],
+    "cuda_api": [
+      {
+        "name": "cudaMemcpy_v3020",
+        "calls": 28,
+        "ms": 177.99625
+      },
+      {
+        "name": "cudaFree_v3020",
+        "calls": 30,
+        "ms": 9.618494
+      },
+      {
+        "name": "cudaMalloc_v3020",
+        "calls": 30,
+        "ms": 7.435239999999999
+      },
+      {
+        "name": "cudaLaunchKernel_v7000",
+        "calls": 136,
+        "ms": 2.403755
+      },
+      {
+        "name": "cudaMemset_v3020",
+        "calls": 3,
+        "ms": 0.111103
+      },
+      {
+        "name": "cuGetProcAddress_v2",
+        "calls": 383,
+        "ms": 0.081865
+      },
+      {
+        "name": "cuInit",
+        "calls": 1,
+        "ms": 0.00349
+      },
+      {
+        "name": "cuModuleGetLoadingMode",
+        "calls": 2,
+        "ms": 0.0009289999999999999
+      }
+    ]
+  }
+}

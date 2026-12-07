@@ -1,0 +1,82 @@
+{
+  "aes": {
+    "torch_max_difference": {
+      "setup_dload": 0.0,
+      "setup_ddelay": 0.0,
+      "hold_dload": 0.0,
+      "hold_ddelay": 0.0,
+      "setup": 0.0,
+      "hold": 0.0
+    },
+    "loads": [
+      {
+        "net": "_01254_",
+        "check": "setup",
+        "original": 0.0,
+        "native": -21.032437747595754,
+        "fd": -21.03243774740804
+      },
+      {
+        "net": "_03080_",
+        "check": "setup",
+        "original": 0.0,
+        "native": -8.913009048588203e-05,
+        "fd": -8.912991233955836e-05
+      },
+      {
+        "net": "_00570_",
+        "check": "hold",
+        "original": 0.0,
+        "native": 5.779913046852693,
+        "fd": 5.7799130458136005
+      },
+      {
+        "net": "clknet_0_clk",
+        "check": "hold",
+        "original": -0.5019922249314976,
+        "native": 0.0002666508325971373,
+        "fd": 0.00026665114116752875
+      }
+    ]
+  },
+  "jpeg": {
+    "torch_max_difference": {
+      "setup_dload": 0.0,
+      "setup_ddelay": 0.0,
+      "hold_dload": 0.0,
+      "hold_ddelay": 0.0,
+      "setup": 0.0,
+      "hold": 0.0
+    },
+    "loads": [
+      {
+        "net": "_013167_",
+        "check": "setup",
+        "original": -23.928571844033417,
+        "native": -27.333617150925413,
+        "fd": -27.333617151725775
+      },
+      {
+        "net": "_043006_",
+        "check": "setup",
+        "original": -3.0360944294950856,
+        "native": -3.1122284881496407,
+        "fd": -3.1122284860884974
+      },
+      {
+        "net": "_004212_",
+        "check": "hold",
+        "original": 6.20300824253979,
+        "native": 5.989758536601952,
+        "fd": 5.989758545075219
+      },
+      {
+        "net": "clknet_6_54__leaf_clk",
+        "check": "hold",
+        "original": -0.0015076231348795655,
+        "native": -0.0007119135984746117,
+        "fd": -0.0007119135148059286
+      }
+    ]
+  }
+}

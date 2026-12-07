@@ -25,7 +25,7 @@ def main():
             env['DSTA_TRACE_PIN_'+h]=errors[h]['worst_pin']
             env['DSTA_TRACE_RF_'+h]=str(errors[h]['worst_rf'])
         raw=subprocess.check_output([args.openroad,'-no_init','-exit','examples/trace_endpoint.tcl'],env=env,text=True)
-        raw=raw[raw.index('DSTA_TRACE setup'):]
+        raw=raw[raw.index('DSTA_TRACE setup'):].rstrip()+'\n'
         key=name.replace('/','-')
         (args.out/(key+'.txt')).write_text(raw)
         # DEF escapes bracketed instance subscripts. Macro terminal/port names can be unescaped.

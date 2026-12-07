@@ -1,0 +1,122 @@
+{
+  "aes": [
+    {
+      "step": "0.002",
+      "absolute": 1.400729921385846e-06,
+      "relative": 5.361015428879809e-09,
+      "cosine": 1.0,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    },
+    {
+      "step": "0.0002",
+      "absolute": 1.433363649994135e-07,
+      "relative": 6.049706920208292e-10,
+      "cosine": 1.0,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    }
+  ],
+  "aes/scan": [
+    {
+      "step": "0.002",
+      "absolute": 7.268173938257405e-07,
+      "relative": 2.3292819720447408e-09,
+      "cosine": 0.9999999999999998,
+      "signs": 8,
+      "improved": 8,
+      "samples": 8
+    },
+    {
+      "step": "0.0002",
+      "absolute": 4.566459210764151e-08,
+      "relative": 1.8029334987823057e-10,
+      "cosine": 1.0,
+      "signs": 8,
+      "improved": 8,
+      "samples": 8
+    }
+  ],
+  "jpeg": [
+    {
+      "step": "0.002",
+      "absolute": 0.2847647464836882,
+      "relative": 0.00014139686174783955,
+      "cosine": 0.9999999991828095,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    },
+    {
+      "step": "0.0002",
+      "absolute": 1.8730088413576595e-07,
+      "relative": 1.061083841011685e-10,
+      "cosine": 0.9999999999999999,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    }
+  ],
+  "jpeg/scan": [
+    {
+      "step": "0.002",
+      "absolute": 1.7633287825447042e-06,
+      "relative": 7.989022346677372e-10,
+      "cosine": 1.0000000000000002,
+      "signs": 8,
+      "improved": 8,
+      "samples": 8
+    },
+    {
+      "step": "0.0002",
+      "absolute": 3.9763062886777334e-07,
+      "relative": 2.0196089628946916e-10,
+      "cosine": 1.0,
+      "signs": 8,
+      "improved": 8,
+      "samples": 8
+    }
+  ],
+  "nyuzi": [
+    {
+      "step": "0.002",
+      "absolute": 12.56149639430938,
+      "relative": 0.00031578455610537523,
+      "cosine": 0.9999999501401381,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    },
+    {
+      "step": "0.0002",
+      "absolute": 3.399753768462688e-05,
+      "relative": 8.668544243655344e-10,
+      "cosine": 1.0000000000000002,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    }
+  ],
+  "coralnpu": [
+    {
+      "step": "0.002",
+      "absolute": 0.02520430480944924,
+      "relative": 1.2687907652089545e-07,
+      "cosine": 1.0,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    },
+    {
+      "step": "0.0002",
+      "absolute": 0.000336595083354041,
+      "relative": 1.7139355703977123e-09,
+      "cosine": 0.9999999999999997,
+      "signs": 16,
+      "improved": 16,
+      "samples": 16
+    }
+  ]
+}
