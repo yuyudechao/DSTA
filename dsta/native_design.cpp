@@ -45,6 +45,16 @@ extern "C" int dsta_forward_rc(int, int, int, int, int, int, const I *, const I 
                                rcmodel::Drive *, rcmodel::Drive *, cudaStream_t);
 extern "C" int dsta_choose(int, int, int, int, int, int, const I *, const I *, const I *, const I *,
                            const double *, const double *, const double *, double *, cudaStream_t);
+// Exclusive transfer timings synchronize the default stream only for a profile.
+struct Profile {
+    bool enabled = false;
+    double upload = 0., download = 0., forward = 0., endpoint = 0., rc = 0., def = 0., clocks = 0.;
+};
+thread_local Profile profile;
+Clock::time_point boundary() {
+    if (profile.enabled) cu(cudaDeviceSynchronize());
+    return Clock::now();
+}
 template <class T> struct GPU {
     T *p = nullptr;
     size_t n;
@@ -60,13 +70,19 @@ template <class T> struct GPU {
     }
     void put(const vector<T> &v) {
         require(v.size() == n, "GPU buffer shape");
-        if (n)
+        if (n) {
+            auto stamp = boundary();
             cu(cudaMemcpy(p, v.data(), n * sizeof(T), cudaMemcpyHostToDevice));
+            if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.upload += seconds(stamp); }
+        }
     }
     vector<T> get() {
         vector<T> v(n);
-        if (n)
+        if (n) {
+            auto stamp = boundary();
             cu(cudaMemcpy(v.data(), p, n * sizeof(T), cudaMemcpyDeviceToHost));
+            if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.download += seconds(stamp); }
+        }
         return v;
     }
     void zero() {
@@ -315,6 +331,7 @@ struct Graph {
         access = rc_input.contains("pin_access") ? rc_input["pin_access"].cast<double>() : 0.;
         rc[0] = rc_input["signal"].cast<pair<double, double>>();
         rc[1] = rc_input["clock"].cast<pair<double, double>>();
+        auto parse_start = Clock::now();
         ifstream f(file, ios::binary | ios::ate);
         require(bool(f), "Cannot read " + file);
         text.resize(f.tellg());
@@ -398,6 +415,7 @@ struct Graph {
             rotate(n.pins.begin(), n.pins.begin() + driver, n.pins.begin() + driver + 1);
             nets.push_back(move(n));
         });
+        profile.def += seconds(parse_start);
         make_arcs();
         clock_gates();
         schedule();
@@ -426,6 +444,7 @@ struct Graph {
 };
 
 void Graph::make_arcs() {
+    auto rc_start = Clock::now();
     // Allocate disjoint edge ranges before computing independent net trees.
     vector<size_t> start(nets.size() + 1);
     for (size_t i = 0; i < nets.size(); i++)
@@ -530,6 +549,7 @@ void Graph::make_arcs() {
                                                       delay[j][rf] + access * pin_load[j][rf],
                                                       delay[j][2 + rf] + access * pin_load[j][2 + rf]};
     }
+    profile.rc += seconds(rc_start);
     auto se = cfg.case_pins.find("SE");
     vector<size_t> cell_start(inst.size() + 1), check_start(inst.size() + 1);
     for (size_t i = 0; i < inst.size(); i++) {
@@ -860,6 +880,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
     fill(extra.begin(), extra.end(), INFINITY);
     GPU<double> ee(extra);
     vector<double>().swap(extra);
+    auto wave_start = boundary();
     for (size_t l = 0; l + 1 < s.levels.size(); l++) {
         int k = s.levels[l], count = s.levels[l + 1] - k;
         if (!count)
@@ -870,10 +891,12 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
                                        early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
                                        early_wave.p, nullptr)));
     }
+    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.forward += seconds(wave_start); }
     la = late.get();
     ea = early.get();
     ls = late_sl.get();
     es = early_sl.get();
+    auto endpoint_start = boundary();
     for (int hold = 0; hold < 2; hold++) {
         vector<I> data, clk;
         vector<int> selected;
@@ -940,10 +963,13 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
                 }
             }
     }
+    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.endpoint += seconds(endpoint_start); }
 }
 
 py::dict run(const string &def, py::list packs, py::dict config, py::dict rc, int workers, int K, int device,
              const string &out) {
+    profile = {};
+    profile.enabled = config.contains("profile") && config["profile"].cast<bool>();
     auto start = Clock::now();
     omp_set_num_threads(workers);
     cu(cudaSetDevice(device));
@@ -962,7 +988,9 @@ py::dict run(const string &def, py::list packs, py::dict config, py::dict rc, in
         v.assign(2 * g.pins.size(), INFINITY);
     for (const auto &dom : cfg.domains) {
         int root = 2 * g.ports.at(g.port_map.at(dom.port)).pin;
+        auto clock_start = Clock::now();
         Clocks rise(g, s, root), fall(g, s, root + 1);
+        profile.clocks += seconds(clock_start);
         analyze(g, s, dom, 0, rise, fall, K, b, xs, ys, zs, sizes, cap, ext, nodes, row, slack);
         bool falling_launch = any_of(g.arcs.begin(), g.arcs.end(),
                                      [&](const Arc &a) { return a.launch && fall.reachable[a.s]; });
@@ -1006,6 +1034,17 @@ py::dict run(const string &def, py::list packs, py::dict config, py::dict rc, in
         m["tns_ps"] = tns;
         m["endpoint_edges"] = rf_count;
         timing[kind] = m;
+    }
+    if (profile.enabled) {
+        py::dict phases;
+        phases["def_s"] = profile.def;
+        phases["rc_s"] = profile.rc;
+        phases["h2d_s"] = profile.upload;
+        phases["d2h_s"] = profile.download;
+        phases["forward_s"] = profile.forward;
+        phases["endpoint_s"] = profile.endpoint;
+        phases["clocks_s"] = profile.clocks;
+        result["profile"] = phases;
     }
     result["timing"] = timing;
     result["pins"] = g.pins.size();

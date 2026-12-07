@@ -103,6 +103,7 @@ def try_main(argv):
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--candidates', type=int, default=4)
     parser.add_argument('--endpoints', type=Path)
+    parser.add_argument('--profile', action='store_true')
     parser.add_argument('--compare', type=Path)
     cache = parser.add_mutually_exclusive_group()
     cache.add_argument('--no-cache', action='store_true')
@@ -131,9 +132,12 @@ def try_main(argv):
     wire_rc = read_rc(rc, platform, options.scene, technology_lefs=tech_lefs)
     constraints = read_sdc(sdc, platform)
     cache = TemporaryDirectory() if options.no_cache else nullcontext(options.cache_dir/'technology')
+    tech_start = perf_counter()
     with cache as folder:
         tech, hit = technology(lefs, libs, Path(folder), options.workers)
+    tech_seconds = perf_counter()-tech_start
     config = asdict(constraints)
+    config["profile"] = options.profile
     budget_pairs = [('DATA_INPUTS', 'REGISTERS'), ('REGISTERS', 'OUTPUTS'), ('DATA_INPUTS', 'OUTPUTS')]
     config['budgets'] = [constraints.max_delays.get(pair, 0.) for pair in budget_pairs]
     scratch = TemporaryDirectory() if options.compare and not options.endpoints else nullcontext(None)
@@ -146,6 +150,8 @@ def try_main(argv):
             from .endpoint_report import compare, digest
             meta = ['#dsta-reference-v1', options.scene, 'baseline', digest(net), digest(sdc)]
             metrics['comparison'] = compare(path, options.compare, meta)
+    if options.profile:
+        metrics['profile']['technology_s'] = tech_seconds
     metrics.update(scene=options.scene, clock_period_ps=constraints.period, state='independent', device='cuda',
                    kernel='cuda_fused', launch_candidates=options.candidates, cache_hit=False,
                    technology_cache_hit=hit, runtime_seconds=perf_counter() - start)

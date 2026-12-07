@@ -41,7 +41,7 @@ def compare(predicted, reference, meta):
         if not len(errors) or not np.isfinite(errors).all():
             raise ValueError(f"Missing or nonfinite {kind} results")
         worst = max(keys, key=lambda k: abs(a[k]-b[k]))
-        result[kind] = dict(compared=len(keys), rf_samples=len(keys), p95_ps=float(np.quantile(errors, .95)),
+        result[kind] = dict(compared=len(keys), rf_samples=len(keys), p95_ps=float(np.quantile(errors, .95)), p99_ps=float(np.quantile(errors,.99)),
                             reference_only=len(b.keys()-a.keys()),
                             dsta_only=len(a.keys()-b.keys()), mae_ps=float(errors.mean()),
                             max_ps=float(errors.max()), worst_pin=worst[0], worst_rf=worst[1],
