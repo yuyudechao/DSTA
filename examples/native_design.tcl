@@ -18,13 +18,15 @@ foreach lib $scene_libs {read_liberty $lib}
 read_def [file join $design input.def]
 source [file join $design mcmm.tcl]
 set mode $scenario_mode($scene)
+# Bind the Liberty scene before applying scene-dependent port capacitances.
+set_mode $mode
+define_scene $scene -mode $mode -liberty $scene_libs
+set_scene $scene
 read_sdc -mode $mode $scenario_sdc($scene)
 set_mode $mode
 foreach clk [all_clocks] {
     if {![get_property $clk is_virtual]} {set_propagated_clock $clk}
 }
-define_scene $scene -mode $mode -liberty $scene_libs
-set_scene $scene
 set ::env(CORNERS) [list $scene]
 source $mcmm_rc_file
 # Apply electrical boundary experiments before reducing the RC trees.

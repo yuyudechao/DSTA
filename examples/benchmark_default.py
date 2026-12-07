@@ -1,8 +1,10 @@
 """End-to-end default STA timing and endpoint verification on bundled designs."""
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
@@ -33,6 +35,10 @@ def main():
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error('repeats must be positive')
+    executable = shutil.which(args.openroad)
+    if not executable:
+        parser.error(f'OpenROAD executable not found: {args.openroad}')
+    oracle_binary = digest(Path(executable))
     result = {}
     manifests = list((ROOT/'benchmarks').rglob('benchmark.json'))
     if args.design:
@@ -52,13 +58,20 @@ def main():
         oracle = [args.openroad, '-no_init', '-exit', 'examples/native_design.tcl']
         env = {k: v for k, v in os.environ.items() if not k.startswith('DSTA_')}
         env.update(DSTA_DESIGN=name, DSTA_SCENE='TC')
-        net, sdc, *_ = files(design, 'TC')
+        net, sdc, rc, lefs, libs, platform = files(design, 'TC')
         meta = ['#dsta-reference-v1', 'TC', 'baseline', digest(net), digest(sdc)]
-        if not reference.exists():
+        marker = reference.with_suffix('.signature')
+        # A placement oracle also depends on technology, included Tcl and the STA executable.
+        inputs = [ROOT/'examples/native_design.tcl', design/'mcmm.tcl', rc,
+                  platform/'lef/asap7_tech_1x_201209.lef', *lefs, *libs,
+                  *sorted((platform/'util').glob('*.tcl')), *sorted((platform/'util').glob('*.sdc'))]
+        signature = sha256(json.dumps([meta, oracle_binary, [digest(f) for f in inputs]]).encode()).hexdigest()
+        if not reference.exists() or not marker.is_file() or marker.read_text().strip()!=signature:
             with tempfile.TemporaryDirectory(dir=reference.parent) as stage:
                 target = Path(stage)/'reference.tsv'
                 measured(oracle, dict(env, DSTA_ENDPOINT_REF=str(target)))
                 target.replace(reference)
+                marker.write_text(signature+'\n')
         _, raw = measured(cli+['--endpoints', str(predicted)])
         endpoint_run = json.loads(raw)
         if endpoint_run['state'] != 'independent':

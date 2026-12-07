@@ -216,7 +216,7 @@ def try_main(argv):
     if options.profile:
         metrics['profile']['technology_s'] = tech_seconds
     metrics.update(scene=options.scene, clock_period_ps=config["period"], state='independent', device='cuda',
-                   kernel='cuda_fused', cache_hit=False,
+                   kernel='cuda_fused', electrical_schedule=options.electrical, cache_hit=False,
                    technology_cache_hit=hit, runtime_seconds=perf_counter() - start)
     print(json.dumps(metrics, indent=2, allow_nan=False))
     return True
