@@ -8,6 +8,8 @@
 #include <limits>
 #include <numeric>
 #include <queue>
+#include <map>
+#include "flute/flute.h"
 #include <tuple>
 #include <vector>
 
@@ -34,6 +36,54 @@ struct Tree {
         auto &w = adjacent[far];
         *std::find(w.begin(), w.end(), old) = replacement;
         adjacent[replacement].push_back(far);
+    }
+
+    // OpenROAD rejects intersecting branch bounding boxes up to degree 100.
+    // At least one shared rectangle corner or a zero-length branch is benign.
+    bool intersects() const {
+        struct Box {int x1,y1,x2,y2;};
+        std::vector<Box> boxes;
+        for(int v=0;v<int(points.size());v++) for(int u:adjacent[v]) {
+            if(u<=v || points[u]==points[v]) continue;
+            auto a=points[v],b=points[u];
+            Box r{std::min(a.x,b.x),std::min(a.y,b.y),std::max(a.x,b.x),std::max(a.y,b.y)};
+            for(auto q:boxes) {
+                if(r.x2<q.x1 || q.x2<r.x1 || r.y2<q.y1 || q.y2<r.y1) continue;
+                bool x=r.x1==q.x1 || r.x1==q.x2 || r.x2==q.x1 || r.x2==q.x2;
+                bool y=r.y1==q.y1 || r.y1==q.y2 || r.y2==q.y1 || r.y2==q.y2;
+                if(!(x && y)) return true;
+            }
+            boxes.push_back(r);
+        }
+        return false;
+    }
+    void fallback(int n) {
+        static stt::flt::Flute lut;
+        std::vector<int> x(n),y(n);
+        std::map<std::pair<int,int>,std::vector<int>> pins;
+        for(int i=0;i<n;i++){ x[i]=points[i].x;y[i]=points[i].y;pins[{x[i],y[i]}].push_back(i); }
+        auto tree=lut.flute(x,y,3);
+        points.resize(n); adjacent.assign(n,{});
+        std::vector<int> ids;
+        for(int i=0;i<tree.branchCount();i++) {
+            auto b=tree.branch[i];
+            if(i<tree.deg) {
+                auto& at=pins.at({b.x,b.y});
+                ids.push_back(at.back()); at.pop_back();
+            } else {
+                ids.push_back(points.size());points.push_back({b.x,b.y});adjacent.emplace_back();
+            }
+        }
+        for(int i=0;i<tree.deg;i++) {
+            auto b=tree.branch[i];
+            auto& remaining=pins.at({b.x,b.y});
+            for(int id:remaining) join(ids[i],id);
+            remaining.clear();
+        }
+        for(int i=0;i<tree.branchCount();i++) {
+            int p=tree.branch[i].n;
+            if(p!=i) join(ids[i],ids[p]);
+        }
     }
 
     explicit Tree(std::vector<Point> terminals) : points(std::move(terminals)), adjacent(points.size()) {
@@ -166,6 +216,7 @@ struct Tree {
             if (f != a && f != b)
                 refresh(f);
         }
+        if(n<=100 && intersects()) fallback(n);
     }
 };
 } // namespace placement

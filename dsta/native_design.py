@@ -28,7 +28,9 @@ KERNEL = SRC.with_name('design_forward.cu')
 
 
 def binary():
-    version = sha256(SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
+    flute = SRC.with_name('flute')
+    sources = b''.join((flute/name).read_bytes() for name in ('flute.cpp','flute.h','tables.S','POWV9.dat','POST9.dat'))
+    version = sha256(sources + SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
     return ROOT/'cache'/f'_native_design_{version}.so'
 
 
@@ -45,7 +47,8 @@ def build():
         subprocess.run([
             'c++', '-std=c++17', '-O3', '-DNDEBUG', '-shared', '-fPIC', '-fopenmp',
             '-I' + sysconfig.get_path('include'), '-I' + str(Path(torch.__file__).parent/'include'),
-            '-I' + str(cuda_root/'include'), str(SRC), '-L' + str(cuda_root/'lib64'),
+            '-I' + str(cuda_root/'include'), str(SRC), str(SRC.with_name('flute')/'flute.cpp'),
+            str(SRC.with_name('flute')/'tables.S'), '-Wa,-I,'+str(SRC.with_name('flute')), '-L' + str(cuda_root/'lib64'),
             '-L' + str(target.parent), '-l:' + kernel, '-lcudart', '-Wl,-rpath,$ORIGIN', '-o', str(out),
         ], check=True)
         out.replace(target)

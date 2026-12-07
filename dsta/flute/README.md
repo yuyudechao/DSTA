@@ -1,0 +1,1 @@
+FLUTE routing code and degree-nine wirelength/topology tables come from OpenROAD commit `8443f6ff39`, directory `src/stt/src/flt`. DSTA embeds the tables and initializes them once per process. The upstream implementation and tables are distributed under the [BSD 3-Clause license](../../licenses/OpenROAD.txt).
