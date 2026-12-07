@@ -1,0 +1,153 @@
+"""Default CUDA inference and reusable technology tables for flat physical designs."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
+from dataclasses import asdict
+from functools import lru_cache
+from hashlib import sha256
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import sysconfig
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import perf_counter
+
+import numpy as np
+
+from .design_files import files
+from .design_inputs import read_lefs, read_rc, read_sdc
+from .liberty_prune import compact
+from .liberty_syntax import read_liberty
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = Path(__file__).with_name('native_design.cpp')
+HEADER = SRC.with_name('native_liberty.hpp')
+KERNEL = SRC.with_name('design_forward.cu')
+
+
+def binary():
+    version = sha256(SRC.read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
+    return ROOT/'cache'/f'_native_design_{version}.so'
+
+
+def build():
+    import subprocess
+    import torch
+
+    target = binary()
+    kernel = 'design_cuda_' + sha256(KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:12] + '.so'
+    nvcc = shutil.which('nvcc')
+    cuda_root = Path(nvcc).resolve().parents[1] if nvcc else Path('/usr/local/cuda')
+    with TemporaryDirectory(dir=target.parent) as tmp:
+        out = Path(tmp)/target.name
+        subprocess.run([
+            'c++', '-std=c++17', '-O3', '-DNDEBUG', '-shared', '-fPIC', '-fopenmp',
+            '-I' + sysconfig.get_path('include'), '-I' + str(Path(torch.__file__).parent/'include'),
+            '-I' + str(cuda_root/'include'), str(SRC), '-L' + str(cuda_root/'lib64'),
+            '-L' + str(target.parent), '-l:' + kernel, '-lcudart', '-Wl,-rpath,$ORIGIN', '-o', str(out),
+        ], check=True)
+        out.replace(target)
+
+
+@lru_cache(maxsize=1)
+def extension():
+    spec = importlib.util.spec_from_file_location('_native_design', binary())
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    return native
+
+
+def library(path, geometries, cache):
+    cells, shapes, data = extension().liberty(compact(read_liberty(path)), geometries)
+    with NamedTemporaryFile(dir=cache.parent, delete=False) as stream:
+        metadata = json.dumps(cells, separators=(',', ':')).encode()
+        np.savez(stream, meta=np.frombuffer(metadata, np.uint8), shapes=shapes, data=data)
+    os.replace(stream.name, cache)
+
+
+def technology(lefs, libs, folder, workers):
+    folder.mkdir(parents=True, exist_ok=True)
+    shared = sha256(b'dsta-tech-1')
+    readers = [HEADER, SRC.with_name('liberty_prune.cpp'), SRC.with_name('liberty_syntax.py'),
+               SRC.with_name('design_inputs.py')]
+    for path in [*readers, *lefs]:
+        shared.update(sha256(path.read_bytes()).digest())
+    packs, missing = [], []
+    for path in libs:
+        key = shared.copy()
+        key.update(path.read_bytes())
+        pack = folder/(key.hexdigest() + '.npz')
+        packs.append(pack)
+        if not pack.is_file():
+            missing.append((path, pack))
+    if missing:
+        geometry = read_lefs(lefs, average_centers=True)
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            tasks = [pool.submit(library, path, geometry, pack) for path, pack in missing]
+            for task in tasks:
+                task.result()
+    result = []
+    for pack in packs:
+        with np.load(pack, allow_pickle=False) as data:
+            result.append((json.loads(data['meta'].tobytes()), data['shapes'], data['data']))
+    return result, not missing
+
+
+def try_main(argv):
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument('design', nargs='?', type=Path)
+    parser.add_argument('--device', default='auto')
+    parser.add_argument('--scene', default='TC')
+    parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
+    parser.add_argument('--candidates', type=int, default=4)
+    parser.add_argument('--endpoints', type=Path)
+    parser.add_argument('--compare', type=Path)
+    cache = parser.add_mutually_exclusive_group()
+    cache.add_argument('--no-cache', action='store_true')
+    cache.add_argument('--cache-dir', type=Path, default=ROOT/'cache'/'graphs')
+    options, rest = parser.parse_known_args(argv)
+    if rest or not options.design or options.device == 'cpu' or not binary().exists():
+        return False
+    if options.candidates not in (1, 2, 4, 8) or options.workers < 1:
+        return False
+    if options.device not in ('auto', 'cuda') and not options.device.startswith('cuda:'):
+        return False
+    native = extension()
+    if not native.devices():
+        return False
+    start = perf_counter()
+    net, sdc, rc, lefs, libs, platform = files(options.design, options.scene)
+    tech_lefs = lefs
+    manifest = options.design/'benchmark.json'
+    if manifest.is_file():
+        tech_name = json.loads(manifest.read_text()).get('tech_lef')
+        if tech_name:
+            tech_lefs = [platform/tech_name]
+        elif (platform/'lef/asap7_tech_1x_201209.lef').is_file():
+            # Earlier bundled manifests inherit their platform technology LEF.
+            tech_lefs = [platform/'lef/asap7_tech_1x_201209.lef']
+    wire_rc = read_rc(rc, platform, options.scene, technology_lefs=tech_lefs)
+    constraints = read_sdc(sdc, platform)
+    cache = TemporaryDirectory() if options.no_cache else nullcontext(options.cache_dir/'technology')
+    with cache as folder:
+        tech, hit = technology(lefs, libs, Path(folder), options.workers)
+    config = asdict(constraints)
+    budget_pairs = [('DATA_INPUTS', 'REGISTERS'), ('REGISTERS', 'OUTPUTS'), ('DATA_INPUTS', 'OUTPUTS')]
+    config['budgets'] = [constraints.max_delays.get(pair, 0.) for pair in budget_pairs]
+    scratch = TemporaryDirectory() if options.compare and not options.endpoints else nullcontext(None)
+    with scratch as stage:
+        path = options.endpoints or (Path(stage)/'endpoints.tsv' if stage else None)
+        index = int(options.device.split(':')[1]) if ':' in options.device else 0
+        metrics = native.run(str(net), tech, config, wire_rc,
+                             options.workers, options.candidates, index, str(path) if path else '')
+        if options.compare:
+            from .endpoint_report import compare, digest
+            meta = ['#dsta-reference-v1', options.scene, 'baseline', digest(net), digest(sdc)]
+            metrics['comparison'] = compare(path, options.compare, meta)
+    metrics.update(scene=options.scene, clock_period_ps=constraints.period, state='independent', device='cuda',
+                   kernel='cuda_fused', launch_candidates=options.candidates, cache_hit=False,
+                   technology_cache_hit=hit, runtime_seconds=perf_counter() - start)
+    print(json.dumps(metrics, indent=2, allow_nan=False))
+    return True

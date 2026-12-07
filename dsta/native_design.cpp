@@ -1,0 +1,1029 @@
+// Flat DEF linker and level scheduler for default, uncalibrated CUDA inference.
+// The forward kernel is shared with the differentiable PyTorch implementation.
+#include "rc_waveform.hpp"
+#include "steiner_rc.hpp"
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstring>
+#include <cuda_runtime_api.h>
+#include <fnmatch.h>
+#include <fstream>
+#include <iomanip>
+#include <limits>
+#include <map>
+#include <numeric>
+#include <omp.h>
+#include <pybind11/numpy.h>
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+#include <set>
+#include <sstream>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+namespace py = pybind11;
+using namespace std;
+using I = int64_t;
+using View = string_view;
+using Clock = chrono::steady_clock;
+double seconds(Clock::time_point t) { return chrono::duration<double>(Clock::now() - t).count(); }
+void require(bool ok, const string &msg) {
+    if (!ok)
+        throw runtime_error(msg);
+}
+void cu(cudaError_t e) {
+    if (e != cudaSuccess)
+        throw runtime_error(cudaGetErrorString(e));
+}
+extern "C" int dsta_forward_rc(int, int, int, int, int, int, const I *, const I *, const I *, const double *,
+                               const double *, const double *, const double *, const I *, const double *,
+                               const double *, const double *, const double *, double *, double *, double *,
+                               double *, I *, I *, const float *, const float *, double *, double *,
+                               rcmodel::Drive *, rcmodel::Drive *, cudaStream_t);
+extern "C" int dsta_choose(int, int, int, int, int, int, const I *, const I *, const I *, const I *,
+                           const double *, const double *, const double *, double *, cudaStream_t);
+template <class T> struct GPU {
+    T *p = nullptr;
+    size_t n;
+    explicit GPU(size_t size) : n(size) {
+        if (n)
+            cu(cudaMalloc(reinterpret_cast<void **>(&p), n * sizeof(T)));
+    }
+    explicit GPU(const vector<T> &v) : GPU(v.size()) { put(v); }
+    GPU(const GPU &) = delete;
+    ~GPU() {
+        if (p)
+            cudaFree(p);
+    }
+    void put(const vector<T> &v) {
+        require(v.size() == n, "GPU buffer shape");
+        if (n)
+            cu(cudaMemcpy(p, v.data(), n * sizeof(T), cudaMemcpyHostToDevice));
+    }
+    vector<T> get() {
+        vector<T> v(n);
+        if (n)
+            cu(cudaMemcpy(v.data(), p, n * sizeof(T), cudaMemcpyDeviceToHost));
+        return v;
+    }
+    void zero() {
+        if (n)
+            cu(cudaMemset(p, 0, n * sizeof(T)));
+    }
+};
+struct Lut {
+    vector<double> x, y, z;
+    double value(double a, double b) const {
+        int i = clamp(int(upper_bound(x.begin(), x.end(), a) - x.begin()) - 1, 0, int(x.size()) - 2);
+        int j = clamp(int(upper_bound(y.begin(), y.end(), b) - y.begin()) - 1, 0, int(y.size()) - 2);
+        int w = y.size();
+        double u = (a - x[i]) / (x[i + 1] - x[i]), v = (b - y[j]) / (y[j + 1] - y[j]);
+        double l = z[i * w + j] + v * (z[i * w + j + 1] - z[i * w + j]),
+               r = z[(i + 1) * w + j] + v * (z[(i + 1) * w + j + 1] - z[(i + 1) * w + j]);
+        return l + u * (r - l);
+    }
+};
+struct PinType {
+    string name;
+    bool output;
+    double cap, delta[4], x, y, w, h;
+    int gate;
+    bool clock_input = false;
+};
+struct CellArc {
+    int a, b, fr, to, t, st, launch, enable;
+};
+struct CheckType {
+    int ck, d, fr, to, hold, t, enable;
+};
+struct Master {
+    string name;
+    vector<PinType> pins;
+    unordered_map<string, int> bypin;
+    array<double, 10> thresholds;
+    bool latch = false;
+    vector<CellArc> arcs;
+    vector<CheckType> checks;
+};
+struct Tech {
+    vector<Master> masters;
+    unordered_map<string, int> index;
+    vector<Lut> tables;
+    explicit Tech(py::list packs) {
+        for (auto item : packs) {
+            auto pack = py::cast<py::tuple>(item);
+            auto shapes = pack[1].cast<py::array_t<int>>().unchecked<2>();
+            auto data = pack[2].cast<py::array_t<double>>();
+            const double *pos = data.data();
+            int base = tables.size();
+            for (int i = 0; i < shapes.shape(0); i++) {
+                int x = shapes(i, 0), y = shapes(i, 1);
+                require(x >= 2 && y >= 2, "Invalid LUT");
+                Lut t;
+                t.x.assign(pos, pos + x);
+                pos += x;
+                t.y.assign(pos, pos + y);
+                pos += y;
+                t.z.assign(pos, pos + x * y);
+                pos += x * y;
+                tables.push_back(move(t));
+            }
+            for (auto pair : pack[0].cast<py::dict>()) {
+                Master m;
+                m.name = py::str(pair.first);
+                auto obj = pair.second.cast<py::dict>();
+                m.thresholds = obj["thresholds"].cast<array<double, 10>>();
+                m.latch = obj["latch"].cast<bool>();
+                for (auto p : obj["pins"].cast<py::dict>()) {
+                    string name = py::str(p.first);
+                    auto a = p.second.cast<py::list>();
+                    PinType pin{name,
+                                a[0].cast<string>() == "output",
+                                a[1].cast<double>(),
+                                {},
+                                a[6].cast<double>(),
+                                a[7].cast<double>(),
+                                a[8].cast<double>(),
+                                a[9].cast<double>(),
+                                a[10].cast<int>()};
+                    for (int i = 0; i < 4; i++)
+                        pin.delta[i] = a[2 + i].cast<double>();
+                    m.bypin.emplace(name, m.pins.size());
+                    m.pins.push_back(move(pin));
+                }
+                for (auto h : obj["arcs"].cast<py::list>()) {
+                    auto a = h.cast<py::list>();
+                    m.arcs.push_back({m.bypin.at(a[0].cast<string>()), m.bypin.at(a[1].cast<string>()),
+                                      a[2].cast<int>(), a[3].cast<int>(), base + a[4].cast<int>(),
+                                      base + a[5].cast<int>(), a[6].cast<int>(), a[7].cast<int>()});
+                }
+                for (auto h : obj["checks"].cast<py::list>()) {
+                    auto a = h.cast<py::list>();
+                    m.checks.push_back({m.bypin.at(a[0].cast<string>()), m.bypin.at(a[1].cast<string>()),
+                                        a[2].cast<int>(), a[3].cast<int>(), a[4].cast<int>(),
+                                        base + a[5].cast<int>(), a[6].cast<int>()});
+                }
+                for (const auto &arc : m.arcs)
+                    if (arc.launch)
+                        m.pins[arc.a].clock_input = true;
+                for (const auto &ck : m.checks)
+                    m.pins[ck.ck].clock_input = true;
+                require(index.emplace(m.name, masters.size()).second, "Duplicate Liberty master " + m.name);
+                masters.push_back(move(m));
+            }
+        }
+    }
+};
+struct Tokens {
+    View s;
+    View pop() {
+        size_t i = s.find_first_not_of(" \r\n\t");
+        if (i == View::npos) {
+            s = {};
+            return {};
+        }
+        s.remove_prefix(i);
+        size_t j = s.find_first_of(" \r\n\t");
+        if (j == View::npos)
+            j = s.size();
+        View v = s.substr(0, j);
+        s.remove_prefix(j);
+        return v;
+    }
+};
+template <class F> void records(const string &text, const string &group, F visit) {
+    size_t start = text.find("\n" + group + " ");
+    require(start != string::npos, "Missing DEF section " + group);
+    size_t pos = text.find(';', start) + 1, end = text.find("\nEND " + group, pos);
+    require(end != string::npos, "Truncated DEF section " + group);
+    while (pos < end) {
+        size_t stop = text.find(';', pos);
+        if (stop == string::npos || stop > end)
+            break;
+        Tokens t{View(text.data() + pos, stop - pos)};
+        require(t.pop() == "-", "Invalid DEF record");
+        visit(t);
+        pos = stop + 1;
+    }
+}
+struct Location {
+    double x, y;
+    bool flip_x, flip_y;
+};
+Location location(Tokens &t, double units) {
+    for (View v = t.pop(); !v.empty(); v = t.pop())
+        if (v == "PLACED" || v == "FIXED" || v == "COVER") {
+            require(t.pop() == "(", "Missing DEF placement");
+            double x = stod(string(t.pop())) / units, y = stod(string(t.pop())) / units;
+            require(t.pop() == ")", "Invalid DEF placement");
+            auto o = t.pop();
+            require(o == "N" || o == "S" || o == "FN" || o == "FS",
+                    "Unsupported DEF orientation " + string(o));
+            return {x, y, o == "S" || o == "FN", o == "S" || o == "FS"};
+        }
+    throw runtime_error("Unplaced DEF instance or port");
+}
+struct Instance {
+    View name;
+    int master;
+    Location p;
+    vector<int> pins;
+};
+struct Port {
+    View name;
+    bool input;
+    Location p;
+    int pin = -1;
+};
+struct Pin {
+    int inst, type, net;
+    double x, y;
+};
+struct Net {
+    vector<int> pins;
+    bool clock;
+};
+struct Arc {
+    int s, d, t, st, net;
+    bool launch;
+    double wire;
+    double early_wire = 0.;
+};
+struct Check {
+    int pin, ck, hold, tab;
+};
+struct Domain {
+    string port;
+    double period;
+    bool io;
+    double fall;
+};
+struct Config {
+    vector<Domain> domains;
+    vector<string> from, to;
+    map<string, int> case_pins, case_ports;
+    vector<pair<string, double>> overrides;
+    bool no_pi_hold, no_macro_hold, budget;
+    double pi, out_req, unc[2], slew, load, budgets[3];
+    explicit Config(py::dict d) {
+        for (auto [p, t, io] : d["domains"].cast<vector<tuple<string, double, bool>>>())
+            domains.push_back({p, t, io, d["waveforms"].cast<map<string, double>>().at(p)});
+        from = d["false_from"].cast<vector<string>>();
+        to = d["false_to"].cast<vector<string>>();
+        for (auto [p, v] : d["case_pins"].cast<vector<pair<string, int>>>())
+            case_pins[p] = v;
+        for (auto [p, v] : d["case_ports"].cast<vector<pair<string, int>>>())
+            case_ports[p] = v;
+        overrides = d["input_overrides"].cast<vector<pair<string, double>>>();
+        no_pi_hold = d["no_input_hold"].cast<bool>();
+        no_macro_hold = d["no_macro_hold"].cast<bool>();
+        budget = py::len(d["max_delays"]) > 0;
+        pi = d["input_arrival"].cast<double>();
+        out_req = d["output_clock"].cast<double>() - d["output_delay"].cast<double>();
+        auto u = d["uncertainty"].cast<py::dict>();
+        unc[0] = u["setup"].cast<double>();
+        unc[1] = u["hold"].cast<double>();
+        slew = d["input_slew"].cast<double>();
+        load = d["output_load"].cast<double>();
+        auto b = d["budgets"].cast<vector<double>>();
+        copy(b.begin(), b.end(), budgets);
+    }
+};
+bool contains(const vector<string> &names, View s) {
+    return find(names.begin(), names.end(), s) != names.end();
+}
+struct Graph {
+    const Tech &tech;
+    const Config &cfg;
+    string text;
+    vector<Instance> inst;
+    unordered_map<View, int> inst_map, port_map;
+    vector<Port> ports;
+    vector<Pin> pins;
+    vector<Net> nets;
+    vector<Arc> arcs;
+    vector<Check> checks;
+    vector<double> caps;
+    double units, access;
+    vector<int> level;
+    array<pair<double, double>, 2> rc;
+    Graph(const string &file, const Tech &lib, const Config &config, py::dict rc_input)
+        : tech(lib), cfg(config) {
+        access = rc_input.contains("pin_access") ? rc_input["pin_access"].cast<double>() : 0.;
+        rc[0] = rc_input["signal"].cast<pair<double, double>>();
+        rc[1] = rc_input["clock"].cast<pair<double, double>>();
+        ifstream f(file, ios::binary | ios::ate);
+        require(bool(f), "Cannot read " + file);
+        text.resize(f.tellg());
+        f.seekg(0);
+        f.read(text.data(), text.size());
+        auto u = text.find("UNITS DISTANCE MICRONS ");
+        require(u != string::npos, "Missing DEF units");
+        units = stod(text.substr(u + string_view("UNITS DISTANCE MICRONS ").size(), 16));
+        records(text, "COMPONENTS", [&](Tokens t) {
+            auto n = t.pop(), m = t.pop();
+            auto it = tech.index.find(string(m));
+            if (it == tech.index.end())
+                return; // Unconnected physical-only masters have no timing pins.
+            auto loc = location(t, units);
+            int mid = it->second;
+            inst_map.emplace(n, inst.size());
+            inst.push_back({n, mid, loc, vector<int>(tech.masters[mid].pins.size(), -1)});
+        });
+        records(text, "PINS", [&](Tokens t) {
+            auto n = t.pop();
+            auto row = t.s;
+            if (row.find("USE POWER") != View::npos || row.find("USE GROUND") != View::npos)
+                return;
+            bool in = row.find("DIRECTION INPUT") != View::npos;
+            require(in || row.find("DIRECTION OUTPUT") != View::npos, "Unsupported port " + string(n));
+            port_map.emplace(n, ports.size());
+            ports.push_back({n, in, location(t, units)});
+        });
+        records(text, "NETS", [&](Tokens t) {
+            auto netname = t.pop();
+            if (t.s.find("USE POWER") != View::npos || t.s.find("USE GROUND") != View::npos)
+                return;
+            Net n;
+            n.clock = t.s.find("USE CLOCK") != View::npos;
+            int driver = -1;
+            for (auto v = t.pop(); v == "("; v = t.pop()) {
+                auto owner = t.pop(), pn = t.pop();
+                require(t.pop() == ")", "Invalid DEF connection " + string(netname));
+                int i = pins.size();
+                bool drives = false;
+                Pin p{-1, -1, int(nets.size()), 0, 0};
+                if (owner == "PIN") {
+                    auto it = port_map.find(pn);
+                    require(it != port_map.end(), "Unknown port " + string(pn));
+                    auto &port = ports[it->second];
+                    p.type = it->second;
+                    p.x = port.p.x;
+                    p.y = port.p.y;
+                    port.pin = i;
+                    drives = port.input;
+                } else {
+                    auto it = inst_map.find(owner);
+                    if (it == inst_map.end())
+                        throw runtime_error("Missing timing master for " + string(owner));
+                    auto &cell = inst[it->second];
+                    const auto &m = tech.masters[cell.master];
+                    auto pi = m.bypin.find(string(pn));
+                    if (pi == m.bypin.end())
+                        throw runtime_error("Missing pin " + m.name + "/" + string(pn));
+                    const auto &pt = m.pins[pi->second];
+                    p.inst = it->second;
+                    p.type = pi->second;
+                    p.x = cell.p.x + (cell.p.flip_x ? pt.w - pt.x : pt.x);
+                    p.y = cell.p.y + (cell.p.flip_y ? pt.h - pt.y : pt.y);
+                    require(cell.pins[p.type] < 0, "Duplicate DEF connection");
+                    cell.pins[p.type] = i;
+                    drives = pt.output;
+                }
+                pins.push_back(p);
+                if (drives) {
+                    if (driver >= 0)
+                        throw runtime_error("Multiple drivers " + string(netname));
+                    driver = n.pins.size();
+                }
+                n.pins.push_back(i);
+            }
+            if (n.pins.empty())
+                return;
+            if (driver < 0)
+                throw runtime_error("No driver on " + string(netname));
+            rotate(n.pins.begin(), n.pins.begin() + driver, n.pins.begin() + driver + 1);
+            nets.push_back(move(n));
+        });
+        make_arcs();
+        clock_gates();
+        schedule();
+    }
+    string name(int id) const {
+        const auto &p = pins[id];
+        return p.inst < 0
+                   ? string(ports[p.type].name)
+                   : string(inst[p.inst].name) + "/" + tech.masters[inst[p.inst].master].pins[p.type].name;
+    }
+    const array<double, 10> &thresholds(int pin) const {
+        int i = pins[pin].inst;
+        return tech.masters[i < 0 ? 0 : inst[i].master].thresholds;
+    }
+    pair<double, double> receiver_scale(int s, int d) const {
+        int k = d % 2 * 5;
+        const auto &a = thresholds(s / 2);
+        const auto &b = thresholds(d / 2);
+        double span = a[k + 2] - a[k];
+        return {(b[k + 2] - b[k]) * a[k + 3] / (span * b[k + 3]),
+                (d % 2 ? -1. : 1.) * (b[k + 4] - a[k + 1]) / span};
+    }
+    void make_arcs();
+    void schedule();
+    void clock_gates();
+};
+
+void Graph::make_arcs() {
+    // Allocate disjoint edge ranges before computing independent net trees.
+    vector<size_t> start(nets.size() + 1);
+    for (size_t i = 0; i < nets.size(); i++)
+        start[i + 1] = start[i] + 2 * (nets[i].pins.size() - 1);
+    arcs.resize(start.back());
+    const int count = nets.size();
+    // Four lanes of each quantity: late rise/fall, then early rise/fall.
+    // Store input admittance moments as total C, remote C and pi resistance.
+    caps.resize(20ULL * count);
+#pragma omp parallel for schedule(dynamic, 128)
+    for (int ni = 0; ni < count; ni++) {
+        const auto &net = nets[ni];
+        const auto &terminals = net.pins;
+        const int n = terminals.size();
+        bool trunk = net.clock;
+        vector<placement::Point> xy;
+        for (int id : terminals) {
+            const auto &pin = pins[id];
+            xy.push_back({int(floor(pin.x * units + 1e-8)), int(floor(pin.y * units + 1e-8))});
+            if (pin.inst >= 0 && tech.masters[inst[pin.inst].master].pins[pin.type].clock_input)
+                trunk = false;
+        }
+        const auto &thresholds = this->thresholds(terminals[0]);
+        for (int rf = 0; rf < 2; rf++)
+            for (int k = 0; k < 4; k++)
+                caps[(12 + rf * 4 + k) * count + ni] = thresholds[5 * rf + k];
+        const auto [r, c] = rc[trunk];
+        placement::Tree tree(move(xy));
+        const int sz = tree.points.size();
+        vector<int> parent(sz, -1), order{0};
+        vector<double> len(sz);
+        for (size_t pos = 0; pos < order.size(); pos++) {
+            int a = order[pos];
+            for (int b : tree.adjacent[a])
+                if (b != parent[a]) {
+                    parent[b] = a;
+                    len[b] = placement::distance(tree.points[a], tree.points[b]) / units;
+                    order.push_back(b);
+                }
+        }
+        vector<array<double, 4>> charge(sz), delay(sz), second(sz), third(sz);
+        for (int j = 0; j < n; j++) {
+            const auto &pin = pins[terminals[j]];
+            if (pin.inst < 0) {
+                if (j)
+                    charge[j].fill(cfg.load);
+            } else {
+                const auto &pt = tech.masters[inst[pin.inst].master].pins[pin.type];
+                for (int l = 0; l < 4; l++)
+                    charge[j][l] = pt.cap + pt.delta[l];
+            }
+        }
+        auto pin_load = charge;
+        charge[0].fill(0.);
+        for (int j = 1; j < n; j++)
+            for (int l = 0; l < 4; l++) {
+                double q = pin_load[j][l], rc = access * q;
+                second[j][l] = -rc * q;
+                third[j][l] = rc * rc * q;
+            }
+        for (int v : order)
+            if (v) {
+                double half = .5 * c * len[v];
+                for (int l = 0; l < 4; l++) {
+                    charge[v][l] += half;
+                    charge[parent[v]][l] += half;
+                }
+            }
+        for (int k = int(order.size()) - 1; k > 0; k--) {
+            int v = order[k], p = parent[v];
+            double resistance = r * len[v];
+            for (int l = 0; l < 4; l++) {
+                double q = charge[v][l], rq = resistance * q;
+                charge[p][l] += q;
+                second[p][l] += second[v][l] - rq * q;
+                third[p][l] += third[v][l] - 2 * rq * second[v][l] + rq * rq * q;
+            }
+        }
+        for (int l = 0; l < 4; l++) {
+            double q = charge[0][l], rq = access * q;
+            double m2 = second[0][l] - rq * q, m3 = third[0][l] - 2 * rq * second[0][l] + rq * rq * q;
+            delay[0][l] = rq;
+            q += pin_load[0][l];
+            caps[l * count + ni] = q;
+            if (m2 < 0 && m3 > 0) {
+                caps[(4 + l) * count + ni] = min(q, m2 * m2 / m3);
+                caps[(8 + l) * count + ni] = -m3 * m3 / (m2 * m2 * m2);
+            }
+        }
+        for (int v : order)
+            if (v)
+                for (int l = 0; l < 4; l++)
+                    delay[v][l] = delay[parent[v]][l] + r * len[v] * charge[v][l];
+        for (int j = 1; j < n; j++)
+            for (int rf = 0; rf < 2; rf++)
+                arcs[start[ni] + 2 * (j - 1) + rf] = {2 * terminals[0] + rf,
+                                                      2 * terminals[j] + rf,
+                                                      -1,
+                                                      -1,
+                                                      ni,
+                                                      false,
+                                                      delay[j][rf] + access * pin_load[j][rf],
+                                                      delay[j][2 + rf] + access * pin_load[j][2 + rf]};
+    }
+    auto se = cfg.case_pins.find("SE");
+    vector<size_t> cell_start(inst.size() + 1), check_start(inst.size() + 1);
+    for (size_t i = 0; i < inst.size(); i++) {
+        const auto &m = tech.masters[inst[i].master];
+        cell_start[i + 1] = cell_start[i] + m.arcs.size();
+        check_start[i + 1] = check_start[i] + m.checks.size();
+    }
+    size_t offset = arcs.size();
+    arcs.resize(offset + cell_start.back());
+    checks.resize(check_start.back());
+#pragma omp parallel for schedule(static)
+    for (int i = 0; i < int(inst.size()); i++) {
+        const auto &cell = inst[i];
+        const auto &m = tech.masters[cell.master];
+        size_t ai = offset + cell_start[i], ci = check_start[i];
+        for (auto a : m.arcs) {
+            int s = cell.pins[a.a], d = cell.pins[a.b];
+            if (s < 0 || d < 0 || (a.enable >= 0 && se != cfg.case_pins.end() && a.enable != se->second) ||
+                cfg.case_pins.count(m.pins[a.a].name)) {
+                arcs[ai++].s = -1;
+                continue;
+            }
+            arcs[ai++] = {2 * s + a.fr, 2 * d + a.to, a.t, a.st, pins[d].net, bool(a.launch), 0.};
+        }
+        for (auto h : m.checks) {
+            int s = cell.pins[h.ck], d = cell.pins[h.d];
+            const auto &pin = m.pins[h.d].name;
+            if (s < 0 || d < 0 || (h.enable >= 0 && se != cfg.case_pins.end() && h.enable != se->second) ||
+                contains(cfg.to, "@pin/" + pin) || cfg.case_pins.count(pin) ||
+                (h.hold && cfg.no_macro_hold && m.name.rfind("ht_asap7_", 0) == 0)) {
+                checks[ci++].pin = -1;
+                continue;
+            }
+            checks[ci++] = {2 * d + h.to, 2 * s + h.fr, h.hold, h.t};
+        }
+    }
+    arcs.erase(remove_if(arcs.begin() + offset, arcs.end(), [](const Arc &a) { return a.s < 0; }),
+               arcs.end());
+    checks.erase(remove_if(checks.begin(), checks.end(), [](const Check &c) { return c.pin < 0; }),
+                 checks.end());
+}
+
+void Graph::clock_gates() {
+    // An AND/OR in the CTS network propagates its clock input. The other
+    // inputs end at clock-gating checks and must not launch the clock tree.
+    set<pair<int, int>> enable_arcs;
+    for (auto &cell : inst) {
+        const auto &m = tech.masters[cell.master];
+        int clk = -1, out = -1;
+        for (int id : cell.pins)
+            if (id >= 0 && nets[pins[id].net].clock) {
+                if (m.pins[pins[id].type].output)
+                    out = id;
+                else if (clk == -1)
+                    clk = id;
+                else
+                    clk = -2;
+            }
+        if (clk < 0 || out < 0)
+            continue;
+        int active = m.pins[pins[out].type].gate;
+        if (active < 0)
+            continue;
+        for (int id : cell.pins)
+            if (id >= 0 && id != clk && id != out && !m.pins[pins[id].type].output) {
+                enable_arcs.emplace(id, out);
+                for (int h = 0; h < 2; h++)
+                    for (int rf = 0; rf < 2; rf++)
+                        checks.push_back({2 * id + rf, 2 * clk + (active ? h : 1 - h), h, -1});
+            }
+    }
+    if (!enable_arcs.empty())
+        arcs.erase(remove_if(arcs.begin(), arcs.end(),
+                             [&](const Arc &a) {
+                                 return a.t >= 0 && nets[a.net].clock &&
+                                        enable_arcs.count({a.s / 2, a.d / 2});
+                             }),
+                   arcs.end());
+}
+
+void Graph::schedule() {
+    int n = pins.size();
+    vector<int> degree(n), offs(n + 1);
+    for (auto &a : arcs) {
+        degree[a.d / 2]++;
+        offs[a.s / 2 + 1]++;
+    }
+    partial_sum(offs.begin(), offs.end(), offs.begin());
+    vector<int> cursor = offs, fanout(arcs.size()), q;
+    for (const auto &a : arcs)
+        fanout[cursor[a.s / 2]++] = a.d / 2;
+    level.assign(n, 0);
+    q.reserve(n);
+    for (int i = 0; i < n; i++)
+        if (!degree[i])
+            q.push_back(i);
+    for (size_t i = 0; i < q.size(); i++) {
+        int s = q[i];
+        for (int j = offs[s]; j < offs[s + 1]; j++) {
+            int d = fanout[j];
+            level[d] = max(level[d], level[s] + 1);
+            if (--degree[d] == 0)
+                q.push_back(d);
+        }
+    }
+    require(int(q.size()) == n, "Combinational cycle affects " + to_string(n - q.size()) + " pins");
+}
+
+// Pack fanin by topological level. One CUDA thread owns a destination and lane.
+struct Schedule {
+    vector<I> nodes, row;
+    vector<int> levels, order;
+    explicit Schedule(const Graph &g) {
+        int n = 2 * g.pins.size();
+        vector<int> degree(n);
+        for (const auto &a : g.arcs)
+            degree[a.d]++;
+        levels.resize(2 + *max_element(g.level.begin(), g.level.end()));
+        for (int i = 0; i < n; i++)
+            if (degree[i])
+                levels[1 + g.level[i / 2]]++;
+        partial_sum(levels.begin(), levels.end(), levels.begin());
+        vector<int> cursor = levels;
+        nodes.resize(2 * levels.back());
+        row.resize(levels.back() + 1);
+        vector<int> slot(n);
+        for (int i = 0; i < n; i++)
+            if (degree[i]) {
+                int k = cursor[g.level[i / 2]]++;
+                slot[i] = k;
+                nodes[2 * k] = i;
+                row[k + 1] = degree[i];
+            }
+        partial_sum(row.begin(), row.end(), row.begin());
+        vector<int> fill(row.begin(), row.end());
+        order.resize(row.back());
+        for (int e = 0; e < int(g.arcs.size()); e++)
+            order[fill[slot[g.arcs[e].d]]++] = e;
+    }
+};
+
+struct Bank {
+    int nx = 0, ny = 0;
+    vector<double> x, y, z;
+    vector<I> sizes;
+    explicit Bank(const Tech &tech) {
+        for (auto &t : tech.tables) {
+            nx = max(nx, int(t.x.size()));
+            ny = max(ny, int(t.y.size()));
+        }
+        size_t count = tech.tables.size();
+        x.resize(count * nx);
+        y.resize(count * ny);
+        z.resize(count * nx * ny);
+        for (size_t i = 0; i < count; i++) {
+            auto &t = tech.tables[i];
+            copy(t.x.begin(), t.x.end(), x.begin() + i * nx);
+            copy(t.y.begin(), t.y.end(), y.begin() + i * ny);
+            for (size_t j = 0; j < t.x.size(); j++)
+                copy_n(t.z.begin() + j * t.y.size(), t.y.size(), z.begin() + (i * nx + j) * ny);
+            sizes.push_back(t.x.size() - 2);
+            sizes.push_back(t.y.size() - 2);
+        }
+    }
+};
+
+struct Clocks {
+    struct Sample {
+
+        double at[2] = {}, slew[2] = {};
+        rcmodel::Drive wave[2]{};
+    };
+    vector<int> id, index;
+    vector<char> reachable;
+    vector<I> paths;
+    vector<Sample> samples;
+    int depth = 1;
+    const Sample &time(int v) const { return samples.at(index[v]); }
+    Clocks(const Graph &g, const Schedule &sched, int root)
+        : id(2 * g.pins.size()), index(id.size(), -1), reachable(id.size()) {
+        vector<int> parent(id.size(), -1);
+        reachable[root] = true;
+        index[root] = 0;
+        samples.emplace_back();
+        samples[0].slew[0] = samples[0].slew[1] = g.cfg.slew;
+        for (size_t i = 0; i < sched.nodes.size() / 2; i++) {
+            int v = sched.nodes[2 * i], p = -1;
+            Sample result{{-INFINITY, INFINITY}, {-INFINITY, INFINITY}};
+            for (I j = sched.row[i]; j < sched.row[i + 1]; j++) {
+                const Arc &a = g.arcs[sched.order[j]];
+                if (a.launch || !reachable[a.s])
+                    continue;
+                if (p != a.s)
+                    p = p == -1 ? a.s : -2;
+                const auto &source = time(a.s);
+                for (int h = 0; h < 2; h++) {
+                    double tr = source.slew[h], cap = g.caps[(2 * h + v % 2) * g.nets.size() + a.net];
+                    int lane = (2 * h + v % 2) * g.nets.size() + a.net, count = g.nets.size(), rf = v % 2;
+                    const double *th = g.thresholds((a.t >= 0 ? a.d : a.s) / 2).data() + 5 * rf;
+                    rcmodel::Result result_arc;
+                    rcmodel::Drive driver{};
+                    if (a.t >= 0) {
+                        auto lookup = [&](double c) {
+                            return rcmodel::Result{g.tech.tables[a.t].value(tr, c),
+                                                   max(0., g.tech.tables[a.st].value(tr, c))};
+                        };
+                        result_arc =
+                            rcmodel::cell(lookup, cap, g.caps[4 * count + lane], g.caps[8 * count + lane],
+                                          th[0], th[1], th[2], th[3], driver);
+                    } else {
+                        result_arc = rcmodel::wire(tr, h ? a.early_wire : a.wire, th[0], th[1], th[2], th[3],
+                                                   g.pins[a.s / 2].inst < 0, source.wave[h]);
+                        auto [scale, shift] = g.receiver_scale(a.s, a.d);
+                        result_arc.delay += shift * result_arc.slew;
+                        result_arc.slew *= scale;
+                    }
+                    double dt = result_arc.delay, st = result_arc.slew;
+                    double arrival = source.at[h] + dt;
+                    result.at[h] = h ? min(result.at[h], arrival) : max(result.at[h], arrival);
+                    if (h ? st < result.slew[h] : st > result.slew[h]) {
+                        result.slew[h] = st;
+                        result.wave[h] = driver;
+                    }
+                }
+            }
+            if (p != -1) {
+                reachable[v] = true;
+                parent[v] = p;
+                index[v] = samples.size();
+                samples.push_back(result);
+            }
+        }
+        vector<int> leaf;
+        for (const auto &c : g.checks)
+            leaf.push_back(c.ck);
+        for (const auto &a : g.arcs)
+            if (a.launch)
+                leaf.push_back(a.s);
+        sort(leaf.begin(), leaf.end());
+        leaf.erase(unique(leaf.begin(), leaf.end()), leaf.end());
+        vector<vector<int>> chains(1);
+        for (int v : leaf) {
+            if (!reachable[v])
+                continue;
+            vector<int> path;
+            for (int p = v; p >= 0; p = parent[p])
+                path.push_back(p);
+            if (path.back() != root)
+                continue;
+            reverse(path.begin(), path.end());
+            id[v] = chains.size();
+            depth = max(depth, int(path.size()));
+            chains.push_back(move(path));
+        }
+        paths.assign(chains.size() * depth, -1);
+        for (size_t i = 0; i < chains.size(); i++)
+            copy(chains[i].begin(), chains[i].end(), paths.begin() + i * depth);
+    }
+};
+
+void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, const Clocks &clock,
+             const Clocks &opposite, int K, const Bank &bank, GPU<double> &xs, GPU<double> &ys,
+             GPU<double> &zs, GPU<I> &sizes, GPU<double> &caps, GPU<double> &external, GPU<I> &nodes,
+             GPU<I> &row, vector<double> (&slack)[2]) {
+    const auto &cfg = g.cfg;
+    int n = 2 * g.pins.size(), cols = cfg.budget ? 3 : 1;
+    int root = 2 * g.ports.at(g.port_map.at(dom.port)).pin + phase;
+    GPU<I> path(clock.paths);
+    vector<I> packed(6 * s.order.size());
+    vector<double> wires(4 * s.order.size());
+#pragma omp parallel for schedule(static)
+    for (int j = 0; j < int(s.order.size()); j++) {
+        const auto &a = g.arcs[s.order[j]];
+        I *p = &packed[6 * j];
+        p[0] = a.s;
+        p[1] = a.net;
+        p[2] = a.t;
+        p[3] = a.st;
+        p[4] = a.launch ? (clock.id[a.s] ? clock.id[a.s] : -1) : (g.pins[a.s / 2].inst < 0 ? -2 : 0);
+        p[5] = s.order[j];
+        wires[4 * j] = a.wire;
+        wires[4 * j + 1] = a.early_wire;
+        if (a.t < 0) {
+            auto [scale, shift] = g.receiver_scale(a.s, a.d);
+            wires[4 * j + 2] = scale;
+            wires[4 * j + 3] = shift;
+        }
+    }
+    GPU<I> edges(packed);
+    vector<I>().swap(packed);
+    GPU<double> wire(wires);
+    vector<double>().swap(wires);
+    vector<double> la(size_t(n) * cols, -INFINITY), ea(n, INFINITY), ls(n), es(n);
+    la[root * cols] = ea[root] = 0.;
+    ls[root] = es[root] = cfg.slew;
+    if (cfg.budget)
+        la[cols * root + 2] = 0.;
+    for (const auto &p : g.ports) {
+        if (phase || !p.input || p.pin < 0 || !dom.io || contains(cfg.from, p.name) ||
+            cfg.case_ports.count(string(p.name)))
+            continue;
+        if (any_of(cfg.domains.begin(), cfg.domains.end(), [&](const Domain &d) { return d.port == p.name; }))
+            continue;
+        double at = cfg.pi;
+        for (const auto &o : cfg.overrides) {
+            istringstream patterns(o.first);
+            string pat;
+            while (patterns >> pat)
+                if (!fnmatch(pat.c_str(), string(p.name).c_str(), 0))
+                    at = o.second;
+        }
+        for (int rf = 0; rf < 2; rf++) {
+            int v = 2 * p.pin + rf;
+            la[cols * v + int(cfg.budget)] = cfg.budget ? 0. : at;
+            ls[v] = es[v] = cfg.slew;
+            if (!cfg.budget && !cfg.no_pi_hold)
+                ea[v] = at;
+        }
+    }
+    GPU<rcmodel::Drive> late_wave(n), early_wave(n);
+    GPU<double> late(la), early(ea), late_sl(ls), early_sl(es);
+    GPU<I> ltag(size_t(n) * K), etag(size_t(n) * K);
+    ltag.zero();
+    etag.zero();
+    // Root/input alternate slots are also consumed by the first downstream arc.
+    vector<double> extra(size_t(n) * (K - 1), -INFINITY);
+    GPU<double> le(extra);
+    fill(extra.begin(), extra.end(), INFINITY);
+    GPU<double> ee(extra);
+    vector<double>().swap(extra);
+    for (size_t l = 0; l + 1 < s.levels.size(); l++) {
+        int k = s.levels[l], count = s.levels[l + 1] - k;
+        if (!count)
+            continue;
+        cu(cudaError_t(dsta_forward_rc(count, bank.nx, bank.ny, 2 + int(cfg.budget), g.nets.size(), K,
+                                       nodes.p + 2 * k, row.p + k, edges.p, wire.p, xs.p, ys.p, zs.p, sizes.p,
+                                       caps.p, external.p, nullptr, nullptr, late.p, early.p, late_sl.p,
+                                       early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
+                                       early_wave.p, nullptr)));
+    }
+    la = late.get();
+    ea = early.get();
+    ls = late_sl.get();
+    es = early_sl.get();
+    for (int hold = 0; hold < 2; hold++) {
+        vector<I> data, clk;
+        vector<int> selected;
+        for (int j = 0; j < int(g.checks.size()); j++) {
+            const auto &c = g.checks[j];
+            if (c.hold != hold || (!clock.reachable[c.ck] && !opposite.reachable[c.ck]))
+                continue;
+            selected.push_back(j);
+            data.push_back(c.pin);
+            clk.push_back(clock.id[c.ck]);
+        }
+        GPU<I> dp(data), cp(clk);
+        GPU<double> chosen(data.size());
+        cu(cudaError_t(dsta_choose(data.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
+                                   cp.p, path.p, hold ? etag.p : ltag.p, hold ? early.p : late.p,
+                                   hold ? late.p : early.p, hold ? ee.p : le.p, chosen.p, nullptr)));
+        auto arr = chosen.get();
+        for (size_t i = 0; i < selected.size(); i++) {
+            auto c = g.checks[selected[i]];
+            bool same = clock.reachable[c.ck];
+            const auto &ck = (same ? clock : opposite).time(c.ck);
+            // Capture the next edge for setup and the preceding edge for hold.
+            double span =
+                same ? (hold ? 0. : dom.period) : ((phase == hold) ? dom.fall : dom.period - dom.fall);
+            double m =
+                c.tab < 0 ? 0. : g.tech.tables[c.tab].value(hold ? es[c.pin] : ls[c.pin], ck.slew[1 - hold]);
+            double v = hold ? arr[i] - ck.at[0] + span - cfg.unc[1] : ck.at[1] + span - arr[i] - cfg.unc[0];
+            if (!hold && cfg.budget)
+                v = min(v, cfg.budgets[0] - la[cols * c.pin + 1]);
+            double endpoint_slack = v - m;
+            // A transparent latch checks availability at its opening edge.
+            // Borrowing within the transparent interval consumes positive slack;
+            // a violation is measured at the closing edge including setup time.
+            const auto &data_pin = g.pins[c.pin / 2];
+            if (!hold && c.tab >= 0 && data_pin.inst >= 0 &&
+                g.tech.masters[g.inst[data_pin.inst].master].latch) {
+                const int open = c.ck ^ 1;
+                const Clocks &open_clock = clock.reachable[open] ? clock : opposite;
+                if (open_clock.reachable[open]) {
+                    bool close_on_fall = (same ? phase : 1 - phase) != 0;
+                    double window = close_on_fall ? dom.fall : dom.period - dom.fall;
+                    double until_open = open_clock.time(open).at[1] + span - window - arr[i] - cfg.unc[0];
+                    endpoint_slack = min(endpoint_slack, max(0., until_open));
+                }
+            }
+            if (isfinite(endpoint_slack))
+                slack[hold][c.pin] = min(slack[hold][c.pin], endpoint_slack);
+        }
+        if (dom.io)
+            for (auto &p : g.ports) {
+                if (p.input || p.pin < 0 || contains(cfg.to, p.name))
+                    continue;
+                for (int rf = 0; rf < 2; rf++) {
+                    int v = 2 * p.pin + rf;
+                    double res =
+                        hold ? ea[v] - cfg.out_req + (phase ? dom.fall : 0.) - cfg.unc[1]
+                             : cfg.out_req + dom.period - (phase ? dom.fall : 0.) - la[v * cols] - cfg.unc[0];
+                    if (cfg.budget)
+                        res = hold
+                                  ? INFINITY
+                                  : min(cfg.budgets[1] - la[v * cols + 2], cfg.budgets[2] - la[v * cols + 1]);
+                    if (isfinite(res))
+                        slack[hold][v] = min(slack[hold][v], res);
+                }
+            }
+    }
+}
+
+py::dict run(const string &def, py::list packs, py::dict config, py::dict rc, int workers, int K, int device,
+             const string &out) {
+    auto start = Clock::now();
+    omp_set_num_threads(workers);
+    cu(cudaSetDevice(device));
+    Tech tech(packs);
+    Config cfg(config);
+    Graph g(def, tech, cfg, rc);
+    Schedule s(g);
+    Bank b(tech);
+    GPU<double> xs(b.x), ys(b.y), zs(b.z), cap(g.caps), ext(g.nets.size());
+    ext.zero();
+    GPU<I> sizes(b.sizes), nodes(s.nodes), row(s.row);
+    double build_seconds = seconds(start);
+    auto t = Clock::now();
+    vector<double> slack[2];
+    for (auto &v : slack)
+        v.assign(2 * g.pins.size(), INFINITY);
+    for (const auto &dom : cfg.domains) {
+        int root = 2 * g.ports.at(g.port_map.at(dom.port)).pin;
+        Clocks rise(g, s, root), fall(g, s, root + 1);
+        analyze(g, s, dom, 0, rise, fall, K, b, xs, ys, zs, sizes, cap, ext, nodes, row, slack);
+        bool falling_launch = any_of(g.arcs.begin(), g.arcs.end(),
+                                     [&](const Arc &a) { return a.launch && fall.reachable[a.s]; });
+        bool falling_output = any_of(g.ports.begin(), g.ports.end(), [&](const Port &p) {
+            return !p.input && p.pin >= 0 && (fall.reachable[2 * p.pin] || fall.reachable[2 * p.pin + 1]);
+        });
+        if (falling_launch || falling_output)
+            analyze(g, s, dom, 1, fall, rise, K, b, xs, ys, zs, sizes, cap, ext, nodes, row, slack);
+    }
+    double prop = seconds(t);
+    py::dict result, timing;
+    ofstream f;
+    if (!out.empty()) {
+        f.open(out);
+        require(bool(f), "Cannot write " + out);
+        f << "check\tendpoint\trf\tslack_ps\n" << setprecision(17);
+    }
+    int count = 0;
+    for (int i = 0; i < int(g.pins.size()); i++) {
+        if (isfinite(slack[0][2 * i]) || isfinite(slack[0][2 * i + 1]) || isfinite(slack[1][2 * i]) ||
+            isfinite(slack[1][2 * i + 1]))
+            count++;
+    }
+    for (int h = 0; h < 2; h++) {
+        double wns = 0., tns = 0.;
+        int rf_count = 0;
+        const char *kind = h ? "hold" : "setup";
+        for (int i = 0; i < int(g.pins.size()); i++) {
+            double worst = min({0., slack[h][2 * i], slack[h][2 * i + 1]});
+            wns = min(worst, wns);
+            tns += worst;
+            for (int rf = 0; rf < 2; rf++)
+                if (isfinite(slack[h][2 * i + rf])) {
+                    rf_count++;
+                    if (f.is_open())
+                        f << kind << '\t' << g.name(i) << '\t' << rf << '\t' << slack[h][2 * i + rf] << '\n';
+                }
+        }
+        py::dict m;
+        m["wns_ps"] = wns;
+        m["tns_ps"] = tns;
+        m["endpoint_edges"] = rf_count;
+        timing[kind] = m;
+    }
+    result["timing"] = timing;
+    result["pins"] = g.pins.size();
+    result["nets"] = g.nets.size();
+    result["rf_arcs"] = g.arcs.size();
+    result["endpoint_pins"] = count;
+    result["build_seconds"] = build_seconds;
+    result["propagate_and_gradient_seconds"] = prop;
+    return result;
+}
+
+#include "native_liberty.hpp"
+
+PYBIND11_MODULE(_native_design, m) {
+    m.def("liberty", &liberty::parse);
+    m.def("devices", []() {
+        int n = 0;
+        return cudaGetDeviceCount(&n) == cudaSuccess ? n : 0;
+    });
+    m.def("run", &run);
+}

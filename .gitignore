@@ -1,0 +1,17 @@
+# Build products and local environments
+/cache/
+/.audit/
+/.venv/
+__pycache__/
+*.py[cod]
+*.so
+
+# Published measurements are the six-design default run.
+/results/*
+!/results/runtime/
+/results/runtime/*
+!/results/runtime/default.json
+
+# Working copies produced by benchmarks/prepare.py
+/benchmarks/**/input.def
+/benchmarks/**/input.v

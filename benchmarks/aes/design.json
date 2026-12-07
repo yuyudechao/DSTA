@@ -1,0 +1,28 @@
+{
+  "def": "input.def",
+  "wire_rc": "../../platform/asap7/util/setRC.tcl",
+  "platform": "../../platform/asap7",
+  "lef": [
+    "../../platform/asap7/lef/asap7sc*.lef"
+  ],
+  "scenes": {
+    "TC": {
+      "sdc": "sdc/TC.sdc",
+      "liberty": [
+        "../../platform/asap7/lib/NLDM/*_TT_*.lib*"
+      ]
+    },
+    "BC": {
+      "sdc": "sdc/BC.sdc",
+      "liberty": [
+        "../../platform/asap7/lib/NLDM/*_FF_*.lib*"
+      ]
+    },
+    "WC": {
+      "sdc": "sdc/WC.sdc",
+      "liberty": [
+        "../../platform/asap7/lib/NLDM/*_SS_*.lib*"
+      ]
+    }
+  }
+}

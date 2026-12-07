@@ -1,0 +1,290 @@
+"""Independent input readers for flat, post-CTS ASAP7 designs (ps, fF, µm)."""
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+import re
+import tkinter
+
+from .forward_sta import load_tables
+
+
+def section(text, name):
+    block = re.search(rf'^{name}\s+(\d+)\s*;(.*?)^END {name}\b', text, re.M | re.S)
+    if not block:
+        raise ValueError(f'Missing DEF section {name}')
+    records = re.findall(r'^\s*-\s+([^;]+);', block[2], re.M)
+    if len(records) != int(block[1]):
+        raise ValueError(f'Incomplete DEF section {name}')
+    return records
+
+
+def placed(row,units):
+    m = re.search(r'\+\s+(?:PLACED|FIXED|COVER)\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+(\w+)', row)
+    if not m:
+        raise ValueError(f'Unplaced component or port: {row[:60]}')
+    return float(m[1])/units, float(m[2])/units, m[3]
+
+
+def components(text):
+    units = float(re.search(r'UNITS DISTANCE MICRONS (\d+)', text)[1])
+    instances = {}
+    for row in section(text,'COMPONENTS'):
+        inst,master = row.split(None,2)[:2]
+        instances[inst] = (master,*placed(row,units))
+    return units,instances
+
+
+def read_def(path):
+    text = path.read_text()
+    units,instances = components(text)
+    ports,nets = connections(text,units)
+    return instances,ports,nets
+
+
+def connections(text,units):
+    ports,nets = {},{}
+    for row in section(text, 'PINS'):
+        if re.search(r'\+ USE (POWER|GROUND)', row):
+            continue
+        ports[row.split()[0]] = (re.search(r'\+ DIRECTION (\w+)', row)[1], *placed(row,units)[:2])
+    for row in section(text, 'NETS'):
+        conn = row.split('+', 1)[0]
+        name = conn.split()[0]
+        nets[name] = (re.findall(r'\(\s*(\S+)\s+(\S+)\s*\)', conn), '+ USE CLOCK' in row)
+    return ports,nets
+
+
+def read_lefs(paths, *, average_centers=False):
+    geometry = {}
+    for path in paths:
+        for name, body in re.findall(r'^MACRO (\S+)\s*(.*?)^END \1\s*$', path.read_text(), re.M | re.S):
+            size = re.search(r'\bSIZE (\S+) BY (\S+) ;', body)
+            for port, pin in re.findall(r'^\s*PIN (\S+)\s*(.*?)^\s*END \1\s*$', body, re.M | re.S):
+                rects = [list(map(float, r.split())) for r in re.findall(r'\bRECT\s+([^;]+);', pin)]
+                if rects:
+                    x = (min(r[0] for r in rects)+max(r[2] for r in rects))/2
+                    y = (min(r[1] for r in rects)+max(r[3] for r in rects))/2
+                    if average_centers:
+                        x = sum(r[0]+r[2] for r in rects)/(2*len(rects))
+                        y = sum(r[1]+r[3] for r in rects)/(2*len(rects))
+                    geometry[name, port] = (x, y, float(size[1]), float(size[2]))
+    return geometry
+
+
+def read_rc(path,platform=None,scene='TC', *, technology_lefs=()):
+    script = path.read_text()
+    scale = 1.
+    if 'set rc_cap_scale' in script and 'source $rc_platform_file' in script:
+        factors = re.search(r'^set rc_cap_scale \{([^}]+)\}',script,re.M)[1].split()
+        scale = float(dict(zip(factors[::2],factors[1::2]))[scene])
+        script = (platform/'util/setRC.tcl').read_text()
+    rows = re.findall(r'^set_wire_rc -(signal|clock) -resistance (\S+) -capacitance (\S+)', script, re.M)
+    result = {name:(float(r),float(c)*scale) for name,r,c in rows}
+    # With scalar wire RC, placement estimation connects each physical pin
+    # to the tree through the mean cut resistance in the lower routing stack.
+    via = dict(re.findall(r'^set_layer_rc -via (\S+) -resistance (\S+)', script, re.M))
+    if via:
+        for lef in technology_lefs:
+            layers = re.findall(r'^LAYER (\S+)\s+TYPE (\w+)\s*;', lef.read_text(), re.M)
+            routes = [i for i, (_, kind) in enumerate(layers) if kind=='ROUTING']
+            if len(routes)<2:
+                continue
+            cuts = [float(via.get(name, 0.)) for name,kind in layers[routes[0]:routes[len(routes)//2-1]]
+                    if kind=='CUT']
+            result['pin_access'] = max(sum(cuts)/len(cuts) if cuts else 0.,1.e-6)
+            break
+    return result
+
+
+def _one_library(path, cells):
+    pins, types = {}, {}
+    groups = load_tables([path], selected_cells=cells, pins=pins, arc_types=types)
+    return pins, types, groups
+
+
+def _merge_libraries(tasks,used):
+    pins,types,tables = {},{},{}
+    for task in tasks:
+        p,t,g = task.result()
+        p = {k:v for k,v in p.items() if k[0] in used}
+        if pins.keys() & p.keys():
+            raise ValueError('Multiple definitions of a master in one corner')
+        pins.update(p)
+        types.update((k,v) for k,v in t.items() if k[0] in used)
+        tables.update((k,v) for k,v in g.items() if k[0] in used)
+    return pins,types,tables
+
+
+def read_libraries(paths,cells,workers):
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return _merge_libraries([pool.submit(_one_library,p,cells) for p in paths],cells)
+
+
+def warm_cuda(device):
+    import torch
+    # The driver creates its primary context on the first allocation.
+    torch.empty(1,device=device)
+
+
+def read_inputs(netlist,lefs,libs,workers,device):
+    text = netlist.read_text()
+    units,inst = components(text)
+    candidates = {values[0] for values in inst.values()}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        tasks = [pool.submit(_one_library,path,candidates) for path in libs]
+        # Workers parse/decompress libraries while the host links DEF connections.
+        if str(device).startswith('cuda'):
+            warm_cuda(device)
+        ports,nets = connections(text,units)
+        geometry = read_lefs(lefs)
+        used = {inst[n][0] for con,_ in nets.values() for n,_ in con if n!='PIN'}
+        pins,types,tables = _merge_libraries(tasks,used)
+    return inst,ports,nets,geometry,pins,types,tables
+
+
+@dataclass
+class Constraints:
+    clock: str
+    period: float
+    input_arrival: float
+    output_clock: float
+    output_delay: float
+    uncertainty: dict
+    max_delays: dict
+    domains: list = field(default_factory=list)
+    false_from: tuple = ()
+    false_to: tuple = ()
+    no_input_hold: bool = False
+    no_macro_hold: bool = False
+    case_pins: tuple = ()
+    case_ports: tuple = ()
+    input_overrides: tuple = ()
+    input_slew: float = 0.
+    output_load: float = 0.
+    gating_edges: tuple = ()
+    waveforms: dict = field(default_factory=dict)
+
+
+def read_sdc(path, platform=None):
+    """Evaluate SDC variables/expressions in Tcl; interpret the single-clock functional constraints used by AES and JPEG."""
+    tcl = tkinter.Tcl()
+    tcl.call('interp', 'create', '-safe', 'sdc')
+    events = defaultdict(list)
+    def register(name, callback):
+        tcl.createcommand('dsta_' + name, callback)
+        tcl.call('interp', 'alias', 'sdc', name, '', 'dsta_' + name)
+    def selection(*args):
+        return args[-1]
+    for name in ('get_ports','get_clocks'):
+        register(name,selection)
+    register('all_inputs',lambda *args:'DATA_INPUTS' if args==('-no_clocks',) else 'ALL_INPUTS')
+    register('all_outputs',lambda:'OUTPUTS')
+    register('all_clocks',lambda:'CLOCKS')
+    register('all_registers',lambda *args:'REGISTERS')
+    register('get_cells',lambda *args:('MACROS' if args[-1]=='ref_name =~ ht_asap7_*' else 'CELLS'))
+    def get_pins(*args):
+        if args[-1]=='direction == input' and 'MACROS' in args: return '@macro_inputs'
+        if args[-1].startswith('lib_pin_name == '): return '@pin/'+args[-1].split()[-1]
+        raise ValueError(f'Unsupported pin selector {args}')
+    register('get_pins',get_pins)
+    register('current_design',lambda *args:args[0] if args else 'DESIGN')
+    for name in ('group_path','set_max_fanout','set_max_delay','create_clock','set_clock_latency',
+                 'set_input_delay','set_output_delay','set_clock_uncertainty','set_units','set_propagated_clock',
+                 'set_clock_groups','set_clock_gating_check','set_input_transition','set_load','set_false_path','set_case_analysis'):
+        register(name,lambda *args,name=name:events[name].append(args) or '')
+    try:
+        script = path.read_text()
+        include = 'source [file join $::env(PLATFORM_DIR) util constraints.sdc]'
+        if platform is not None and include in script:
+            script = script.replace(include, (platform/'util/constraints.sdc').read_text())
+        tcl.call('interp', 'eval', 'sdc', script)
+    except tkinter.TclError as exc:
+        raise ValueError(f'Unsupported or invalid SDC in {path}: {exc}') from exc
+    clocks, real, falls = {}, [], {}
+    for args in events['create_clock']:
+        options = list(args)
+        def consume(flag):
+            i = options.index(flag)
+            value = options[i+1]
+            del options[i:i+2]
+            return value
+        name, period = consume('-name'), float(consume('-period'))
+        falling=period/2
+        if '-waveform' in options:
+            waveform = list(map(float, tcl.splitlist(consume('-waveform'))))
+            if len(waveform)!=2 or waveform[0]!=0 or not 0<waveform[1]<period:
+                raise ValueError(f'Unsupported waveform: {waveform}')
+            falling=waveform[1]
+        if len(options)>1 or period<=0:
+            raise ValueError(f'Unsupported clock definition: {args}')
+        clocks[name] = period
+        if options:
+            real.append((name,options[0],period))
+            falls[options[0]]=falling
+    if not real:
+        raise ValueError('Missing physical clock')
+    async_groups = []
+    for args in events['set_clock_groups']:
+        if '-asynchronous' not in args: raise ValueError(f'Unsupported clock groups {args}')
+        async_groups.append([set(tcl.splitlist(args[i+1])) for i,t in enumerate(args) if t=='-group'])
+    def asynchronous(a,b):
+        return any(any(a in x and b in y and x!=y for x in groups for y in groups) for groups in async_groups)
+    if any(not asynchronous(a,b) for i,(a,_,_) in enumerate(real) for b,_,_ in real[:i]):
+        raise ValueError('Distinct physical clocks must be declared asynchronous')
+    latency = {clock:float(v) for v,clock in events['set_clock_latency']}
+    overrides = []
+    def io_delay(name,target):
+        rows = events[name]
+        base = [r for r in rows if r[-1]==target]
+        if len(base)!=1 or base[0][1]!='-clock': raise ValueError(f'Unsupported {name}: {rows}')
+        v,_,clock,_ = base[0]
+        for value,flag,clk,ports in rows:
+            if ports!=target:
+                if name!='set_input_delay' or flag!='-clock': raise ValueError(f'Unsupported IO selector {ports}')
+                overrides.append((ports,float(value)+latency.get(clk,0.)))
+        return float(v),latency.get(clock,0.)
+    max_delays = {}
+    for args in events['set_max_delay']:
+        ignore = args[0]=='-ignore_clock_latency'
+        value, fr, source, to, sink = args[int(ignore):]
+        key = (source, sink)
+        supported = {('DATA_INPUTS','REGISTERS'):True, ('REGISTERS','OUTPUTS'):True,
+                     ('DATA_INPUTS','OUTPUTS'):False}
+        if fr!='-from' or to!='-to' or supported.get(key)!=ignore or key in max_delays:
+            raise ValueError(f'Unsupported path constraint: {args}')
+        max_delays[key] = float(value)
+    if max_delays:
+        if len(max_delays)!=3 or events['set_input_delay'] or events['set_output_delay']:
+            raise ValueError('Expected the three macro path budgets without virtual-clock I/O delays')
+        inp = ilat = olat = out = 0.
+    else:
+        inp, ilat = io_delay('set_input_delay','DATA_INPUTS')
+        out, olat = io_delay('set_output_delay','OUTPUTS')
+    unc = {'setup':0.,'hold':0.}
+    for check, value, group in events['set_clock_uncertainty']:
+        if group!='CLOCKS' or check not in ('-setup','-hold'):
+            raise ValueError('Unsupported clock uncertainty selector')
+        unc[check[1:]] = float(value)
+    false_from,false_to,case_ports,case_pins=[],[],[],[]
+    no_input_hold = no_macro_hold = False
+    for args in events['set_false_path']:
+        if args==('-hold','-from','DATA_INPUTS'): no_input_hold=True
+        elif args==('-hold','-to','@macro_inputs'): no_macro_hold=True
+        elif len(args)==2 and args[0] in ('-to','-from'):
+            (false_from if args[0]=='-from' else false_to).append(args[1])
+        else: raise ValueError(f'Unsupported exception {args}')
+    for value,sel in events['set_case_analysis']:
+        if value not in ('0','1'): raise ValueError(f'Unsupported case value {value}')
+        (case_pins if sel.startswith('@pin/') else case_ports).append((sel.split('/')[-1],int(value)))
+    io_clock = events['set_input_delay'][0][2] if events['set_input_delay'] else real[0][0]
+    domains = [(port,period,not asynchronous(name,io_clock)) for name,port,period in real]
+    def boundary(name,selector):
+        if not events[name]:return 0.
+        v,sel = events[name][0]
+        if len(events[name])!=1 or sel!=selector:raise ValueError(f'Unsupported {name}')
+        return float(v)
+    return Constraints(real[0][1],real[0][2],inp+ilat,olat,out,unc,max_delays,domains,
+                       tuple(false_from),tuple(false_to),no_input_hold,no_macro_hold,tuple(case_pins),tuple(case_ports),
+                       tuple(overrides),boundary('set_input_transition','ALL_INPUTS'),boundary('set_load','OUTPUTS'),
+                       tuple(events['set_clock_gating_check']), falls)
