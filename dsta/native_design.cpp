@@ -1132,6 +1132,7 @@ struct Prepared {
     vector<unique_ptr<Clocks>> clocks;
     vector<bool> has_falling;
     ElectricalCache electrical;
+    Jacobians jacobians;
     vector<unique_ptr<PackedPhase>> packed;
     GPU<int> dst,slot;
     unordered_map<View,int> net_index;
@@ -1297,8 +1298,10 @@ struct Prepared {
     result["endpoint_pins"] = count;
     if(backward) {
         auto reverse_start=Clock::now();
-        result["gradients"]=reverse_native(g,s,K,tapes,choices,slack);
-        result["backward_seconds"]=seconds(reverse_start);
+        result["gradients"]=reverse_native(g,s,K,tapes,choices,slack,jacobians);
+        double reverse_elapsed=seconds(reverse_start);
+        result["backward_seconds"]=reverse_elapsed;
+        prop+=reverse_elapsed;
     }
     result["build_seconds"] = build_seconds;
     result["propagate_and_gradient_seconds"] = prop;

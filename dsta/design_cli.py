@@ -81,7 +81,9 @@ def errors(predicted, expected):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog='python -m dsta design',description=__doc__)
+    p = argparse.ArgumentParser(prog='python -m dsta design',description=__doc__, epilog=(
+        'Native CUDA options include --physical-gradients FILE, --profile, --trace-pins FILE '
+        'and --candidates all. The native engine accepts any positive candidate count.'))
     p.add_argument('design',type=Path,help='design directory or standalone design.json manifest')
     p.add_argument('--scene',default='TC')
     p.add_argument('--backend',choices=('auto','torch','native'),default='auto')
@@ -164,8 +166,9 @@ def main(argv=None):
                 for k,v in values.items():
                     writer.writerows((k,*key,value) for key,value in zip(timer.keys,v) if np.isfinite(value))
         if a.gradients:
+            summary['gradient_model']='torch_calibrated' if model or offsets else 'torch_graph'
             with a.gradients.open('wb') as stream:
-                np.savez_compressed(stream,net_names=graph.net_names,pin_names=graph.names,
+                np.savez_compressed(stream,model=summary['gradient_model'],objective=a.objective,net_names=graph.net_names,pin_names=graph.names,
                     edge_src_rf=graph.src,edge_dst_rf=graph.dst,edge_delay_table=graph.dt,**grads)
         print(json.dumps(summary,indent=2,allow_nan=False))
     except (ValueError, OSError, KeyError, RuntimeError) as exc:

@@ -94,6 +94,16 @@ set_output_delay 12 -clock vclk [all_outputs]
                     self.assertEqual(str(dense['model']), 'native_physical_v1')
                     self.assertEqual(len(dense['setup_ddelay']),len(dense['edge_src_rf']))
                     self.assertAlmostEqual(dense['setup_dload'][list(dense['net_names']).index('output')],-2.)
+                    # Equal RF slacks make hard WNS nonsmooth. The chosen branch has
+                    # slope -1 to the right and the other RF path wins on the left.
+                    arc = next(int(i) for i in np.flatnonzero(dense['setup_ddelay'])
+                               if dense['edge_delay_table'][i] >= 0)
+                    center = nominal['timing']['setup']['wns_ps']
+                    right = session.evaluate(edge_delays={arc:0.02})['timing']['setup']['wns_ps']
+                    left = session.evaluate(edge_delays={arc:-0.02})['timing']['setup']['wns_ps']
+                    self.assertAlmostEqual((right-center)/0.02, dense['setup_ddelay'][arc])
+                    self.assertAlmostEqual(left,center)
+                    self.assertEqual(nominal['timing'],session.evaluate()['timing'])
                 # A load-independent Liberty arc drives a 100 um line with
                 # 20 kOhm and 100 fF. Its far-end Elmore delay is 1000 ps.
                 macro_lib = root/'constant.lib'
@@ -255,6 +265,19 @@ set_output_delay 12 -clock vclk [all_outputs]
             changed = DesignGraph(manifest,'typ',1,cache_dir=cache)
             self.assertFalse(changed.stats['cache_hit'])
             self.assertNotEqual(changed.signature,prepared.signature)
+
+    def test_level_adjoint_accumulates_repeated_reads(self):
+        import torch
+        from dsta.level_adjoint import LevelArena
+        x = torch.tensor([2., 3.], requires_grad=True)
+        arena = LevelArena(torch.zeros(4))
+        arena.write(torch.tensor([0,1]), x)
+        a, = arena.gather(torch.tensor([0,0,1]))
+        arena.write(torch.tensor([2,3]), torch.stack([a[0]+a[1], a[1]*a[2]]))
+        out, = arena.finish()
+        for index, expected in [(2,[2.,0.]), (3,[3.,2.]), (2,[2.,0.])]:
+            grad, = torch.autograd.grad(out[index], x, retain_graph=True)
+            np.testing.assert_array_equal(grad,expected)
 
     def test_clock_credit_and_gradients(self):
         import torch
