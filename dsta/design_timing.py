@@ -66,9 +66,9 @@ class Tile:
                    indices(2*(graph.dt[edges]>=0) + graph.dst[edges]%2),
                    indices(np.where(graph.launch[edges],clock_ids[graph.src[edges]],0)))
 
-    def propagate(self, bank, arrival, slew, cap, port_cap, arc_shift, late, grad, origins, extra, signed_cell, planned, coeff, sample=False):
+    def propagate(self, bank, arrival, slew, cap, port_cap, arc_shift, late, grad, origins, extra, signed_cell, planned, coeff, sample=False, gathered=None):
         with torch.set_grad_enabled(grad):
-            source_at, source_slew = arrival[self.src], slew[self.src]
+            source_at, source_slew = ((arrival[self.src], slew[self.src]) if gathered is None else gathered[:2])
             wire_delay = self.wire + self.resistance*port_cap[self.net]
             delay = wire_delay
             transition = torch.sqrt(source_slew.square() + (2.2*wire_delay).square() + 1.e-20)
@@ -100,7 +100,7 @@ class Tile:
             best = arrival_out[:,0] if candidates.ndim==2 else arrival_out
             if extra is not None:
                 physical_delay = delay[:,0] if delay.ndim==2 else delay
-                other = extra[self.src]+physical_delay[:,None]
+                other = (extra[self.src] if gathered is None else gathered[2])+physical_delay[:,None]
                 other = other.masked_fill(self.launch[:,None]!=0,-torch.inf if late else torch.inf)
                 times = torch.cat((values[:,None],other),1)
                 labels = origins[self.src]
@@ -252,6 +252,10 @@ class DesignTimer:
             origins[self.clock_id] = 0
             origins[self.data_inputs] = 0
         extra = None if width==1 else slew.new_full((len(slew),width-1),-torch.inf if late else torch.inf)
+        arena = None
+        if grad and self.gpu:
+            from .level_adjoint import LevelArena
+            arena = LevelArena(arrival, slew, extra)
         for level,(nodes,tiles) in zip(self.level_ids,self.layers):
             key = f'{"max" if late else "min"}/{level}' if model is not None else None
             args = self.bank, arrival, slew, cap, ext, arc_shift, late, grad, origins, extra, model is not None and model.local, planned
@@ -259,7 +263,8 @@ class DesignTimer:
                 def parameters(tile):
                     return model.coefficients[key,id(tile)] if model is not None and not sample else None
                 if len(tiles)==1:
-                    return [tiles[0].propagate(*args,parameters(tiles[0]),sample)]
+                    gathered = arena.gather(tiles[0].src) if arena is not None else None
+                    return [tiles[0].propagate(*args,parameters(tiles[0]),sample,gathered)]
                 jobs = [pool.submit(tile.propagate,*args,parameters(tile),sample) for tile in tiles]
                 return [job.result() for job in jobs]
             if fit is not None:
@@ -283,15 +288,22 @@ class DesignTimer:
                 others = alternatives[0] if len(alternatives)==1 else torch.cat(alternatives)
                 if model is not None:
                     others = model.correct_arrival(key,others)
-                extra = extra.index_copy(0,nodes,others) if grad else extra.index_copy_(0,nodes,others)
+                if arena is None:
+                    extra = extra.index_copy(0,nodes,others) if grad else extra.index_copy_(0,nodes,others)
             transitions = sls[0] if len(sls)==1 else torch.cat(sls)
             transitions = torch.where(transitions.isfinite(),transitions,0.)
-            if grad:
+            if arena is not None:
+                arena.write(nodes, level_arrival, transitions, *((others,) if extra is not None else ()))
+            elif grad:
                 arrival = arrival.index_copy(0,nodes,level_arrival)
                 slew = slew.index_copy(0,nodes,transitions)
             else:
                 arrival.index_copy_(0,nodes,level_arrival)
                 slew.index_copy_(0,nodes,transitions)
+        if arena is not None:
+            values = arena.finish()
+            arrival, slew = values[:2]
+            extra = values[2] if len(values)>2 else None
         return arrival,slew,origins,extra
 
     def clock_credit(self, check, origins, at, ck):
@@ -423,6 +435,9 @@ class DesignTimer:
         stats = dict(device=str(self.device), launch_candidates=width, kernel="cuda_fused" if fused else "torch",
                      propagate_and_gradient_seconds=perf_counter()-start,
                      propagation_threads_used=None if self.gpu else max(1,len(self.threads_seen)))
+        if grad:
+            stats['gradient_model'] = 'hard_objective_torch_lumped_rc'
+            stats['load_gradient_parameter'] = 'lumped_driver_capacitance_ff'
         if fused:
             stats.update(cuda_sweep_launches=len(self.level_ids), cuda_threads_per_block=128)
         return result, derivatives, stats
