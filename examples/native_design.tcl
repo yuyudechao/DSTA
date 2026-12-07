@@ -27,6 +27,9 @@ define_scene $scene -mode $mode -liberty $scene_libs
 set_scene $scene
 set ::env(CORNERS) [list $scene]
 source $mcmm_rc_file
+# Apply electrical boundary experiments before reducing the RC trees.
+if {[info exists ::env(DSTA_REFERENCE_OUTPUT_FF)]} {set_load $::env(DSTA_REFERENCE_OUTPUT_FF) [all_outputs]}
+if {[info exists ::env(DSTA_REFERENCE_INPUT_PS)]} {set_input_transition $::env(DSTA_REFERENCE_INPUT_PS) [all_inputs -no_clocks]}
 estimate_parasitics -placement
 set trial baseline
 if {[info exists ::env(DSTA_TRIAL)]} {
@@ -41,6 +44,13 @@ if {[info exists ::env(DSTA_TRIAL)]} {
         }
         default {error "Unknown electrical trial $trial"}
     }
+}
+if {[info exists ::env(DSTA_REFERENCE_SDF)]} {
+    sta::find_requireds
+    read_sdf -scene $scene $::env(DSTA_REFERENCE_SDF)
+}
+foreach key {DSTA_REFERENCE_SDF DSTA_REFERENCE_INPUT_PS DSTA_REFERENCE_OUTPUT_FF} {
+    if {[info exists ::env($key)]} {append trial "/$key=$::env($key)"}
 }
 set sc [sta::cmd_scene]
 set t0 [clock microseconds]

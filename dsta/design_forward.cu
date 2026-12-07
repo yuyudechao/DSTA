@@ -37,8 +37,7 @@ __device__ void offer(double (&times)[K], Index (&ids)[K], double t, Index id, b
         if (old_id==inserted || old_id<0) break;
     }
 }
-// Store each input arc's driver waveform separately. OpenSTA merges the
-// extreme wire delay and load slew independently at each receiver.
+// Retain one waveform per physical RF arc for the destination-slew reduction.
 struct ArcSample {
     rcmodel::Result value;
     rcmodel::Drive drive;
@@ -52,11 +51,11 @@ extern "C" int dsta_sample_values(size_t edges,const void* samples,rcmodel::Resu
     return cudaGetLastError();
 }
 __global__ void electrical(int first, int count, int nx, int ny, int budget, int nets,
-                           const int* dst, const int* slot, const Index* row, const Index* arcs,
+                           const int* dst, const Index* arcs,
                            const double* wires, const double* xs, const double* ys, const double* zs,
                            const Index* sizes, const double* caps, const double* la, const double* ea,
                            const double* ls, const double* es, ArcSample* samples,
-                           const rcmodel::Drive* lw, const rcmodel::Drive* ew, bool merge) {
+                           const rcmodel::Drive* lw, const rcmodel::Drive* ew) {
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i>=2*count) return;
     int mode=i&1, e=first+i/2, rf=dst[e]&1;
@@ -64,11 +63,12 @@ __global__ void electrical(int first, int count, int nx, int ny, int budget, int
     int src=arc[0], net=arc[1], cols=(!mode && (budget&1))?3:1;
     const double* at=(mode?ea:la)+cols*src;
     ArcSample& sample=samples[2LL*e+mode];
-    if(!isfinite(at[0]) && (cols==1 || (!isfinite(at[1]) && !isfinite(at[2])))) {
+    const double source_slew=(mode?es:ls)[src];
+    if((budget&4) ? !isfinite(source_slew) : (!isfinite(at[0]) && (cols==1 || (!isfinite(at[1]) && !isfinite(at[2]))))) {
         sample.value={0., NAN};
         return;
     }
-    double slew=(mode?es:ls)[src];
+    double slew=source_slew;
     int lane=(2*mode+rf)*nets+net;
     const double* th=caps+(12+4*rf)*nets+net;
     if(arc[2]>=0) {
@@ -86,21 +86,7 @@ __global__ void electrical(int first, int count, int nx, int ny, int budget, int
             v.slew*=wire[2];
             return v;
         };
-        int driver=slot[src];
-        if(merge && driver>=0 && row[driver+1]-row[driver]>1) {
-            const double identity=mode?INFINITY:-INFINITY;
-            rcmodel::Result result{identity,identity};
-            for(Index j=row[driver];j<row[driver+1];j++) {
-                const auto& candidate=samples[2*j+mode];
-                if(!isfinite(candidate.value.slew)) continue;
-                auto v=load(candidate.value.slew,candidate.drive);
-                result.delay=extreme(result.delay,v.delay,!mode);
-                result.slew=extreme(result.slew,v.slew,!mode);
-            }
-            sample.value=result;
-        } else {
-            sample.value=load(slew,(mode?ew:lw)[src]);
-        }
+        sample.value=load(slew,(mode?ew:lw)[src]);
     }
 }
 template<int K>
@@ -144,7 +130,7 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
             if(!isfinite(sample.value.slew)) continue;
             delay=sample.value.delay;
             transition=sample.value.slew;
-            if(dt>=0) drive=sample.drive;
+            if(dt>=0 && !(budget&8)) drive=sample.drive;
         }else if(physical){
             if(!isfinite(at[tags*src]) && (tags==1 || (!isfinite(at[tags*src+1])&&!isfinite(at[tags*src+2]))))continue;
             const int lane=(2*mode+rf)*nets+net;
@@ -205,7 +191,7 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
                 }
             }
         }
-        if(reachable && (late?transition>slew:transition<slew)){slew=transition;if(physical)winner=drive;}
+        if(!(budget&8) && (reachable || (budget&4)) && (late?transition>slew:transition<slew)){slew=transition;if(physical)winner=drive;}
     }
     if(weights && isfinite(slew)) {
         const double* line=weights+8+2*rf;
@@ -219,8 +205,8 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
             if (j) extra[(K-1)*node+j-1]=line && isfinite(times[j])?line[0]*times[j]+line[1]:times[j];
         }
     }
-    if(physical)waves[node]=winner;
-    sl[node]=isfinite(slew)?slew:0.;
+    if(physical && !(budget&8))waves[node]=winner;
+    if(!(budget&8)) sl[node]=isfinite(slew)?slew:((budget&4)?NAN:0.);
     for(int i=0;i<tags;++i) {
         double t=arrival[i];
         if(weights && isfinite(t)) {
@@ -249,7 +235,7 @@ __global__ void propagate_wide(int count,int width,int budget,const Index* nodes
         if(!isfinite(sample.value.slew)) continue;
         const auto* a=arcs+6*j; int src=a[0];
         double delay=sample.value.delay+(shift?shift[a[5]]:0.);
-        if(late?sample.value.slew>slew:sample.value.slew<slew) {
+        if(!(budget&8) && (late?sample.value.slew>slew:sample.value.slew<slew)) {
             slew=sample.value.slew;
             if(a[2]>=0) wave=sample.drive;
         }
@@ -284,8 +270,8 @@ __global__ void propagate_wide(int count,int width,int budget,const Index* nodes
     if(used<width) time(v,used)=identity;
     if(!used) tags[size_t(v)*width]=0;
     if(cols==3){at[3*v+1]=pi;at[3*v+2]=reg;}
-    (late?ls:es)[v]=isfinite(slew)?slew:0.;
-    (late?lw:ew)[v]=wave;
+    if(!(budget&8)) (late?ls:es)[v]=isfinite(slew)?slew:((budget&4)?NAN:0.);
+    if(!(budget&8)) (late?lw:ew)[v]=wave;
 }
 extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candidates,const Index* nodes,const Index* row,
          const Index* arcs,const double* wire,const double* xs,const double* ys,const double* zs,
@@ -293,9 +279,9 @@ extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candi
          double* late_at,double* early_at,double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,ArcSample* samples,int first,int count,
          const int* dst,const int* slot,const Index* full_row,bool merge,cudaStream_t stream) {
-    if(samples) {
-        electrical<<<(2*count+127)/128,128,0,stream>>>(first,count,nx,ny,budget,nets,dst,slot,full_row,arcs,wire,
-                         xs,ys,zs,sizes,cap,late_at,early_at,late_sl,early_sl,samples,late_wave,early_wave,merge);
+    if(samples && !(budget&8)) {
+        electrical<<<(2*count+127)/128,128,0,stream>>>(first,count,nx,ny,budget,nets,dst,arcs,wire,
+                         xs,ys,zs,sizes,cap,late_at,early_at,late_sl,early_sl,samples,late_wave,early_wave);
         auto status=cudaGetLastError();
         if(status!=cudaSuccess) return status;
     }

@@ -7,7 +7,7 @@ struct PhaseTape {
     const Clocks *clock=nullptr, *opposite=nullptr;
     vector<double> at[2], sl[2], extra[2];
     vector<I> tags[2];
-    vector<rcmodel::Result> values; // ordered arc x early/late
+    shared_ptr<vector<rcmodel::Result>> samples; // ordered arc x early/late
 };
 
 struct PhysicalPullback {
@@ -35,7 +35,7 @@ struct PhysicalPullback {
         if(slot<0) return -1;
         double extremum=h?INFINITY:-INFINITY;
         for(I j=s.row[slot];j<s.row[slot+1];j++) {
-            double t=tape.values[2*j+h].slew;
+            double t=(*tape.samples)[2*j+h].slew;
             if(h?t<extremum:t>extremum) {best=s.order[j]; extremum=t;}
         }
         return best;
@@ -60,7 +60,7 @@ struct PhysicalPullback {
             double best=h?INFINITY:-INFINITY;
             for(I j=s.row[slot];j<s.row[slot+1];j++) {
                 int e=s.order[j]; const auto& a=g.arcs[e];
-                const auto sample=tape.values[2*j+h];
+                const auto sample=(*tape.samples)[2*j+h];
                 if(!isfinite(sample.slew)) continue;
                 double delay=sample.delay+g.arc_shift(e);
                 int width=(a.launch || g.pins[a.s/2].inst<0 || rank<0)?1:K;
@@ -200,6 +200,24 @@ py::dict reverse_native(const Graph& g,const Schedule& s,int K,const vector<Phas
         }
     }
     py::dict out;
+    if(g.cfg.dense) {
+        py::list nets,pins;
+        for(const auto& net:g.nets) nets.append(py::str(string(net.name)));
+        for(size_t i=0;i<g.pins.size();i++) pins.append(py::str(g.name(i)));
+        py::array_t<int> src(g.arcs.size()),dst(g.arcs.size()),dt(g.arcs.size());
+        for(size_t i=0;i<g.arcs.size();i++) {
+            src.mutable_data()[i]=g.arcs[i].s;dst.mutable_data()[i]=g.arcs[i].d;dt.mutable_data()[i]=g.arcs[i].t;
+        }
+        out["net_names"]=nets; out["pin_names"]=pins;
+        out["edge_src_rf"]=src; out["edge_dst_rf"]=dst; out["edge_delay_table"]=dt;
+        for(int h=0;h<2;h++){
+            py::array_t<double> loads(dc[h].size()),delays(dd[h].size());
+            copy(dc[h].begin(),dc[h].end(),loads.mutable_data());
+            copy(dd[h].begin(),dd[h].end(),delays.mutable_data());
+            out[h?"hold_dload":"setup_dload"]=loads;out[h?"hold_ddelay":"setup_ddelay"]=delays;
+        }
+        return out;
+    }
     vector<string> nets,src,dst;
     vector<int> edge_ids,src_rf,dst_rf;
     vector<double> load[2],delay[2];

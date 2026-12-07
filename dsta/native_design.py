@@ -27,6 +27,7 @@ HEADER = SRC.with_name('native_liberty.hpp')
 KERNEL = SRC.with_name('design_forward.cu')
 
 
+@lru_cache(maxsize=1)
 def binary():
     flute = SRC.with_name('flute')
     sources = b''.join((flute/name).read_bytes() for name in ('flute.cpp','flute.h','tables.S','POWV9.dat','POST9.dat'))
@@ -98,6 +99,41 @@ def technology(lefs, libs, folder, workers):
     return result, not missing
 
 
+def inputs(design,scene,workers,cache_dir,no_cache=False):
+    net, sdc, rc, lefs, libs, platform = files(design, scene)
+    tech_lefs = lefs
+    manifest = design/'benchmark.json'
+    if manifest.is_file():
+        tech_name = json.loads(manifest.read_text()).get('tech_lef')
+        if tech_name:
+            tech_lefs = [platform/tech_name]
+        elif (platform/'lef/asap7_tech_1x_201209.lef').is_file():
+            # Earlier bundled manifests inherit their platform technology LEF.
+            tech_lefs = [platform/'lef/asap7_tech_1x_201209.lef']
+    wire_rc = read_rc(rc, platform, scene, technology_lefs=tech_lefs)
+    constraints = read_sdc(sdc, platform)
+    cache = TemporaryDirectory() if no_cache else nullcontext(cache_dir/'technology')
+    tech_start = perf_counter()
+    with cache as folder:
+        tech, hit = technology(lefs, libs, Path(folder), workers)
+    tech_seconds = perf_counter()-tech_start
+    config = asdict(constraints)
+    budget_pairs = [('DATA_INPUTS', 'REGISTERS'), ('REGISTERS', 'OUTPUTS'), ('DATA_INPUTS', 'OUTPUTS')]
+    config['budgets'] = [constraints.max_delays.get(pair, 0.) for pair in budget_pairs]
+    return net,sdc,wire_rc,tech,config,hit,tech_seconds
+
+
+class NativeSession:
+    """Reuse a nominal physical graph. Each call supplies deltas from that graph."""
+    def __init__(self,design,scene='TC',workers=4,device=0,cache_dir=None):
+        net,_,rc,tech,cfg,_,_=inputs(Path(design),scene,workers,Path(cache_dir or ROOT/'cache/graphs'))
+        self.engine=extension().prepare(str(net),tech,cfg,rc,workers,device)
+
+    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=4):
+        """Return native timing and sparse first-order sensitivities when an objective is given."""
+        return self.engine.evaluate(0 if candidates=='all' else candidates,loads or {},edge_delays or {},objective or '')
+
+
 def try_main(argv):
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument('design', nargs='?', type=Path)
@@ -106,21 +142,25 @@ def try_main(argv):
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=4)
     parser.add_argument('--endpoints', type=Path)
-    parser.add_argument('--physical-gradients', type=Path, metavar='SPARSE.npz')
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument('--physical-gradients', type=Path, metavar='SPARSE.npz')
+    outputs.add_argument('--gradients', type=Path, metavar='DENSE.npz')
+    parser.add_argument('--backend',choices=('auto','torch','native'),default='auto')
     parser.add_argument('--objective', choices=('wns','tns'),default='wns')
     parser.add_argument('--load',action='append',nargs=2,default=[])
-    parser.add_argument('--native-edge-delay',action='append',nargs=2,default=[])
+    parser.add_argument('--native-edge-delay','--edge-delay',dest='native_edge_delay',action='append',nargs=2,default=[])
     parser.add_argument('--output-load', type=float)
     parser.add_argument('--input-slew', type=float)
+    parser.add_argument('--slew-scope',choices=('graph','path'),default='graph')
     parser.add_argument('--trace-pins', type=Path)
-    parser.add_argument('--electrical', choices=('node','edge','merged'), default='edge')
+    parser.add_argument('--electrical', choices=('node','edge'), default='edge')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--compare', type=Path)
     cache = parser.add_mutually_exclusive_group()
     cache.add_argument('--no-cache', action='store_true')
     cache.add_argument('--cache-dir', type=Path, default=ROOT/'cache'/'graphs')
     options, rest = parser.parse_known_args(argv)
-    if rest or not options.design or options.device == 'cpu' or not binary().exists():
+    if rest or options.backend=='torch' or not options.design or options.device == 'cpu' or not binary().exists():
         return False
     if options.candidates < 0 or options.workers < 1:
         return False
@@ -130,25 +170,9 @@ def try_main(argv):
     if not native.devices():
         return False
     start = perf_counter()
-    net, sdc, rc, lefs, libs, platform = files(options.design, options.scene)
-    tech_lefs = lefs
-    manifest = options.design/'benchmark.json'
-    if manifest.is_file():
-        tech_name = json.loads(manifest.read_text()).get('tech_lef')
-        if tech_name:
-            tech_lefs = [platform/tech_name]
-        elif (platform/'lef/asap7_tech_1x_201209.lef').is_file():
-            # Earlier bundled manifests inherit their platform technology LEF.
-            tech_lefs = [platform/'lef/asap7_tech_1x_201209.lef']
-    wire_rc = read_rc(rc, platform, options.scene, technology_lefs=tech_lefs)
-    constraints = read_sdc(sdc, platform)
-    cache = TemporaryDirectory() if options.no_cache else nullcontext(options.cache_dir/'technology')
-    tech_start = perf_counter()
-    with cache as folder:
-        tech, hit = technology(lefs, libs, Path(folder), options.workers)
-    tech_seconds = perf_counter()-tech_start
-    config = asdict(constraints)
-    if options.physical_gradients and options.electrical != 'edge':
+    net,sdc,wire_rc,tech,config,hit,tech_seconds = inputs(options.design,options.scene,options.workers,options.cache_dir,options.no_cache)
+    gradient_file=options.physical_gradients or options.gradients
+    if gradient_file and options.electrical != 'edge':
         parser.error('physical gradients require edge-parallel electrical propagation')
     for key, values, convert in [('load_delta',options.load,str),('arc_delta',options.native_edge_delay,int)]:
         changes = {}
@@ -158,27 +182,27 @@ def try_main(argv):
             name=convert(name)
             changes[name]=changes.get(name,0.)+number
         config[key]=changes
-    if options.physical_gradients:
+    if gradient_file:
+        config["dense_gradients"]=bool(options.gradients)
         config["objective"]=options.objective
-    for opt, key in [(options.output_load,'output_load'),(options.input_slew,'input_slew')]:
+    for opt, key in [(options.output_load,'output_load'),(options.input_slew,'data_slew')]:
         if opt is not None:
             if not np.isfinite(opt) or opt<0: parser.error('invalid electrical boundary')
-            config[key]=opt
+            config[key]=config[key]+opt if key=="output_load" else opt
+    config["graph_slew"] = options.slew_scope=="graph" and options.electrical!="node"
     config["profile"] = options.profile
     if options.trace_pins:
         config["trace_pins"] = set(options.trace_pins.read_text().splitlines())
     config["electrical"] = options.electrical
-    budget_pairs = [('DATA_INPUTS', 'REGISTERS'), ('REGISTERS', 'OUTPUTS'), ('DATA_INPUTS', 'OUTPUTS')]
-    config['budgets'] = [constraints.max_delays.get(pair, 0.) for pair in budget_pairs]
     scratch = TemporaryDirectory() if options.compare and not options.endpoints else nullcontext(None)
     with scratch as stage:
         path = options.endpoints or (Path(stage)/'endpoints.tsv' if stage else None)
         index = int(options.device.split(':')[1]) if ':' in options.device else 0
         metrics = native.run(str(net), tech, config, wire_rc,
                              options.workers, options.candidates, index, str(path) if path else '')
-        if options.physical_gradients:
-            with options.physical_gradients.open('wb') as stream:
-                np.savez_compressed(stream, **metrics.pop('gradients'))
+        if gradient_file:
+            with gradient_file.open('wb') as stream:
+                np.savez_compressed(stream, model="native_physical_v1", objective=options.objective, **metrics.pop('gradients'))
             metrics['gradient_model']='native_hard_active_path'
         if options.trace_pins:
             for record in metrics['trace']:
@@ -191,7 +215,7 @@ def try_main(argv):
             metrics['comparison'] = compare(path, options.compare, meta)
     if options.profile:
         metrics['profile']['technology_s'] = tech_seconds
-    metrics.update(scene=options.scene, clock_period_ps=constraints.period, state='independent', device='cuda',
+    metrics.update(scene=options.scene, clock_period_ps=config["period"], state='independent', device='cuda',
                    kernel='cuda_fused', cache_hit=False,
                    technology_cache_hit=hit, runtime_seconds=perf_counter() - start)
     print(json.dumps(metrics, indent=2, allow_nan=False))

@@ -84,6 +84,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog='python -m dsta design',description=__doc__)
     p.add_argument('design',type=Path,help='design directory or standalone design.json manifest')
     p.add_argument('--scene',default='TC')
+    p.add_argument('--backend',choices=('auto','torch','native'),default='auto')
     p.add_argument('--device',default='auto',help='auto, cpu, cuda, or cuda:N')
     cache = p.add_mutually_exclusive_group()
     cache.add_argument('--cache-dir',type=Path,default=Path(__file__).resolve().parents[1]/'cache/graphs')
@@ -107,6 +108,7 @@ def main(argv=None):
     p.add_argument('--compare',type=Path,metavar='REFERENCE.tsv')
     p.add_argument('--endpoints',type=Path,metavar='OUTPUT.tsv')
     a = p.parse_args(argv)
+    if a.backend=="native": p.error("native CUDA backend unavailable or incompatible options")
     if bool(a.fit_reference or a.fit_layers)!=bool(a.save_calibration):
         p.error('use --fit-layers or --fit-reference together with --save-calibration')
     if (a.fit_reference or a.fit_layers) and (a.load or a.edge_delay or a.output_load or a.input_slew):

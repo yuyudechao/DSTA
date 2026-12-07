@@ -71,6 +71,29 @@ set_output_delay 12 -clock vclk [all_outputs]
                 native = read_slacks(report)
                 for check in raw:
                     np.testing.assert_allclose([native[check]['O', rf] for rf in (0, 1)], raw[check])
+                from dsta.native_design import NativeSession
+                session = NativeSession(root, cache_dir=root/'cache')
+                nominal = session.evaluate(objective='wns')
+                self.assertEqual(nominal['timing'], session.evaluate(candidates='all')['timing'])
+                self.assertEqual(nominal['timing'], session.evaluate(candidates=16)['timing'])
+                gradients = nominal['gradients']
+                load_id = list(gradients['net_names']).index('output')
+                for step in (0.02, 0.002):
+                    shifted = session.evaluate(loads={'output':step})
+                    derivative = (shifted['timing']['setup']['wns_ps'] -
+                                  nominal['timing']['setup']['wns_ps'])/step
+                    self.assertAlmostEqual(derivative, -2.)
+                    self.assertAlmostEqual(derivative, gradients['setup_dload'][load_id])
+                with self.assertRaises((ValueError, RuntimeError)):
+                    session.evaluate(edge_delays={-1:2.0})
+                self.assertEqual(nominal['timing'], session.evaluate()['timing'])
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertTrue(try_main([str(root),'--gradients',str(root/'dense.npz'),
+                                              '--cache-dir',str(root/'cache')]))
+                with np.load(root/'dense.npz') as dense:
+                    self.assertEqual(str(dense['model']), 'native_physical_v1')
+                    self.assertEqual(len(dense['setup_ddelay']),len(dense['edge_src_rf']))
+                    self.assertAlmostEqual(dense['setup_dload'][list(dense['net_names']).index('output')],-2.)
                 # A load-independent Liberty arc drives a 100 um line with
                 # 20 kOhm and 100 fF. Its far-end Elmore delay is 1000 ps.
                 macro_lib = root/'constant.lib'

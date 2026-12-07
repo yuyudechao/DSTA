@@ -16,7 +16,7 @@ struct Poles {
 };
 struct Drive {
     Poles poles;
-    double width, midpoint;
+    double width, midpoint, upper;
 };
 RC_INLINE double decay(double x) { return x > 36. ? 0. : exp(-x); }
 RC_INLINE double step(double x) { return x < 1e-4 ? x * (1. - .5 * x + x * x / 6.) : 1. - decay(x); }
@@ -148,8 +148,13 @@ RC_INLINE Result cell(Gate gate, double total, double remote, double resistance,
     Result g = gate(cap);
     if (!match_ramp(g.slew * derate, rd * cap, lo, mid, hi, w))
         return nominal;
-    double slew = (pi_cross(poles, hi, w) - pi_cross(poles, lo, w)) / derate;
-    drive = {poles, w, pi_cross(poles, mid, w)};
+    // A ramp outside the DMP driver search interval uses its table slew at
+    // Ceff. A failed load crossing separately falls back at that receiver.
+    double upper=w+2.*total*(rd+resistance);
+    double high=pi_cross(poles, hi, w);
+    if (high>upper) return g;
+    double slew = (high - pi_cross(poles, lo, w)) / derate;
+    drive = {poles, w, pi_cross(poles, mid, w), upper};
     return {g.delay, slew};
 }
 // At a receiver the driver waveform is filtered by a pole with time
@@ -188,9 +193,11 @@ RC_INLINE Result wire(double slew, double elmore, double lo, double mid, double 
         return {-log(1. - mid) * elmore, slew + elmore * log((1. - lo) / (1. - hi)) / derate};
     if (drive.width == 0. || elmore <= .001 * slew || elmore <= 0.)
         return {elmore, slew};
+    double high=sink_cross(drive,hi,elmore);
+    if (high>drive.upper+2.*elmore) return {elmore,slew};
     double delay = sink_cross(drive, mid, elmore) - drive.midpoint;
     return {delay < 0. ? elmore : delay,
-            fmax(slew, (sink_cross(drive, hi, elmore) - sink_cross(drive, lo, elmore)) / derate)};
+            fmax(slew, (high - sink_cross(drive, lo, elmore)) / derate)};
 }
 } // namespace rcmodel
 #undef RC_INLINE

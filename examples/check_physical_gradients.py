@@ -1,55 +1,78 @@
-"""Check the native hard WNS/TNS pullback on active driver loads and RF arc offsets."""
+"""Time prepared iterations and validate active RF-delay and driver-load sensitivities."""
 import argparse
 import json
 from pathlib import Path
-import subprocess
-import sys
-from tempfile import TemporaryDirectory
+from time import perf_counter
+
 import numpy as np
 
-ROOT=Path(__file__).resolve().parents[1]
+from dsta.native_design import NativeSession
+from examples.profile_designs import DESIGNS
+
+
+def check(session, objective, nominal, steps):
+    rows = []
+    grads = nominal['gradients']
+    for h in ('setup', 'hold'):
+        field = objective + '_ps'
+        for var, axis, keyword in [('dload', 'net_names', 'loads'), ('ddelay', 'edge_ids', 'edge_delays')]:
+            values = np.asarray(grads[h + '_' + var])
+            nz = np.flatnonzero(abs(values) > 1e-7)
+            if not len(nz):
+                continue
+            for i in dict.fromkeys([nz[np.argmax(abs(values[nz]))], nz[len(nz)//2]]):
+                param = str(grads[axis][i]) if var == 'dload' else int(grads[axis][i])
+                points = {}
+                for eps in steps:
+                    def value(delta):
+                        return session.evaluate(**{keyword: {param:delta}})['timing'][h][field]
+                    plus = value(eps)
+                    try:
+                        minus = value(-eps)
+                    except RuntimeError as exc:
+                        if 'Negative near-end capacitance' not in str(exc):
+                            raise
+                        points[str(eps)] = dict(plus=plus, scheme='right', fd=(plus-nominal['timing'][h][field])/eps)
+                    else:
+                        points[str(eps)] = dict(plus=plus, minus=minus, scheme='central', fd=(plus-minus)/(2*eps))
+                row = dict(check=h, parameter=param, type=var, analytic=float(values[i]),
+                           nominal=nominal['timing'][h][field], samples=points)
+                if var == 'ddelay':
+                    row.update(src=str(grads['src_pin'][i]), dst=str(grads['dst_pin'][i]),
+                               from_rf=int(grads['src_rf'][i]), to_rf=int(grads['dst_rf'][i]))
+                rows.append(row)
+    return rows
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--designs',nargs='+',default=['aes','jpeg'])
-    p.add_argument('--objectives',nargs='+',default=['wns','tns'])
-    p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--steps',nargs='+',type=float,default=[0.002,0.0002])
-    a=p.parse_args()
-    data={}
-    with TemporaryDirectory() as tmp:
-        archive=Path(tmp)/'grad.npz'
-        for name in a.designs:
-            data[name]={}
-            for objective in a.objectives:
-                cli=[sys.executable,'-m','dsta','design','benchmarks/'+name,'--objective',objective]
-                def run(*args):
-                    return json.loads(subprocess.check_output(cli+list(args),cwd=ROOT))
-                base=run('--physical-gradients',str(archive))
-                rows=[]
-                with np.load(archive,allow_pickle=False) as arrays:
-                    for h in ('setup','hold'):
-                        field=objective+'_ps'
-                        for var,axis,flag in [('dload','net_names','--load'),('ddelay','edge_ids','--native-edge-delay')]:
-                            grads=arrays[h+'_'+var]
-                            nz=np.flatnonzero(abs(grads)>1e-7)
-                            if not len(nz): continue
-                            # Evenly sample the ordered nonzeros; include both signs when available.
-                            best=int(nz[np.argmax(abs(grads[nz]))])
-                            ids=list(dict.fromkeys([best,int(nz[len(nz)//2])]))
-                            for i in ids:
-                                param=str(arrays[axis][i])
-                                points={}
-                                for eps in a.steps:
-                                    plus=run(flag,param,str(eps))['timing'][h][field]
-                                    minus=run(flag,param,str(-eps))['timing'][h][field]
-                                    points[str(eps)]=dict(plus=plus,minus=minus,fd=(plus-minus)/(2*eps))
-                                rows.append(dict(check=h,parameter=param,type=var,analytic=float(grads[i]),
-                                                 nominal=base['timing'][h][field],samples=points))
-                data[name][objective]=dict(rows=rows,backward_s=base['backward_seconds'])
-                a.output.write_text(json.dumps(data,indent=2)+'\n')
-                print(name,objective,flush=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--designs', nargs='+', default=DESIGNS)
+    parser.add_argument('--objectives', nargs='+', choices=['wns','tns'], default=['wns','tns'])
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--steps', nargs='+', type=float, default=[0.002, 0.0002])
+    parser.add_argument('--repeats', type=int, default=3)
+    args = parser.parse_args()
+    data = {}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    for name in args.designs:
+        start = perf_counter()
+        session = NativeSession(Path('benchmarks') / name)
+        item = data[name] = dict(prepare_s=perf_counter()-start)
+        for objective in [None, *args.objectives]:
+            wall, reverse = [], []
+            for _ in range(args.repeats+1):
+                start = perf_counter()
+                nominal = session.evaluate(objective=objective)
+                wall.append(perf_counter()-start)
+                if objective:
+                    reverse.append(nominal['backward_seconds'])
+            record = item[objective or 'forward'] = dict(first_s=wall[0], warm_s=wall[1:],
+                                                          timing=nominal['timing'], reverse_s=reverse[1:])
+            if objective:
+                record['rows'] = check(session, objective, nominal, args.steps)
+            args.output.write_text(json.dumps(data,indent=2)+'\n')
+            print(name, objective, wall, flush=True)
+        del nominal, session
 
-if __name__=='__main__':
+if __name__ == '__main__':
     main()
