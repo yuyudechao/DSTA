@@ -42,7 +42,7 @@ extern "C" int dsta_forward_rc(int, int, int, int, int, int, const I *, const I 
                                const double *, const double *, const double *, const I *, const double *,
                                const double *, const double *, const double *, double *, double *, double *,
                                double *, I *, I *, const float *, const float *, double *, double *,
-                               rcmodel::Drive *, rcmodel::Drive *, cudaStream_t);
+                               rcmodel::Drive *, rcmodel::Drive *, void *, int, int, const int *, const int *, const I *, bool, cudaStream_t);
 extern "C" int dsta_choose(int, int, int, int, int, int, const I *, const I *, const I *, const I *,
                            const double *, const double *, const double *, double *, cudaStream_t);
 // Exclusive transfer timings synchronize the default stream only for a profile.
@@ -283,8 +283,13 @@ struct Config {
     map<string, int> case_pins, case_ports;
     vector<pair<string, double>> overrides;
     bool no_pi_hold, no_macro_hold, budget;
+    string electrical = "edge";
+    set<string> trace_pins;
+    mutable py::list trace;
     double pi, out_req, unc[2], slew, load, budgets[3];
     explicit Config(py::dict d) {
+        if (d.contains("trace_pins")) trace_pins = d["trace_pins"].cast<set<string>>();
+        if (d.contains("electrical")) electrical = d["electrical"].cast<string>();
         for (auto [p, t, io] : d["domains"].cast<vector<tuple<string, double, bool>>>())
             domains.push_back({p, t, io, d["waveforms"].cast<map<string, double>>().at(p)});
         from = d["false_from"].cast<vector<string>>();
@@ -661,7 +666,7 @@ void Graph::schedule() {
 // Pack fanin by topological level. One CUDA thread owns a destination and lane.
 struct Schedule {
     vector<I> nodes, row;
-    vector<int> levels, order;
+    vector<int> levels, order, slot, dst;
     explicit Schedule(const Graph &g) {
         int n = 2 * g.pins.size();
         vector<int> degree(n);
@@ -675,7 +680,7 @@ struct Schedule {
         vector<int> cursor = levels;
         nodes.resize(2 * levels.back());
         row.resize(levels.back() + 1);
-        vector<int> slot(n);
+        slot.assign(n,-1);
         for (int i = 0; i < n; i++)
             if (degree[i]) {
                 int k = cursor[g.level[i / 2]]++;
@@ -688,6 +693,8 @@ struct Schedule {
         order.resize(row.back());
         for (int e = 0; e < int(g.arcs.size()); e++)
             order[fill[slot[g.arcs[e].d]]++] = e;
+        dst.resize(order.size());
+        for (size_t j=0;j<order.size();j++) dst[j]=g.arcs[order[j]].d;
     }
 };
 
@@ -880,6 +887,10 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
     fill(extra.begin(), extra.end(), INFINITY);
     GPU<double> ee(extra);
     vector<double>().swap(extra);
+    bool parallel = cfg.electrical != "node";
+    GPU<int> dst(parallel ? s.dst : vector<int>()), slot(parallel ? s.slot : vector<int>());
+    struct ArcSample {rcmodel::Result value; rcmodel::Drive drive;};
+    GPU<ArcSample> electrical(parallel ? 2*s.order.size() : 0);
     auto wave_start = boundary();
     for (size_t l = 0; l + 1 < s.levels.size(); l++) {
         int k = s.levels[l], count = s.levels[l + 1] - k;
@@ -889,13 +900,30 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
                                        nodes.p + 2 * k, row.p + k, edges.p, wire.p, xs.p, ys.p, zs.p, sizes.p,
                                        caps.p, external.p, nullptr, nullptr, late.p, early.p, late_sl.p,
                                        early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
-                                       early_wave.p, nullptr)));
+                                       early_wave.p, electrical.p, s.row[k], s.row[k+count]-s.row[k], dst.p, slot.p, row.p, cfg.electrical=="merged", nullptr)));
     }
     if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.forward += seconds(wave_start); }
     la = late.get();
     ea = early.get();
     ls = late_sl.get();
     es = early_sl.get();
+    if (!cfg.trace_pins.empty()) {
+        for (int pin=0;pin<int(g.pins.size());pin++) {
+            string name = g.name(pin);
+            if (!cfg.trace_pins.count(name)) continue;
+            for(int rf=0;rf<2;rf++) {
+                int v=2*pin+rf, net=g.pins[pin].net;
+                py::dict rec;
+                rec["pin"]=name; rec["rf"]=rf; rec["phase"]=phase; rec["clock"]=dom.port;
+                rec["late"]=la[v*cols]; rec["early"]=ea[v];
+                if (cols==3) { rec["pi"]=la[v*cols+1]; rec["no_latency"]=la[v*cols+2]; }
+                rec["late_slew"]=ls[v]; rec["early_slew"]=es[v];
+                rec["late_cap"]=g.caps[rf*g.nets.size()+net];
+                rec["early_cap"]=g.caps[(2+rf)*g.nets.size()+net];
+                cfg.trace.append(rec);
+            }
+        }
+    }
     auto endpoint_start = boundary();
     for (int hold = 0; hold < 2; hold++) {
         vector<I> data, clk;
@@ -941,6 +969,13 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
                     double until_open = open_clock.time(open).at[1] + span - window - arr[i] - cfg.unc[0];
                     endpoint_slack = min(endpoint_slack, max(0., until_open));
                 }
+            }
+            if (!cfg.trace_pins.empty() && cfg.trace_pins.count(g.name(c.pin/2))) {
+                py::dict rec;
+                rec["check"]=hold?"hold":"setup"; rec["pin"]=g.name(c.pin/2); rec["rf"]=int(c.pin%2);
+                rec["phase"]=phase; rec["clock"]=dom.port; rec["margin"]=m;
+                rec["capture"]=ck.at[1-hold]; rec["corrected_arrival"]=arr[i];
+                rec["slack"]=endpoint_slack; cfg.trace.append(rec);
             }
             if (isfinite(endpoint_slack))
                 slack[hold][c.pin] = min(slack[hold][c.pin], endpoint_slack);
@@ -1046,6 +1081,7 @@ py::dict run(const string &def, py::list packs, py::dict config, py::dict rc, in
         phases["clocks_s"] = profile.clocks;
         result["profile"] = phases;
     }
+    if (!cfg.trace_pins.empty()) result["trace"]=cfg.trace;
     result["timing"] = timing;
     result["pins"] = g.pins.size();
     result["nets"] = g.nets.size();

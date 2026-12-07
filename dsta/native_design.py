@@ -103,6 +103,8 @@ def try_main(argv):
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--candidates', type=int, default=4)
     parser.add_argument('--endpoints', type=Path)
+    parser.add_argument('--trace-pins', type=Path)
+    parser.add_argument('--electrical', choices=('node','edge','merged'), default='edge')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--compare', type=Path)
     cache = parser.add_mutually_exclusive_group()
@@ -138,6 +140,9 @@ def try_main(argv):
     tech_seconds = perf_counter()-tech_start
     config = asdict(constraints)
     config["profile"] = options.profile
+    if options.trace_pins:
+        config["trace_pins"] = set(options.trace_pins.read_text().splitlines())
+    config["electrical"] = options.electrical
     budget_pairs = [('DATA_INPUTS', 'REGISTERS'), ('REGISTERS', 'OUTPUTS'), ('DATA_INPUTS', 'OUTPUTS')]
     config['budgets'] = [constraints.max_delays.get(pair, 0.) for pair in budget_pairs]
     scratch = TemporaryDirectory() if options.compare and not options.endpoints else nullcontext(None)
@@ -146,6 +151,11 @@ def try_main(argv):
         index = int(options.device.split(':')[1]) if ':' in options.device else 0
         metrics = native.run(str(net), tech, config, wire_rc,
                              options.workers, options.candidates, index, str(path) if path else '')
+        if options.trace_pins:
+            for record in metrics['trace']:
+                for key, value in record.items():
+                    if isinstance(value, float) and not np.isfinite(value):
+                        record[key] = None
         if options.compare:
             from .endpoint_report import compare, digest
             meta = ['#dsta-reference-v1', options.scene, 'baseline', digest(net), digest(sdc)]
