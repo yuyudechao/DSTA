@@ -50,6 +50,7 @@ extern "C" int dsta_choose(int, int, int, int, int, int, const I *, const I *, c
 struct Profile {
     bool enabled = false;
     double upload = 0., download = 0., forward = 0., endpoint = 0., rc = 0., def = 0., clocks = 0.;
+    double transfers() const { return upload+download; }
 };
 thread_local Profile profile;
 Clock::time_point boundary() {
@@ -1283,6 +1284,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
         cu(cudaMemset(cache.parent->p,0xff,size_t(2)*n*sizeof(int)));
     }
     auto& electrical=*cache.samples;
+    double wave_copies=profile.transfers();
     auto wave_start = boundary();
     bool independent=bool(cache.order) && cfg.graph_slew && parallel;
     if(independent && !reuse) {
@@ -1313,12 +1315,13 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
                                        early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
                                        early_wave.p, electrical.p, first, edge_count, dst.p, slots, edge_ids, sparse, cache.parent?cache.parent->p:nullptr,storage->pred?storage->pred->p:nullptr, nullptr)));
     }
-    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.forward += seconds(wave_start); }
+    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.forward += seconds(wave_start)-(profile.transfers()-wave_copies); }
     if(clock.shared) {
+        double clock_copies=profile.transfers();
         auto start=Clock::now();
         clock.update(g,s,electrical.p,late_sl.p,early_sl.p);
         opposite.update(g,s,electrical.p,late_sl.p,early_sl.p);
-        profile.clocks+=seconds(start);
+        profile.clocks+=seconds(start)-(profile.transfers()-clock_copies);
     }
     bool inspect=tape || !cfg.trace_pins.empty();
     vector<double> compact;
@@ -1750,6 +1753,7 @@ struct Prepared {
     if(!score_gpu || !out.empty()) for (auto &v : slack)
         v.assign(2 * g.pins.size(), INFINITY);
     if(clocks.empty()) {
+        double clock_copies=profile.transfers();
         auto clock_start=Clock::now();
         for(const auto& dom:cfg.domains) {
             int root=2*g.ports.at(g.port_map.at(dom.port)).pin;
@@ -1762,7 +1766,7 @@ struct Prepared {
             });
             has_falling.push_back(launches || outputs);
         }
-        profile.clocks+=seconds(clock_start);
+        profile.clocks+=seconds(clock_start)-(profile.transfers()-clock_copies);
     }
     for(size_t domain=0;domain<cfg.domains.size();domain++) {
         const auto& dom=cfg.domains[domain];
@@ -1782,6 +1786,7 @@ struct Prepared {
     }
     double prop = seconds(t);
     py::dict result, timing;
+    double export_copies=profile.transfers();
     auto export_start=Clock::now();
     ofstream f;
     if (!out.empty()) {
@@ -1831,7 +1836,7 @@ struct Prepared {
     if (profile.enabled) {
         py::dict phases;
         if(f.is_open()) f.flush();
-        phases["summary_and_output_s"]=seconds(export_start);
+        phases["summary_and_output_s"]=seconds(export_start)-(profile.transfers()-export_copies);
         phases["def_s"] = profile.def;
         phases["rc_s"] = profile.rc;
         phases["h2d_s"] = profile.upload;

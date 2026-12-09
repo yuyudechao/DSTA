@@ -16,6 +16,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--references', type=Path, default=ROOT/'results')
     p.add_argument('--repeats', type=int, default=3)
+    p.add_argument('--stages-only', action='store_true', help='repeat only the synchronized stage profile')
     p.add_argument('--designs', nargs='+', default=DESIGNS)
     p.add_argument('--scene', default='TC')
     p.add_argument('--candidates', type=int, default=8)
@@ -31,6 +32,15 @@ def main():
             raw = subprocess.check_output(cli+list(extra), cwd=ROOT)
             elapsed = perf_counter()-start
             return elapsed, json.loads(raw)
+        if args.stages_only:
+            records = [measure('--profile')[1] for _ in range(args.repeats)]
+            timing = records[0]['timing']
+            assert all(record['timing'] == timing for record in records)
+            data[name] = dict(timing=timing, profile=[record['profile'] for record in records])
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(data, indent=2)+'\n')
+            print(name, flush=True)
+            continue
         with tempfile.TemporaryDirectory(dir=ROOT/'cache') as folder:
             cold, first = measure('--cache-dir', folder)
         assert not first['technology_cache_hit']

@@ -15,21 +15,23 @@ def main():
     p.add_argument('--designs',nargs='+',required=True)
     p.add_argument('--openroad',required=True)
     p.add_argument('--threads',type=int)
+    p.add_argument('--scene',default='TC')
     p.add_argument('--extra-pins',nargs='*',default=[])
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
     data=json.loads(args.measurements.read_text())
     for name in args.designs:
-        errors=data[name]['errors']
-        env=dict(os.environ,DSTA_DESIGN=name,DSTA_SCENE='TC')
+        design=data[name]
+        errors=design['errors'] if args.scene=='TC' and 'errors' in design else design[args.scene]['comparison']
+        env=dict(os.environ,DSTA_DESIGN=name,DSTA_SCENE=args.scene)
         for h in ('setup','hold'):
             env['DSTA_TRACE_PIN_'+h]=errors[h]['worst_pin']
             env['DSTA_TRACE_RF_'+h]=str(errors[h]['worst_rf'])
         threads=['-threads',str(args.threads)] if args.threads else []
         raw=subprocess.check_output([args.openroad,*threads,'-no_init','-exit','examples/trace_endpoint.tcl'],env=env,text=True)
         raw=raw[raw.index('DSTA_TRACE setup'):].rstrip()+'\n'
-        key=name.replace('/','-')
+        key=name.replace('/','-') + ('' if args.scene=='TC' else '-'+args.scene)
         (args.out/(key+'.txt')).write_text(raw)
         # DEF escapes bracketed instance subscripts. Macro terminal/port names can be unescaped.
         pins=set(args.extra_pins)|{errors[h]['worst_pin'] for h in errors}
@@ -42,7 +44,7 @@ def main():
             path=Path(tmp)/'pins'
             path.write_text('\n'.join(sorted(pins)))
             info=json.loads(subprocess.check_output([sys.executable,'-m','dsta','design','benchmarks/'+name,
-                                                      '--trace-pins',str(path)]))
+                                                      '--scene',args.scene,'--trace-pins',str(path)]))
         with gzip.open(args.out/(key+'.json.gz'),'wt') as f:
             json.dump(info['trace'],f,separators=(',',':'),allow_nan=False)
         print(name,len(info['trace']),flush=True)
