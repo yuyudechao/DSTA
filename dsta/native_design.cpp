@@ -185,8 +185,8 @@ struct Tech {
                 for (const auto &arc : m.arcs)
                     if (arc.launch)
                         m.pins[arc.a].clock_input = true;
-                for (const auto &ck : m.checks)
-                    m.pins[ck.ck].clock_input = true;
+                // Placement RC uses register-clock-to-Q drivers to classify leaf clocks.
+                // A macro write clock can constrain input pins without launching any Q.
                 require(index.emplace(m.name, masters.size()).second, "Duplicate Liberty master " + m.name);
                 masters.push_back(move(m));
             }
