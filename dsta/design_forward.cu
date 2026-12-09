@@ -163,6 +163,12 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
             // A local cell-delay reference measures signed threshold-crossing times.
             if (!delay_bias || dt<0) delay=fmax(0.,delay);
         }
+        if(arc[4]==INT64_MIN) {
+            if((budget&4) && !(budget&8) && (late?transition>slew:transition<slew)) {
+                slew=transition;slew_edge=e;winner=drive;
+            }
+            continue;
+        }
         if(shift) delay+=shift[arc[5]];
         bool reachable=false;
         for(int i=0;i<tags;++i) {
@@ -245,6 +251,7 @@ __global__ void propagate_wide(int count,int width,int budget,const Index* nodes
             slew=sample.value.slew;slew_edge=j;
             if(a[2]>=0) wave=sample.drive;
         }
+        if(a[4]==INT64_MIN) continue;
         if(cols==3) {
             pi=fmax(pi,at[3*src+1]+delay);
             double from=at[3*src+2];
@@ -459,15 +466,15 @@ __device__ void reverse_local(const ReverseView& v,int edge,int dest,double wd,d
     atomicAdd(slew_adj+src,(wd*(xp.delay-x0.delay)+ws*(xp.slew-x0.slew))/(dx+xm));
     atomicAdd(loads+net,(wd*(yp.delay-y0.delay)+ws*(yp.slew-y0.slew))/(dy+ym));
 }
-__global__ void reverse_level(ReverseView v,int first,int count,double* adj,double* slew_adj,
+__global__ void reverse_level(ReverseView v,int first,int count,int stage,double* adj,double* slew_adj,
                               double* loads,double* delays) {
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i>=count) return;
-    int slot=first+i,node=v.nodes[2*slot],lanes=v.width+2;
+    int slot=stage==2?v.electric_slots[first+i]:first+i,node=v.nodes[2*slot],lanes=v.width+2;
     auto* weights=adj+size_t(node)*lanes;
     const auto* samples=static_cast<const ArcSample*>(v.samples);
     int st=v.slew_parent[2*node+v.mode];double sw=slew_adj[node];
-    for(int lane=0;lane<v.width+v.cols-1;lane++) {
+    for(int lane=0;stage!=2 && lane<v.width+v.cols-1;lane++) {
         double w=weights[lane];if(w==0.) continue;
         int rank=lane<v.width?lane:v.width-1-lane, parent=0,win=-1;
         Index tag=rank<0?0:v.tags[size_t(node)*v.width+rank];
@@ -476,6 +483,7 @@ __global__ void reverse_level(ReverseView v,int first,int count,double* adj,doub
             auto value=samples[2*j+v.mode].value;
             if(!isfinite(value.slew)) continue;
             const Index* a=v.edges+j*6;
+            if(a[4]==INT64_MIN) continue;
             int src=a[0],width=(rank<0 || a[4])?1:v.width;
             double delay=value.delay+(v.shift?v.shift[a[5]]:0.);
             for(int k=0;k<width;k++) {
@@ -494,11 +502,11 @@ __global__ void reverse_level(ReverseView v,int first,int count,double* adj,doub
             atomicAdd(adj+size_t(a[0])*lanes+(parent>=0?parent:v.width-1-parent),w);
         reverse_local(v,win,node,w,0.,slew_adj,loads);
     }
-    if(sw && st>=0) reverse_local(v,st,node,0.,sw,slew_adj,loads);
+    if(stage!=1 && sw && st>=0) reverse_local(v,st,node,0.,sw,slew_adj,loads);
 }
-extern "C" int dsta_reverse_level(ReverseView v,int first,int count,double* adj,double* slew_adj,
+extern "C" int dsta_reverse_level(ReverseView v,int first,int count,int stage,double* adj,double* slew_adj,
                                   double* loads,double* delays) {
-    if(count) reverse_level<<<(count+127)/128,128>>>(v,first,count,adj,slew_adj,loads,delays);
+    if(count) reverse_level<<<(count+127)/128,128>>>(v,first,count,stage,adj,slew_adj,loads,delays);
     return cudaGetLastError();
 }
 
@@ -560,4 +568,72 @@ __global__ void update_values(int n,const DeviceUpdate* updates,double* values) 
 }
 extern "C" int dsta_update_values(int n,const DeviceUpdate* updates,double* values) {
     if(n) update_values<<<(n+127)/128,128>>>(n,updates,values);return cudaGetLastError();
+}
+
+__global__ void score_checks(int n,int checks,int hold,const EndpointOp* ops,CheckBank b,const double* chosen,
+                             const double* at,const double* slew,double* slack) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;if(i>=n) return;
+    const auto op=ops[i];int v=op.pin;
+    const double* src=at+size_t(v)*(hold?1:b.cols);
+    double result;
+    if(i<checks) {
+        double arr=chosen[i];
+        double m=op.table<0?op.margin:lookup(op.table,slew[v],op.slew,b.xs,b.ys,b.zs,b.sizes,b.nx,b.ny,true);
+        double x=hold?arr-op.capture+op.span-b.unc:op.capture+op.span-arr-b.unc;
+        if(!hold && b.cols==3) x=fmin(x,b.in_budget-src[1]);
+        result=x-m;
+        if(isfinite(op.open)) result=fmin(result,fmax(0.,op.open+op.span-op.window-arr-b.unc));
+    } else if(b.cols==3) {
+        result=hold?INFINITY:fmin(b.out_reg-src[2],b.out_pi-src[1]);
+    } else {
+        result=hold?src[0]-op.capture+op.span-b.unc:op.capture-src[0]-b.unc;
+    }
+    if(!isfinite(result)) return;
+    auto* ptr=reinterpret_cast<unsigned long long*>(slack+op.index);
+    auto old=atomicCAS(ptr,0ULL,0ULL);
+    while(result<__longlong_as_double(old)) {
+        auto seen=atomicCAS(ptr,old,__double_as_longlong(result));
+        if(seen==old) break;old=seen;
+    }
+}
+extern "C" int dsta_score(int n,int checks,int hold,const EndpointOp* ops,CheckBank b,const double* chosen,
+                          const double* at,const double* slew,double* slack) {
+    if(n) score_checks<<<(n+127)/128,128>>>(n,checks,hold,ops,b,chosen,at,slew,slack);return cudaGetLastError();
+}
+// Maintain the host's pin order for bitwise stable TNS under replay.
+__global__ void objective_summary(int pins,const double* slack,double* metrics) {
+    int h=threadIdx.x;
+    int count=0,rf=0;double wns=0.,tns=0.;
+    for(int i=0;i<pins;i++) {
+        int j=2*(h*pins+i); double a=slack[j],b=slack[j+1];
+        double worst=fmin(0.,fmin(a,b));wns=fmin(wns,worst);tns+=worst;
+        rf+=isfinite(a)+isfinite(b);
+        if(!h) count+=isfinite(a)||isfinite(b)||isfinite(slack[j+2*pins])||isfinite(slack[j+2*pins+1]);
+    }
+    metrics[3*h]=wns;metrics[3*h+1]=tns;metrics[3*h+2]=rf;if(!h) metrics[6]=count;
+}
+extern "C" int dsta_objectives(int pins,const double* slack,double* metrics) {
+    objective_summary<<<1,2>>>(pins,slack,metrics);return cudaGetLastError();
+}
+
+__global__ void electrical_reduce(ElectricView v,int n,const int* slots) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;if(i>=2*n) return;
+    int h=i%2,k=slots[i/2],node=v.nodes[2*k],best=-1;double slew=h?INFINITY:-INFINITY;
+    const auto* samples=static_cast<const ArcSample*>(v.samples);
+    for(Index j=v.row[k];j<v.row[k+1];j++) if(!v.skip[j]) {
+        double x=samples[2*j+h].value.slew;
+        if(h?x<slew:x>slew){slew=x;best=j;}
+    }
+    (h?v.es:v.ls)[node]=best<0?NAN:slew;
+    rcmodel::Drive wave{};
+    if(best>=0 && v.arcs[6LL*best+2]>=0) wave=samples[2LL*best+h].drive;
+    static_cast<rcmodel::Drive*>(h?v.ew:v.lw)[node]=wave;
+    if(v.parent) v.parent[2*node+h]=best;
+}
+extern "C" int dsta_electric_level(ElectricView v,int n,const int* slots,int edges,const Index* subset) {
+    if(edges) electrical<<<(2*edges+127)/128,128>>>(0,edges,v.nx,v.ny,4,v.nets,v.dst,subset,
+        v.arcs,v.wire,v.xs,v.ys,v.zs,v.sizes,v.cap,v.ls,v.es,v.ls,v.es,static_cast<ArcSample*>(v.samples),
+        static_cast<rcmodel::Drive*>(v.lw),static_cast<rcmodel::Drive*>(v.ew));
+    if(n) electrical_reduce<<<(2*n+127)/128,128>>>(v,n,slots);
+    return cudaGetLastError();
 }

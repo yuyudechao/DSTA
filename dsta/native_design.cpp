@@ -279,6 +279,7 @@ struct Arc {
     bool launch;
     double wire;
     double early_wire = 0.;
+    bool electrical_only=false, latch_data=false;
 };
 struct Check {
     int pin, ck, hold, tab;
@@ -658,7 +659,7 @@ void Graph::make_arcs() {
                 arcs[ai++].s = -1;
                 continue;
             }
-            arcs[ai++] = {2 * s + a.fr, 2 * d + a.to, a.t, a.st, pins[d].net, bool(a.launch), 0.};
+            arcs[ai++] = {2 * s + a.fr, 2 * d + a.to, a.t, a.st, pins[d].net, bool(a.launch), 0.,0.,false,m.latch && !a.launch};
         }
         for (auto h : m.checks) {
             int s = cell.pins[h.ck], d = cell.pins[h.d];
@@ -707,20 +708,23 @@ void Graph::clock_gates() {
                         checks.push_back({2 * id + rf, 2 * clk + (active ? h : 1 - h), h, -1});
             }
     }
-    if (!enable_arcs.empty())
-        arcs.erase(remove_if(arcs.begin(), arcs.end(),
-                             [&](const Arc &a) {
-                                 return a.t >= 0 && nets[a.net].clock &&
-                                        enable_arcs.count({a.s / 2, a.d / 2});
-                             }),
-                   arcs.end());
+    if(!enable_arcs.empty()) {
+        // Keep the original timing arc ordinals. Enable-to-clock arcs take
+        // part in graph delay calculation, while timing paths end at the enable.
+        vector<Arc> controls;
+        arcs.erase(remove_if(arcs.begin(),arcs.end(),[&](const Arc& a) {
+            if(a.t<0 || !nets[a.net].clock || !enable_arcs.count({a.s/2,a.d/2})) return false;
+            controls.push_back(a);controls.back().electrical_only=true;return true;
+        }),arcs.end());
+        arcs.insert(arcs.end(),controls.begin(),controls.end());
+    }
 }
 
 void Graph::schedule() {
     int n = pins.size();
     vector<int> degree(n); auto& offs=fanout_offsets; offs.resize(n+1);
     for (auto &a : arcs) {
-        degree[a.d / 2]++;
+        if(!a.electrical_only) degree[a.d / 2]++;
         offs[a.s / 2 + 1]++;
     }
     partial_sum(offs.begin(), offs.end(), offs.begin());
@@ -735,7 +739,8 @@ void Graph::schedule() {
     for (size_t i = 0; i < q.size(); i++) {
         int s = q[i];
         for (int j = offs[s]; j < offs[s + 1]; j++) {
-            int d = arcs[fanout_arcs[j]].d/2;
+            const Arc& arc=arcs[fanout_arcs[j]];if(arc.electrical_only) continue;
+            int d=arc.d/2;
             level[d] = max(level[d], level[s] + 1);
             if (--degree[d] == 0)
                 q.push_back(d);
@@ -782,6 +787,56 @@ struct Schedule {
         clock_leaf=launch_rf;for(const auto& c:g.checks) clock_leaf.push_back(c.ck);
         sort(clock_leaf.begin(),clock_leaf.end());
         clock_leaf.erase(unique(clock_leaf.begin(),clock_leaf.end()),clock_leaf.end());
+    }
+};
+
+// Electrical slew crosses enable-to-clock arcs. Latch D->Q delay is evaluated
+// after slew propagation, as its D pin may be deeper than the clock network.
+struct ElectricOrder {
+    vector<int> rank,levels,slots,edge_offsets;
+    vector<I> edges,latch_edges;
+    unique_ptr<GPU<int>> dev_slots;
+    unique_ptr<GPU<I>> dev_edges,dev_latch;
+    unique_ptr<GPU<unsigned char>> skip;
+    ElectricOrder()=default;
+    ElectricOrder(const Graph& g,const Schedule& s) {
+        const int n=g.pins.size();
+        vector<int> degree(n),queue;rank.resize(n);
+        for(auto& a:g.arcs) if(!a.latch_data) degree[a.d/2]++;
+        for(int i=0;i<n;i++) if(!degree[i]) queue.push_back(i);
+        for(size_t i=0;i<queue.size();i++) {
+            int v=queue[i];
+            for(int j=g.fanout_offsets[v];j<g.fanout_offsets[v+1];j++) {
+                const auto& a=g.arcs[g.fanout_arcs[j]];if(a.latch_data) continue;
+                int d=a.d/2;rank[d]=max(rank[d],rank[v]+1);if(--degree[d]==0) queue.push_back(d);
+            }
+        }
+        require(int(queue.size())==n,"Combinational cycle in electrical slew graph");
+        vector<unsigned char> mask(s.order.size());
+        for(size_t j=0;j<s.order.size();j++) mask[j]=g.arcs[s.order[j]].latch_data;
+        skip=make_unique<GPU<unsigned char>>(mask);
+        vector<int> all(s.nodes.size()/2);iota(all.begin(),all.end(),0);
+        build(g,s,rank,all);
+    }
+    void build(const Graph& g,const Schedule& s,const vector<int>& ranks,const vector<int>& source) {
+        int max_level=0;for(int k:source) max_level=max(max_level,ranks[s.nodes[2*k]/2]);
+        levels.assign(max_level+2,0);slots.resize(source.size());
+        for(int k:source) levels[1+ranks[s.nodes[2*k]/2]]++;
+        partial_sum(levels.begin(),levels.end(),levels.begin());
+        auto cursor=levels;
+        for(int k:source) slots[cursor[ranks[s.nodes[2*k]/2]]++]=k;
+        edge_offsets.resize(levels.size());edges.reserve(source.size()*2);
+        for(size_t l=0;l+1<levels.size();l++) {
+            edge_offsets[l]=edges.size();
+            for(int b=levels[l];b<levels[l+1];b++) {
+                int k=slots[b];
+                for(I j=s.row[k];j<s.row[k+1];j++)
+                    (g.arcs[s.order[j]].latch_data?latch_edges:edges).push_back(j);
+            }
+        }
+        edge_offsets.back()=edges.size();
+        dev_slots=make_unique<GPU<int>>(slots);dev_edges=make_unique<GPU<I>>(edges);
+        dev_latch=make_unique<GPU<I>>(latch_edges);
     }
 };
 
@@ -839,7 +894,7 @@ struct Clocks {
             int v=cone[i], pin=v/2;
             for(int j=g.fanout_offsets[pin];j<g.fanout_offsets[pin+1];j++) {
                 const auto& a=g.arcs[g.fanout_arcs[j]];
-                if(a.s!=v || a.launch || reachable[a.d]) continue;
+                if(a.s!=v || a.launch || a.electrical_only || reachable[a.d]) continue;
                 reachable[a.d]=true;
                 cone.push_back(a.d);
             }
@@ -857,7 +912,7 @@ struct Clocks {
             Sample result{{-INFINITY, INFINITY}, {-INFINITY, INFINITY}};
             for (I j = sched.row[i]; j < sched.row[i + 1]; j++) {
                 const Arc &a = g.arcs[sched.order[j]];
-                if (a.launch || !reachable[a.s])
+                if (a.launch || a.electrical_only || !reachable[a.s])
                     continue;
                 if (p != a.s)
                     p = p == -1 ? a.s : -2;
@@ -969,13 +1024,13 @@ struct Arrivals {
         lt(ea.size()*k),et(ea.size()*k) {lt.zero();et.zero();}
 };
 struct EndpointIndex {
-    vector<int> pos,ids,pins;
+    vector<int> pos,ids,pins,score_index;
     unique_ptr<GPU<int>> device_ids;
-    explicit EndpointIndex(const Graph& g):pos(2*g.pins.size(),-1) {
+    explicit EndpointIndex(const Graph& g):pos(2*g.pins.size(),-1),score_index(g.pins.size(),-1) {
         auto include=[&](int v){if(pos[v]<0){pos[v]=ids.size();ids.push_back(v);}};
         for(auto& c:g.checks) include(c.pin);
         for(auto& p:g.ports) if(!p.input && p.pin>=0) {include(2*p.pin);include(2*p.pin+1);}
-        for(int i=0;i<int(g.pins.size());i++) if(pos[2*i]>=0 || pos[2*i+1]>=0) pins.push_back(i);
+        for(int i=0;i<int(g.pins.size());i++) if(pos[2*i]>=0 || pos[2*i+1]>=0) {score_index[i]=pins.size();pins.push_back(i);}
         device_ids=make_unique<GPU<int>>(ids);
     }
 };
@@ -1024,6 +1079,7 @@ struct PackedPhase {
     PhaseTape host;
     bool host_valid=false;
     GPU<I> paths;
+    unique_ptr<GPU<EndpointOp>> ops[2];
     vector<int> selected[2];
     unique_ptr<GPU<I>> data[2],capture[2];
     GPU<I> edges;
@@ -1041,6 +1097,7 @@ struct PackedPhase {
         p[2] = a.t;
         p[3] = a.st;
         p[4] = a.launch ? (clock.id[a.s] ? clock.id[a.s] : -1) : (g.pins[a.s / 2].inst < 0 ? -2 : 0);
+        if(a.electrical_only) p[4]=INT64_MIN;
         p[5] = s.order[j];
         wires[4 * j] = a.wire;
         wires[4 * j + 1] = a.early_wire;
@@ -1059,6 +1116,7 @@ struct PackedPhase {
 };
 struct ArcSample {rcmodel::Result value; rcmodel::Drive drive;};
 struct ElectricalCache {
+    unique_ptr<ElectricOrder> order;
     unique_ptr<GPU<ArcSample>> samples;
     unique_ptr<GPU<int>> parent;
     unique_ptr<GPU<LocalPartial>> partial;
@@ -1073,7 +1131,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
              Clocks &opposite, int K, const Bank &bank, GPU<double> &xs, GPU<double> &ys,
              GPU<double> &zs, GPU<I> &sizes, GPU<double> &caps, GPU<double> &external, GPU<I> &nodes,
              GPU<I> &row, vector<double> (&slack)[2], PhaseTape* tape, vector<Choice> (&choices)[2], int ti, PackedPhase& phase_data, ElectricalCache& cache,
-             GPU<int>& dst,const EndpointIndex& endpoints,const DirtyCone& cone,bool session,GPU<double>& shifts) {
+             GPU<int>& dst,const EndpointIndex& endpoints,const DirtyCone& cone,bool session,GPU<double>& shifts,double* device_slack) {
     const auto &cfg = g.cfg;
     int n = 2 * g.pins.size(), cols = cfg.budget ? 3 : 1;
     int root = 2 * g.ports.at(g.port_map.at(dom.port)).pin + phase;
@@ -1138,6 +1196,20 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
     }
     auto& electrical=*cache.samples;
     auto wave_start = boundary();
+    bool independent=bool(cache.order) && cfg.graph_slew && parallel;
+    if(independent && !reuse) {
+        ElectricOrder local;
+        if(sparse) local.build(g,s,cache.order->rank,cone.slots);
+        const auto& order=sparse?local:*cache.order;
+        ElectricView ev{edges.p,wire.p,xs.p,ys.p,zs.p,sizes.p,caps.p,nodes.p,row.p,dst.p,
+                        late_sl.p,early_sl.p,late_wave.p,early_wave.p,electrical.p,
+                        cache.parent?cache.parent->p:nullptr,cache.order->skip->p,bank.nx,bank.ny,int(g.nets.size())};
+        for(size_t l=0;l+1<order.levels.size();l++) {
+            int k=order.levels[l],nslot=order.levels[l+1]-k,first=order.edge_offsets[l],nedges=order.edge_offsets[l+1]-first;
+            if(nslot) cu(cudaError_t(dsta_electric_level(ev,nslot,order.dev_slots->p+k,nedges,nedges?order.dev_edges->p+first:nullptr)));
+        }
+        if(!order.latch_edges.empty()) cu(cudaError_t(dsta_electric_level(ev,0,nullptr,order.latch_edges.size(),order.dev_latch->p)));
+    }
     for (size_t l = 0; l + 1 < s.levels.size(); l++) {
         const auto& levels=sparse?cone.level:s.levels;
         int k=levels[l],count=levels[l+1]-k;
@@ -1147,7 +1219,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
         int edge_count=sparse?cone.edge_level[l+1]-cone.edge_level[l]:s.row[k+count]-first;
         if (!count)
             continue;
-        cu(cudaError_t(dsta_forward_rc(count, bank.nx, bank.ny, 2 + int(cfg.budget) + (cfg.graph_slew && parallel ? 4 : 0) + (reuse?8:0), g.nets.size(), K,
+        cu(cudaError_t(dsta_forward_rc(count, bank.nx, bank.ny, 2 + int(cfg.budget) + (cfg.graph_slew && parallel ? 4 : 0) + ((reuse||independent)?8:0), g.nets.size(), K,
                                        nodes.p + (sparse?0:2*k), row.p + (sparse?0:k), edges.p, wire.p, xs.p, ys.p, zs.p, sizes.p,
                                        caps.p, external.p, shifts.p, nullptr, late.p, early.p, late_sl.p,
                                        early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
@@ -1184,7 +1256,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
         }
     } else if(inspect) {
         la=late.get();ea=early.get();ls=late_sl.get();es=early_sl.get();
-    } else {
+    } else if(!device_slack) {
         GPU<double> values(endpoints.ids.size()*(cols+3));
         cu(cudaError_t(dsta_gather_checks(endpoints.ids.size(),cols,endpoints.device_ids->p,late.p,early.p,
                                          late_sl.p,early_sl.p,values.p)));
@@ -1223,7 +1295,8 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
         }
         for(int h=0;h<2;h++) tape->device[h]={nodes.p,row.p,edges.p,sizes.p,h?etag.p:ltag.p,
             wire.p,xs.p,ys.p,zs.p,caps.p,shifts.p,h?early.p:late.p,h?ee.p:le.p,h?early_sl.p:late_sl.p,
-            electrical.p,cache.parent->p,K,h?1:cols,int(g.nets.size()),bank.nx,bank.ny,h,cache.partial?cache.partial->p:nullptr};
+            electrical.p,cache.parent->p,K,h?1:cols,int(g.nets.size()),bank.nx,bank.ny,h,cache.partial?cache.partial->p:nullptr,independent?cache.order->dev_slots->p:nullptr};
+        tape->electric_levels=independent?&cache.order->levels:nullptr;
         if(!refresh) {
             tape->tags[0]=ltag.get(); tape->tags[1]=etag.get();
             tape->extra[0]=le.get(); tape->extra[1]=ee.get();
@@ -1290,6 +1363,47 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
         cu(cudaError_t(dsta_choose_record(selected.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
                                    cp.p, path.p, hold ? etag.p : ltag.p, hold ? early.p : late.p,
                                    hold ? late.p : early.p, hold ? ee.p : le.p, chosen.p, winners.p)));
+        if(device_slack) {
+            if(!phase_data.ops[hold]) {
+                vector<EndpointOp> ops;
+                auto index=[&](int rf){return 2*endpoints.score_index[rf/2]+rf%2;};
+                for(int j:selected) {
+                    const auto& c=g.checks[j];
+                    bool same=clock.reachable[c.ck];
+                    const auto& ck=(same?clock:opposite).time(c.ck);
+                    double span=same?(hold?0.:dom.period):((phase==hold)?dom.fall:dom.period-dom.fall);
+                    EndpointOp op{c.pin,index(c.pin),c.tab,ck.at[1-hold],span,ck.slew[1-hold],
+                                  cfg.gate_margin[hold][c.pin%2],INFINITY,0.};
+                    const auto& pin=g.pins[c.pin/2];
+                    if(!hold && c.tab>=0 && pin.inst>=0 && g.tech.masters[g.inst[pin.inst].master].latch) {
+                        int open=c.ck^1;auto& clk=clock.reachable[open]?clock:opposite;
+                        if(clk.reachable[open]) {
+                            op.open=clk.time(open).at[1];op.window=(same?phase:1-phase)?dom.fall:dom.period-dom.fall;
+                        }
+                    }
+                    ops.push_back(op);
+                }
+                if(dom.io) for(const auto& p:g.ports) if(!p.input && p.pin>=0 && !contains(cfg.to,p.name)) {
+                    double req=cfg.out_req;
+                    for(const auto& o:cfg.output_overrides) {
+                        istringstream patterns(o.first);string pat;
+                        while(patterns>>pat) if(!fnmatch(pat.c_str(),string(p.name).c_str(),0)) req=o.second;
+                    }
+                    double span=phase?dom.fall:0.;
+                    for(int rf=0;rf<2;rf++) {
+                        int v=2*p.pin+rf;
+                        ops.push_back({v,index(v),-1,hold?req:req+dom.period-span,span,0.,0.,INFINITY,0.});
+                    }
+                }
+                phase_data.ops[hold]=make_unique<GPU<EndpointOp>>(ops);
+            }
+            auto& ops=*phase_data.ops[hold];
+            CheckBank table{xs.p,ys.p,zs.p,sizes.p,bank.nx,bank.ny,cols,cfg.unc[hold],cfg.budgets[0],
+                            cfg.budgets[1],cfg.budgets[2]};
+            cu(cudaError_t(dsta_score(ops.n,selected.size(),hold,ops.p,table,chosen.p,hold?early.p:late.p,
+                                      hold?early_sl.p:late_sl.p,device_slack+2*hold*endpoints.pins.size())));
+            continue;
+        }
         auto arr = chosen.get();
         auto win=winners.get();
         for (size_t i = 0; i < selected.size(); i++) {
@@ -1401,6 +1515,8 @@ struct Prepared {
         workers(workers),device(device),tech(packs),cfg(config),g(def,tech,cfg,rc),s(g),b(tech),
         xs(b.x),ys(b.y),zs(b.z),cap(g.caps),ext(g.nets.size()),sizes(b.sizes),nodes(s.nodes),row(s.row),dst(s.dst),endpoints(g),shifts(make_unique<GPU<double>>(g.shift)) {
         packed.resize(2*cfg.domains.size());
+        if(any_of(g.arcs.begin(),g.arcs.end(),[](const Arc& a){return a.electrical_only;}) && cfg.graph_slew)
+            electrical.order=make_unique<ElectricOrder>(g,s);
         ext.zero();
     }
     void patch(const map<string,double>& loads,const map<int,double>& delays) {
@@ -1475,12 +1591,13 @@ struct Prepared {
             edges_changed.push_back({e,d});
         }
         upload(edges_changed,shifts->p);
-        if(dirty){clocks.clear();has_falling.clear();}
+        auto invalidate_checks=[&](){for(auto& pack:packed) if(pack) for(auto& ops:pack->ops) ops.reset();};
+        if(dirty){clocks.clear();has_falling.clear();invalidate_checks();}
         else if(!clocks.empty() && cfg.graph_slew && cfg.electrical=="edge")
             cone.build(g,s,roots,!electrical.valid);
         if(!loads_changed.empty() && cfg.share_clock) for(auto& c:clocks) {
             if(!cone.sparse || any_of(cone.slots.begin(),cone.slots.end(),[&](int k){return c->reachable[s.nodes[2*k]];}))
-                c->ready=false;
+                {c->ready=false;invalidate_checks();}
         }
 
     }
@@ -1501,7 +1618,9 @@ struct Prepared {
     vector<PhaseTape> tapes;
     vector<PackedPhase*> owners;
     if(backward || diagnostics) for(auto& v: choices) v.resize(2*g.pins.size());
-    for (auto &v : slack)
+    bool score_gpu=!backward && !diagnostics && cfg.trace_pins.empty() && !endpoints.pins.empty();
+    GPU<double> device_slack(score_gpu?vector<double>(4*endpoints.pins.size(),INFINITY):vector<double>{});
+    if(!score_gpu || !out.empty()) for (auto &v : slack)
         v.assign(2 * g.pins.size(), INFINITY);
     if(clocks.empty()) {
         auto clock_start=Clock::now();
@@ -1529,7 +1648,7 @@ struct Prepared {
                 owners.push_back(pack.get());tapes.push_back(move(pack->host));
                 tape=&tapes.back(); tape->clock=&clk; tape->opposite=&opp;
             }
-            analyze(g,s,dom,p,clk,opp,K,b,xs,ys,zs,sizes,cap,ext,nodes,row,slack,tape,choices,int(tapes.size())-1,*pack,electrical,dst,endpoints,cone,session,*shifts);
+            analyze(g,s,dom,p,clk,opp,K,b,xs,ys,zs,sizes,cap,ext,nodes,row,slack,tape,choices,int(tapes.size())-1,*pack,electrical,dst,endpoints,cone,session,*shifts,device_slack.p);
         };
         phase(0,*rising,*falling);
         if(has_falling[domain]) phase(1,*falling,*rising);
@@ -1543,8 +1662,19 @@ struct Prepared {
         require(bool(f), "Cannot write " + out);
         f << "check\tendpoint\trf\tslack_ps\n" << setprecision(17);
     }
-    int count = 0;
-    for (int i:endpoints.pins) {
+    vector<double> metrics;
+    if(score_gpu) {
+        if(out.empty()) {
+            GPU<double> stats(7);cu(cudaError_t(dsta_objectives(endpoints.pins.size(),device_slack.p,stats.p)));
+            metrics=stats.get();
+        } else {
+            auto compact=device_slack.get();
+            for(int h=0;h<2;h++) for(size_t k=0;k<endpoints.pins.size();k++) for(int rf=0;rf<2;rf++)
+                slack[h][2*endpoints.pins[k]+rf]=compact[2*(h*endpoints.pins.size()+k)+rf];
+        }
+    }
+    int count=metrics.empty()?0:int(metrics[6]);
+    if(metrics.empty()) for (int i:endpoints.pins) {
         if (isfinite(slack[0][2 * i]) || isfinite(slack[0][2 * i + 1]) || isfinite(slack[1][2 * i]) ||
             isfinite(slack[1][2 * i + 1]))
             count++;
@@ -1553,7 +1683,7 @@ struct Prepared {
         double wns = 0., tns = 0.;
         int rf_count = 0;
         const char *kind = h ? "hold" : "setup";
-        for (int i:endpoints.pins) {
+        if(metrics.empty()) for (int i:endpoints.pins) {
             double worst = min({0., slack[h][2 * i], slack[h][2 * i + 1]});
             wns = min(worst, wns);
             tns += worst;
@@ -1564,6 +1694,7 @@ struct Prepared {
                         f << kind << '\t' << g.name(i) << '\t' << rf << '\t' << slack[h][2 * i + rf] << '\n';
                 }
         }
+        if(!metrics.empty()){wns=metrics[3*h];tns=metrics[3*h+1];rf_count=metrics[3*h+2];}
         py::dict m;
         m["wns_ps"] = wns;
         m["tns_ps"] = tns;

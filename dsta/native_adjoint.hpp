@@ -10,6 +10,7 @@ struct PhaseTape {
     vector<double> at[2], sl[2], extra[2];
     vector<I> tags[2];
     ReverseView device[2]{};
+    const vector<int>* electric_levels=nullptr;
     shared_ptr<vector<int>> slew_parent;
     shared_ptr<vector<rcmodel::Result>> samples; // ordered arc x early/late
 };
@@ -70,6 +71,7 @@ struct PhysicalPullback {
         for (I j = s.row[slot]; j < s.row[slot + 1]; j++) {
             int e = s.order[j];
             const auto &a = g.arcs[e];
+            if(a.electrical_only) continue;
             const auto sample = (*tape.samples)[2 * j + h];
             if (!isfinite(sample.slew))
                 continue;
@@ -165,7 +167,12 @@ struct PhysicalPullback {
         GPU<ReverseSeed> ds(seeds);
         cu(cudaError_t(dsta_seed(seeds.size(),ds.p,K+2,adj.p,sa.p)));
         for(int l=int(s.levels.size())-2;l>=0;l--)
-            cu(cudaError_t(dsta_reverse_level(tape.device[h],s.levels[l],s.levels[l+1]-s.levels[l],adj.p,sa.p,dc.p,dd.p)));
+            cu(cudaError_t(dsta_reverse_level(tape.device[h],s.levels[l],s.levels[l+1]-s.levels[l],tape.electric_levels?1:0,adj.p,sa.p,dc.p,dd.p)));
+        if(tape.electric_levels) {
+            const auto& levels=*tape.electric_levels;
+            for(int l=int(levels.size())-2;l>=0;l--)
+                cu(cudaError_t(dsta_reverse_level(tape.device[h],levels[l],levels[l+1]-levels[l],2,adj.p,sa.p,dc.p,dd.p)));
+        }
         auto loads=dc.get(),delays=dd.get();
         for(size_t i=0;i<loads.size();i++) dload[i]+=loads[i];
         for(size_t i=0;i<delays.size();i++) ddelay[i]+=delays[i];
