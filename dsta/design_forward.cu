@@ -339,11 +339,15 @@ extern "C" int dsta_forward(int n,int nx,int ny,int budget,int nets,int candidat
 // min/max in registers rather than materializing a checks x K x depth tensor.
 __global__ void choose_launch(int n,int width,int depth,int data_cols,int capture_cols,bool late,
         const Index* pins,const Index* capture_ids,const Index* paths,const Index* origins,
-        const double* at,const double* ck,const double* extra,double* result,int2* winner) {
+        const double* at,const double* ck,const double* extra,double* result,int2* winner,
+        int opp_depth=0,const Index* opp_paths=nullptr,const double* src_span=nullptr,const double* tgt_span=nullptr) {
     const int i=blockIdx.x*blockDim.x+threadIdx.x;
     if (i>=n) return;
     const Index pin=pins[i];
-    const Index* capture=paths+capture_ids[i]*depth;
+    const Index cid=capture_ids[i];
+    const bool cross=cid<0;
+    const Index offset=cross?(-cid-1)*opp_depth:cid*depth;
+    const Index* capture=(cross?opp_paths:paths)+offset;
     double best=late?-INFINITY:INFINITY;
     int2 selected=make_int2(0,-1);
     for (int j=0; j<width; ++j) {
@@ -351,8 +355,21 @@ __global__ void choose_launch(int n,int width,int depth,int data_cols,int captur
         if (!isfinite(time)) break;
         const Index* launch=paths+origins[pin*width+j]*depth;
         Index common=-1;
-        for (int k=0; k<depth && launch[k]>=0 && launch[k]==capture[k]; ++k) common=launch[k];
-        const double credit=common<0?0.:fabs(at[common*data_cols]-ck[common*capture_cols]);
+        double credit=0.;
+        if(cross) {
+            int k=0;
+            for(; k<min(depth,opp_depth) && launch[k]>=0 && capture[k]>=0
+                    && (launch[k]/2)==(capture[k]/2); ++k) {}
+            if(k) {
+                double a=src_span[(launch-paths)+k-1], b=tgt_span[offset+k-1];
+                credit=fmin(a,b);
+                // Negative encoding distinguishes an opposite-phase derivative from no common pin.
+                common=a<=b?launch[k-1]:-2-capture[k-1];
+            }
+        } else {
+            for (int k=0; k<depth && launch[k]>=0 && launch[k]==capture[k]; ++k) common=launch[k];
+            if(common>=0) credit=fabs(at[common*data_cols]-ck[common*capture_cols]);
+        }
         double candidate=late?time-credit:time+credit;
         if(late?candidate>best:candidate<best) { best=candidate; selected=make_int2(j,common); }
     }
@@ -372,6 +389,15 @@ extern "C" int dsta_choose_record(int n,int width,int depth,int data_cols,int ca
         const double* at,const double* ck,const double* extra,double* result,int2* winner) {
     if(n) choose_launch<<<(n+127)/128,128>>>(n,width,depth,data_cols,capture_cols,late,pins,capture_ids,
         paths,origins,at,ck,extra,result,winner);
+    return cudaGetLastError();
+}
+
+extern "C" int dsta_choose_phases(int n,int width,int depth,int data_cols,int capture_cols,int late,
+        const Index* pins,const Index* capture_ids,const Index* paths,const Index* origins,
+        const double* at,const double* ck,const double* extra,double* result,int2* winner,
+        int opposite_depth,const Index* opp_paths,const double* src_span,const double* tgt_span) {
+    if(n) choose_launch<<<(n+127)/128,128>>>(n,width,depth,data_cols,capture_cols,late,pins,capture_ids,
+        paths,origins,at,ck,extra,result,winner,opposite_depth,opp_paths,src_span,tgt_span);
     return cudaGetLastError();
 }
 

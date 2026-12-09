@@ -233,6 +233,8 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                 capture_data{g, s, p, other, K, nullptr, dc[h], dd[h], jacobians};
             PhysicalPullback same{g, s, p, other, K, p.clock, dc[h], dd[h], jacobians},
                 opp{g, s, p, other, K, p.opposite, dc[h], dd[h], jacobians};
+            PhysicalPullback launch_clock{g,s,p,h,K,p.clock,dc[h],dd[h],jacobians},
+                             opposite_clock{g,s,p,h,K,p.opposite,dc[h],dd[h],jacobians};
             double sign = h ? 1. : -1.;
             for (int v : active[i]) {
                 const Choice &choice = choices[h][v];
@@ -268,7 +270,14 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                 clock.clock_arrival(ck, -sign);
                 int common=choice.common;
                 data.path(v,choice.rank,sign);
-                if (common >= 0) {
+                if(common!=-1 && !p.clock->reachable[c.ck]) {
+                    bool source=common>=0;
+                    int pin=source?common:-2-common;
+                    const auto& x=(source?p.clock:p.opposite)->time(pin);
+                    double w=(x.at[h]>x.at[other])-(x.at[h]<x.at[other]);
+                    (source?launch_clock:opposite_clock).clock_arrival(pin,w);
+                    (source?same:opp).clock_arrival(pin,-w);
+                } else if (common >= 0) {
                     double diff = data.arrival(common, 0) - capture_data.arrival(common, 0);
                     double w = (diff > 0.) - (diff < 0.);
                     if (w) {
@@ -281,6 +290,7 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                          (g.cfg.reverse=="auto" && active[i].size()>=512 && s.order.size()>2000000 && g.cfg.objective=="tns"));
             if(use_gpu) data.finish_device(); else data.finish();
             if(g.cfg.reverse=="gpu" && use_gpu) capture_data.finish_device(); else capture_data.finish();
+            launch_clock.finish();opposite_clock.finish();
             same.finish();
             opp.finish();
         }

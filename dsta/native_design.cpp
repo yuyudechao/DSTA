@@ -1085,6 +1085,8 @@ extern "C" int dsta_sample_values(size_t,const void*,rcmodel::Result*);
 
 extern "C" int dsta_choose_record(int,int,int,int,int,int,const I*,const I*,const I*,const I*,
                                  const double*,const double*,const double*,double*,int2*);
+extern "C" int dsta_choose_phases(int,int,int,int,int,int,const I*,const I*,const I*,const I*,
+             const double*,const double*,const double*,double*,int2*,int,const I*,const double*,const double*);
 extern "C" int dsta_gather_checks(int,int,const int*,const double*,const double*,const double*,const double*,double*);
 
 extern "C" int dsta_gather_state(int,int,int,const int*,const I*,const double*,const double*,const double*,const double*,
@@ -1161,6 +1163,9 @@ struct PackedPhase {
     PhaseTape host;
     bool host_valid=false;
     GPU<I> paths;
+    unique_ptr<GPU<I>> opposite_paths;
+    unique_ptr<GPU<double>> launch_spread, capture_spread;
+    bool cross_capture[2]={};
     unique_ptr<GPU<EndpointOp>> ops[2];
     vector<int> selected[2];
     unique_ptr<GPU<I>> data[2],capture[2];
@@ -1429,14 +1434,34 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
                 continue;
             selected.push_back(j);
             data.push_back(c.pin);
-            clk.push_back(clock.id[c.ck]);
+            I id=clock.id[c.ck];
+            if(!clock.reachable[c.ck] && opposite.id[c.ck]) {
+                id=-1-opposite.id[c.ck];phase_data.cross_capture[hold]=true;
+            }
+            clk.push_back(id);
         }
         phase_data.data[hold]=make_unique<GPU<I>>(data);phase_data.capture[hold]=make_unique<GPU<I>>(clk);
         }
         auto& dp=*phase_data.data[hold];auto& cp=*phase_data.capture[hold];
         GPU<double> chosen(selected.size());
         GPU<int2> winners((tape || !cfg.trace_pins.empty())?selected.size():0);
-        cu(cudaError_t(dsta_choose_record(selected.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
+        if(phase_data.cross_capture[hold]) {
+            if(!phase_data.opposite_paths) phase_data.opposite_paths=make_unique<GPU<I>>(opposite.paths);
+            if(!phase_data.launch_spread) {
+                auto spread=[](const Clocks& c) {
+                    vector<double> values(c.paths.size());
+                    for(size_t j=0;j<values.size();j++) if(c.paths[j]>=0) {
+                        const auto& x=c.time(c.paths[j]);values[j]=abs(x.at[0]-x.at[1]);
+                    }
+                    return make_unique<GPU<double>>(values);
+                };
+                phase_data.launch_spread=spread(clock);phase_data.capture_spread=spread(opposite);
+            }
+            cu(cudaError_t(dsta_choose_phases(selected.size(), K, clock.depth, hold?1:cols, hold?cols:1, !hold, dp.p,
+                cp.p,path.p,hold?etag.p:ltag.p,hold?early.p:late.p,hold?late.p:early.p,
+                hold?ee.p:le.p,chosen.p,winners.p,opposite.depth,phase_data.opposite_paths->p,
+                phase_data.launch_spread->p,phase_data.capture_spread->p)));
+        } else cu(cudaError_t(dsta_choose_record(selected.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
                                    cp.p, path.p, hold ? etag.p : ltag.p, hold ? early.p : late.p,
                                    hold ? late.p : early.p, hold ? ee.p : le.p, chosen.p, winners.p)));
         if(device_slack) {
@@ -1527,8 +1552,13 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
                     double raw=hold?ea[c.pin]:la[size_t(cols)*c.pin];
                     if(rank) cu(cudaMemcpy(&raw,(hold?ee.p:le.p)+size_t(K-1)*c.pin+rank-1,sizeof(raw),cudaMemcpyDeviceToHost));
                     rec["launch_rank"]=rank;rec["launch_tag"]=tag;rec["raw_arrival"]=raw;
-                    rec["crpr_ps"]=abs(raw-arr[i]);rec["common_rf"]=common;
-                    if(common>=0) rec["common_pin"]=g.name(common/2);
+                    rec["crpr_ps"]=abs(raw-arr[i]);
+                    int common_rf=common < -1 ? -2-common : common;
+                    rec["common_rf"]=common_rf;
+                    if(common_rf>=0) {
+                        rec["common_pin"]=g.name(common_rf/2);
+                        rec["common_phase"]=common < -1 ? 1-phase : phase;
+                    }
                     int last=-1;
                     for(int j=0;j<clock.depth && clock.paths[tag*clock.depth+j]>=0;j++) last=clock.paths[tag*clock.depth+j];
                     if(last>=0) rec["launch_pin"]=g.name(last/2);
@@ -1680,7 +1710,10 @@ struct Prepared {
             edges_changed.push_back({e,d});
         }
         upload(edges_changed,shifts->p);
-        auto invalidate_checks=[&](){for(auto& pack:packed) if(pack) for(auto& ops:pack->ops) ops.reset();};
+        auto invalidate_checks=[&](){for(auto& pack:packed) if(pack) {
+            pack->launch_spread.reset();pack->capture_spread.reset();
+            for(auto& ops:pack->ops) ops.reset();
+        }};
         if(dirty){clocks.clear();has_falling.clear();invalidate_checks();}
         else if(!clocks.empty() && cfg.graph_slew && cfg.electrical=="edge")
             cone.build(g,s,roots,!electrical.valid);

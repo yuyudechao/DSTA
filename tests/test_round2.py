@@ -83,6 +83,30 @@ int main() {
         self.assertEqual(winner.tolist(),[[0,0]])
 
 
+    def test_opposite_clock_edge_crpr_selects_smaller_spread(self):
+        import ctypes
+        import torch
+        from dsta.design_cuda import BINARY
+        if not torch.cuda.is_available() or not BINARY.is_file(): self.skipTest('CUDA unavailable')
+        def ints(data): return torch.tensor(data, device='cuda', dtype=torch.int64)
+        def doubles(data): return torch.tensor(data, device='cuda', dtype=torch.float64)
+        fn=ctypes.CDLL(str(BINARY)).dsta_choose_phases
+        fn.argtypes=[ctypes.c_int]*6+[ctypes.c_void_p]*9+[ctypes.c_int]+[ctypes.c_void_p]*3
+        data_pin=ints([2])
+        # Path IDs 1 and -2 name the first nonempty launch/opposite capture chain.
+        capture=ints([-2]);tags=ints([0,0,1,0]);source_path=ints([-1,-1,0,2])
+        target_path=ints([-1,-1,1,3]);source_spread=doubles([0,0,0,11])
+        at=doubles([0,0,30,0]);other=doubles([0,0,0,0]);extra=doubles([0])
+        out=doubles([0]);choice=torch.zeros(2,device='cuda',dtype=torch.int32)
+        arrays=[data_pin,capture,source_path,tags,at,other,extra,out,choice]
+        for target,late,value,parent in [(4,1,26,-5),(15,1,19,2),(15,0,41,2)]:
+            with self.subTest(target=target,late=late):
+                target_spread=doubles([0,0,0,target])
+                self.assertEqual(fn(1,1,2,1,1,late,*[x.data_ptr() for x in arrays],2,
+                                    target_path.data_ptr(),source_spread.data_ptr(),target_spread.data_ptr()),0)
+                self.assertEqual(out.item(),value)
+                self.assertEqual(choice.tolist(),[0,parent])
+
     def test_gating_enable_contributes_slew_and_margin(self):
         import json
         from dsta.native_design import binary,extension,inputs
