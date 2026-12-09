@@ -1,0 +1,28 @@
+test_buffer_from_physical_netlist (test_design.IndependentDesignTest.test_buffer_from_physical_netlist) ... ok
+test_clock_credit_and_gradients (test_design.IndependentDesignTest.test_clock_credit_and_gradients) ... ok
+test_level_adjoint_accumulates_repeated_reads (test_design.IndependentDesignTest.test_level_adjoint_accumulates_repeated_reads) ... ok
+test_liberty_capacitance_ranges (test_design.IndependentDesignTest.test_liberty_capacitance_ranges) ... ok
+test_liberty_quoted_delimiters (test_design.IndependentDesignTest.test_liberty_quoted_delimiters) ... ok
+test_paths_reordered_after_clock_credit (test_design.IndependentDesignTest.test_paths_reordered_after_clock_credit) ... ok
+test_cuda_crpr_winner_and_ancestor (test_round2.RoundTwoTests.test_cuda_crpr_winner_and_ancestor) ... ok
+test_gating_enable_contributes_slew_and_margin (test_round2.RoundTwoTests.test_gating_enable_contributes_slew_and_margin) ... ok
+test_liberty_three_valued_when (test_round2.RoundTwoTests.test_liberty_three_valued_when) ... ok
+test_opposite_clock_edge_crpr_selects_smaller_spread (test_round2.RoundTwoTests.test_opposite_clock_edge_crpr_selects_smaller_spread) ... ok
+test_unsupported_sdc_semantics_fail_loudly (test_round2.RoundTwoTests.test_unsupported_sdc_semantics_fail_loudly) ... ok
+test_alternative_winner_and_disconnected_tree (test_sta.DirtyReplayTest.test_alternative_winner_and_disconnected_tree) ... ok
+test_bad_axis_rejected (test_sta.ForwardTests.test_bad_axis_rejected) ... ok
+test_bilinear_and_extrapolation (test_sta.ForwardTests.test_bilinear_and_extrapolation) ... ok
+test_condition_equivalence (test_sta.ForwardTests.test_condition_equivalence) ... ok
+test_slew_load_adjoint_on_reconvergence (test_sta.GraphBackendTests.test_slew_load_adjoint_on_reconvergence) ... ok
+test_electrical_delta_and_native_anchor (test_sta.SnapshotTest.test_electrical_delta_and_native_anchor) ... ok
+test_native_adjoint_matches_small_load_step (test_sta.SnapshotTest.test_native_adjoint_matches_small_load_step) ... ok
+test_snapshot_clock_period_and_legacy_override (test_sta.SnapshotTest.test_snapshot_clock_period_and_legacy_override) ... ok
+test_committed_delta_matches_full_evaluation_in_both_worklists (test_sta.TransactionTests.test_committed_delta_matches_full_evaluation_in_both_worklists) ... ok
+test_early_slew_reselects_independently (test_sta.TransactionTests.test_early_slew_reselects_independently) ... ok
+test_joint_interval_crossing_and_rollback (test_sta.TransactionTests.test_joint_interval_crossing_and_rollback) ... ok
+test_wire_delay_patch_propagates_and_restores (test_sta.TransactionTests.test_wire_delay_patch_propagates_and_restores) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 3.528s
+
+OK

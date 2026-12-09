@@ -1,0 +1,296 @@
+{
+  "coralnpu": {
+    "1": {
+      "width": 1,
+      "endpoints_sha256": "2862d4c8265baba72985e78f6d7666553e7e22199261557ee33aeafe364a5b19",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22665355612934945,
+          "p99_ps": 0.5193418482333243,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.11517621948368781,
+          "max_ps": 16.8027908665141,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.score.lsu.slot_vectorLoop_lmul_max\\[1\\]$_DFFE_PP0P_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 677.4232381013195,
+          "worst_reference_ps": 660.6204472348054
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.013081726436379169,
+          "p99_ps": 0.1028232408593173,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.026094077560850103,
+          "max_ps": 19.018633315739642,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.csr.io_fabric_readData_bits\\[75\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 41.610672666139415,
+          "worst_reference_ps": 22.592039350399773
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345009.91791288636,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 30.230395409977064,
+      "process_with_export_s": 30.813707461114973
+    },
+    "2": {
+      "width": 2,
+      "endpoints_sha256": "90297ae87d69c3e3e978c766477958b0bd27f2c949a65d55214f28c6febfbb06",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22259023576106074,
+          "p99_ps": 0.31758467673398627,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.10889476007910784,
+          "max_ps": 8.906941220871886,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.csr.io_fabric_readData_bits\\[80\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 912.5936222627761,
+          "worst_reference_ps": 903.6866810419042
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.012476677482719365,
+          "p99_ps": 0.09385169529175748,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.008829084924001812,
+          "max_ps": 6.038213313336797,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.score.csr.minstret\\[50\\]$_DFFE_PP0P_/D",
+          "worst_rf": 1,
+          "worst_dsta_ps": 31.638846038168282,
+          "worst_reference_ps": 25.600632724831485
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345445.78109315195,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 30.42884090798907,
+      "process_with_export_s": 31.016203508945182
+    },
+    "4": {
+      "width": 4,
+      "endpoints_sha256": "b6f6fd3fbd69b079489368e694bc7450295d9bc6a1e41ce00d4f192974542589",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22152467155342492,
+          "p99_ps": 0.31174959079521614,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.10108695549195046,
+          "max_ps": 6.842466451715666,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_lsu_rs.mem\\[3\\]\\[1\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": -306.7674401973623,
+          "worst_reference_ps": -299.92497374564664
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.012402033426795,
+          "p99_ps": 0.09293664340467045,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.008108880412106655,
+          "max_ps": 4.57134227462663,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_alu_rs.dataout\\[817\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 70.69938975692114,
+          "worst_reference_ps": 66.1280474822945
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345445.78109315195,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 27.949031585128978,
+      "process_with_export_s": 28.693998273229226
+    },
+    "8": {
+      "width": 8,
+      "endpoints_sha256": "efb4167ed4941b93150822943a2113abdfaf9c0e6cea28361cbd8b3d2e3a86ae",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22152467155342492,
+          "p99_ps": 0.31174959079521614,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.10108695549195044,
+          "max_ps": 6.842466451715666,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_lsu_rs.mem\\[3\\]\\[1\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": -306.7674401973623,
+          "worst_reference_ps": -299.92497374564664
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.012391919883049237,
+          "p99_ps": 0.09278609027558446,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.007993555801289522,
+          "max_ps": 0.43107376528649866,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.frontend.inst_q\\[0\\]\\[14\\]$_DFF_P_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 257.0807752563716,
+          "worst_reference_ps": 256.6497014910851
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345445.78109315195,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 28.27946167695336,
+      "process_with_export_s": 28.801001923158765
+    },
+    "16": {
+      "width": 16,
+      "endpoints_sha256": "960f8b08d0ab86e42cd2e038d3445dccd6e843615d75069e395b17de7673aef1",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22152467155342492,
+          "p99_ps": 0.31174959079521614,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.10108695549195046,
+          "max_ps": 6.842466451715666,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_lsu_rs.mem\\[3\\]\\[1\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": -306.7674401973623,
+          "worst_reference_ps": -299.92497374564664
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.012391919883049237,
+          "p99_ps": 0.09278609027558446,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.007993548350896933,
+          "max_ps": 0.43107376528649866,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.frontend.inst_q\\[0\\]\\[14\\]$_DFF_P_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 257.0807752563716,
+          "worst_reference_ps": 256.6497014910851
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345445.78109315195,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 31.154310242040083,
+      "process_with_export_s": 31.65876927296631
+    },
+    "32": {
+      "width": 32,
+      "endpoints_sha256": "960f8b08d0ab86e42cd2e038d3445dccd6e843615d75069e395b17de7673aef1",
+      "errors": {
+        "setup": {
+          "compared": 260101,
+          "rf_samples": 260101,
+          "p95_ps": 0.22152467155342492,
+          "p99_ps": 0.31174959079521614,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.10108695549195043,
+          "max_ps": 6.842466451715666,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_lsu_rs.mem\\[3\\]\\[1\\]$_DFFE_PP_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": -306.7674401973623,
+          "worst_reference_ps": -299.92497374564664
+        },
+        "hold": {
+          "compared": 258858,
+          "rf_samples": 258858,
+          "p95_ps": 0.012391919883049237,
+          "p99_ps": 0.09278609027558446,
+          "reference_only": 0,
+          "dsta_only": 0,
+          "mae_ps": 0.007993548350896931,
+          "max_ps": 0.43107376528649866,
+          "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.frontend.inst_q\\[0\\]\\[14\\]$_DFF_P_/D",
+          "worst_rf": 0,
+          "worst_dsta_ps": 257.0807752563716,
+          "worst_reference_ps": 256.6497014910851
+        }
+      },
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.4939136829573,
+          "tns_ps": -10024999.434170099,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893583552969154,
+          "tns_ps": -345445.78109315195,
+          "endpoint_edges": 258858
+        }
+      },
+      "runtime_s": 39.09563763998449,
+      "process_with_export_s": 39.57400328014046
+    },
+    "all": {
+      "error": "capacity",
+      "returncode": 1
+    }
+  }
+}

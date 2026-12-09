@@ -1,0 +1,188 @@
+{
+  "aes": {
+    "process_s": 0.9624197739176452,
+    "bytes": 137332,
+    "profile": {
+      "summary_and_output_s": 0.0027358830000000006,
+      "def_s": 0.027341517,
+      "rc_s": 0.05112856,
+      "h2d_s": 0.015250350999999997,
+      "d2h_s": 7.9325e-05,
+      "forward_s": 0.023050056,
+      "endpoint_s": 0.00019962200000000054,
+      "clocks_s": 0.001450241,
+      "technology_s": 0.15867975796572864
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "sa23_sr\\[7\\]$_DFF_P_/D",
+        "rf": 0,
+        "previous": -240.22185718458132,
+        "reference": -239.79593311018732,
+        "current": -239.82868191126843
+      },
+      "hold": {
+        "pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "rf": 1,
+        "previous": 74.2399864640304,
+        "reference": 74.14499569868838,
+        "current": 74.14703149965608
+      }
+    }
+  },
+  "aes/scan": {
+    "process_s": 0.9547437471337616,
+    "bytes": 137915,
+    "profile": {
+      "summary_and_output_s": 0.002831609000000002,
+      "def_s": 0.026887762,
+      "rc_s": 0.041310663,
+      "h2d_s": 0.015629968,
+      "d2h_s": 8.0391e-05,
+      "forward_s": 0.026540776,
+      "endpoint_s": 0.00034880799999999733,
+      "clocks_s": 0.0015215900000000002,
+      "technology_s": 0.15799486706964672
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "sa23_sr\\[7\\]$_DFF_P_/D",
+        "rf": 0,
+        "previous": -265.1968961968718,
+        "reference": -264.76604242375856,
+        "current": -264.7954132025856
+      },
+      "hold": {
+        "pin": "sa13_sr\\[0\\]$_DFF_P_/D",
+        "rf": 1,
+        "previous": 86.79595345980552,
+        "reference": 86.69084894386003,
+        "current": 86.69456495589966
+      }
+    }
+  },
+  "jpeg": {
+    "process_s": 1.2951272448990494,
+    "bytes": 1600093,
+    "profile": {
+      "summary_and_output_s": 0.016858916999999998,
+      "def_s": 0.103398538,
+      "rc_s": 0.039776519,
+      "h2d_s": 0.03882557500000001,
+      "d2h_s": 0.000275149,
+      "forward_s": 0.068799639,
+      "endpoint_s": 0.0010619959999999967,
+      "clocks_s": 0.007983636000000002,
+      "technology_s": 0.1583515740931034
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_5.macu.mult_res\\[15\\]$_DFFE_PP_/D",
+        "rf": 0,
+        "previous": -324.2669629524339,
+        "reference": -311.29843147681413,
+        "current": -311.34917665107156
+      },
+      "hold": {
+        "pin": "fdct_zigzag.dct_mod.ddin\\[7\\]$_DFFE_PN0P_/D",
+        "rf": 0,
+        "previous": 164.95231038855528,
+        "reference": 164.81889464348143,
+        "current": 164.8303311095084
+      }
+    }
+  },
+  "jpeg/scan": {
+    "process_s": 1.3354046288877726,
+    "bytes": 1599584,
+    "profile": {
+      "summary_and_output_s": 0.017371901000000002,
+      "def_s": 0.105992018,
+      "rc_s": 0.043798157,
+      "h2d_s": 0.041079053000000004,
+      "d2h_s": 0.000290083,
+      "forward_s": 0.068317937,
+      "endpoint_s": 0.002258917999999996,
+      "clocks_s": 0.008501176000000001,
+      "technology_s": 0.15905534382909536
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "fdct_zigzag.dct_mod.dct_block_0.dct_unit_5.macu.mult_res\\[15\\]$_DFFE_PP_/D",
+        "rf": 0,
+        "previous": -331.8981903254379,
+        "reference": -318.950643674043,
+        "current": -319.00000185528415
+      },
+      "hold": {
+        "pin": "fdct_zigzag.dct_mod.ddin\\[7\\]$_DFFE_PN0P_/D",
+        "rf": 0,
+        "previous": 164.963062895364,
+        "reference": 164.83568676672888,
+        "current": 164.84781569737572
+      }
+    }
+  },
+  "nyuzi": {
+    "process_s": 4.854135902132839,
+    "bytes": 19356534,
+    "profile": {
+      "summary_and_output_s": 0.170891311,
+      "def_s": 0.889723553,
+      "rc_s": 0.281720546,
+      "h2d_s": 0.3418629470000001,
+      "d2h_s": 0.002089126,
+      "forward_s": 0.259635201,
+      "endpoint_s": 0.06630375299999994,
+      "clocks_s": 0.074057071,
+      "technology_s": 0.18773795710876584
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen\\[5\\].sram_dirty_flags.sram/w0_addr_in[3]",
+        "rf": 1,
+        "previous": 436.7963707237436,
+        "reference": 426.03054417611474,
+        "current": 426.0063155665355
+      },
+      "hold": {
+        "pin": "u_nyuzi.l2_cache.l2_cache_arb_stage.l2a_request\\[528\\]$_DFF_P_/D",
+        "rf": 0,
+        "previous": 63.209841214039514,
+        "reference": 56.513349555586956,
+        "current": 56.518053708875684
+      }
+    }
+  },
+  "coralnpu": {
+    "process_s": 23.27910805097781,
+    "bytes": 65287217,
+    "profile": {
+      "summary_and_output_s": 0.5073641149999998,
+      "def_s": 4.051841252,
+      "rc_s": 1.266030432,
+      "h2d_s": 2.078183091,
+      "d2h_s": 0.005922930999999999,
+      "forward_s": 0.9475269719999999,
+      "endpoint_s": 0.2618825460000001,
+      "clocks_s": 0.42394171600000014,
+      "technology_s": 0.16152795683592558
+    },
+    "previous_worst": {
+      "setup": {
+        "pin": "instantiatedModules_1_2.tl_to_spi_bulk_q.sink.io_deq_bits_deq_bits_reg.io_q\\[37\\]$_DFFE_PP_/D",
+        "rf": 0,
+        "previous": 17434.53278459025,
+        "reference": 17444.845568093115,
+        "current": 17444.76198138132
+      },
+      "hold": {
+        "pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_alu_rs.dataout\\[817\\]$_DFFE_PP_/D",
+        "rf": 0,
+        "previous": 70.6994152256307,
+        "reference": 66.1280474822945,
+        "current": 66.14321977043423
+      }
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "opensta_nominal": {
+    "setup_wns": -257.16792584340453,
+    "setup_tns": -39144.44590691346,
+    "hold_wns": -6.625172632723775,
+    "hold_tns": -89.02339976302187
+  },
+  "dsta_nominal": {
+    "setup": {
+      "wns_ps": -257.2095067829715,
+      "tns_ps": -39152.20415657673,
+      "endpoint_edges": 1382
+    },
+    "hold": {
+      "wns_ps": -6.627928375897417,
+      "tns_ps": -88.78103408457292,
+      "endpoint_edges": 1382
+    }
+  },
+  "edits": [
+    {
+      "check": "setup",
+      "instance": "clkbuf_2_1_0_clk",
+      "rf_ids": [
+        190686,
+        190687
+      ],
+      "change_ps": 0.2,
+      "predicted_wns_gain": 0.2,
+      "opensta": {
+        "setup_wns": -256.9679191655183,
+        "setup_tns": -39146.04462806892,
+        "hold_wns": -6.625172632723775,
+        "hold_tns": -89.0234552741731
+      },
+      "dsta": {
+        "setup": {
+          "wns_ps": -257.0095067829715,
+          "tns_ps": -39153.80415657673,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.627928375897417,
+          "tns_ps": -88.78103408457292,
+          "endpoint_edges": 1382
+        }
+      }
+    },
+    {
+      "check": "hold",
+      "instance": "clkbuf_leaf_10_clk",
+      "rf_ids": [
+        190694,
+        190695
+      ],
+      "change_ps": 0.2,
+      "predicted_wns_gain": 0.2,
+      "opensta": {
+        "setup_wns": -257.16792584340453,
+        "setup_tns": -39144.44590691346,
+        "hold_wns": -6.425165954837553,
+        "hold_tns": -88.4233797293632
+      },
+      "dsta": {
+        "setup": {
+          "wns_ps": -257.2095067829715,
+          "tns_ps": -39152.20415657673,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.427928375897428,
+          "tns_ps": -88.18103408457293,
+          "endpoint_edges": 1382
+        }
+      }
+    },
+    {
+      "check": "setup",
+      "instance": "_25343_",
+      "kind": "data_iopath",
+      "rf_ids": [
+        145574,
+        145575,
+        145576,
+        145577
+      ],
+      "change_ps": -0.1,
+      "predicted_wns_gain": 0.1,
+      "opensta": {
+        "setup_wns": -257.06795026003704,
+        "setup_tns": -39144.24340223377,
+        "hold_wns": -6.625172632723775,
+        "hold_tns": -89.02339976302187
+      },
+      "dsta": {
+        "setup": {
+          "wns_ps": -257.1095067829714,
+          "tns_ps": -39152.004156576724,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.627928375897417,
+          "tns_ps": -88.78103408457292,
+          "endpoint_edges": 1382
+        }
+      }
+    },
+    {
+      "boundary": "--input-slew",
+      "value": 12,
+      "opensta": {
+        "setup_wns": -257.16792584340453,
+        "setup_tns": -39475.04012558056,
+        "hold_wns": -6.625172632723775,
+        "hold_tns": -89.02353854089995
+      },
+      "dsta": {
+        "setup": {
+          "wns_ps": -257.2095067829715,
+          "tns_ps": -39482.659722855686,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.627928375897417,
+          "tns_ps": -88.78116990601058,
+          "endpoint_edges": 1382
+        }
+      }
+    },
+    {
+      "boundary": "--output-load",
+      "value": 2,
+      "opensta": {
+        "setup_wns": -257.16792584340453,
+        "setup_tns": -39144.44590691346,
+        "hold_wns": -6.625172632723775,
+        "hold_tns": -89.02339976302187
+      },
+      "dsta": {
+        "setup": {
+          "wns_ps": -257.2095067829715,
+          "tns_ps": -39152.20415657673,
+          "endpoint_edges": 1382
+        },
+        "hold": {
+          "wns_ps": -6.627928375897417,
+          "tns_ps": -88.78103408457292,
+          "endpoint_edges": 1382
+        }
+      }
+    }
+  ]
+}

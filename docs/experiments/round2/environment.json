@@ -1,0 +1,131 @@
+{
+  "baseline_commit": "2bd6928594ece02c82a3427e6b3824ca3647c315",
+  "reference": {
+    "openroad": "26Q3-2904-g8443f6ff39",
+    "binary_sha256": "d964e1d0d62982e9571e2a0534772c26457d9ff7499b4583d4a7e75666470893",
+    "opensta": "e983e15b2cb346badf8f23725fd3914d25312c44"
+  },
+  "cpu": "Intel Xeon Gold 6146",
+  "gpu": "index, name, memory.total [MiB], driver_version\n0, NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04\n1, NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04\n2, NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04",
+  "nvcc": [
+    "Cuda compilation tools, release 12.0, V12.0.140",
+    "Build cuda_12.0.r12.0/compiler.32267302_0"
+  ],
+  "compiler": "13.3.0",
+  "affinity": {
+    "process_baseline_and_final": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "prepared_baseline_and_final": [
+      28,
+      29,
+      30,
+      31
+    ],
+    "diagnostics_and_ablations": "additional separate four-CPU affinity groups"
+  },
+  "gpu_index": {
+    "process_baseline_and_final": 1,
+    "prepared_baseline_and_final": 2
+  },
+  "reference_input_headers": {
+    "aes": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\t120e84e5d21a29be8aed685fe06ace82d5826d5b7edeb6e65355890ed03dd956\t2dda6d0aef91152d24d83ee68cde39a78520ed03badd7e109efe85fed74b5f45",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\t120e84e5d21a29be8aed685fe06ace82d5826d5b7edeb6e65355890ed03dd956\t0d3ca286337cac8702a9039e8edec965b9cd1ce46e1e3737261c7124cea06587",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\t120e84e5d21a29be8aed685fe06ace82d5826d5b7edeb6e65355890ed03dd956\ta21634a7732054eadcce3e25804ffb32cc3f96dbb39dabacac0f1941bb452e32"
+    },
+    "aes/scan": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\tee116ff2eab4fc716ca1536267efdb715d7ea76990e363c797709676516cddcd",
+      "BC_test.round2.tsv": "#dsta-reference-v1\tBC_test\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\t873fdcaab56a73017f150bfc6a9e605d8408f6ad70b94e9653681ead9db473e8",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\td33f3b482e8a6ed92f3b991e2d6ef5ec795c13ecad61a350a9474fcceb621dbd",
+      "TC_test.round2.tsv": "#dsta-reference-v1\tTC_test\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\t0f0fba51ab960390c0b379d438a7386cf82d0c831eb2dcc57b376ae419d66acb",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\t1c79bf567d6d613dfc037ffcbfe1aff0561232a1c972543589dd9b57383cda9a",
+      "WC_test.round2.tsv": "#dsta-reference-v1\tWC_test\tbaseline\t89b1ecd48f1edb20131af3572f7037588bb449e18cf021daac063d6669f7c34f\t700776a2d4b206f215481d90f4c9134e5359d11889b46f31325046428d4b9d0b"
+    },
+    "jpeg": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\tb03f0f4285f2ff48c5faa8695515b538e54b60132e83f2191f441f85b89a47d2\t5d895aaed5b1c5bb4601f0272ef8a710cd34e623a8ff985e1dd35bd2591b2146",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\tb03f0f4285f2ff48c5faa8695515b538e54b60132e83f2191f441f85b89a47d2\t369c113315afded61cb67ba7eb8a60bdc60508abbda0ba0002166513d64d3616",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\tb03f0f4285f2ff48c5faa8695515b538e54b60132e83f2191f441f85b89a47d2\t4959b21afeeef7fe17afe070546319e6c7a9aafa2e71249f1a7e3fdd96bfd800"
+    },
+    "jpeg/scan": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\t89801cbf08046cc22d641eb7900c6d08dd176f96123800c80ead0a1cc8104b99",
+      "BC_test.round2.tsv": "#dsta-reference-v1\tBC_test\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\t58f776dfce4e45dc7600128ccf3df1013d08aa928af93fb1819745fecf8eb6a4",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\tfa180e8fe3802e4c2ebbfb044dd90d7275002e35822dd1b81a697b0bf53ca09d",
+      "TC_test.round2.tsv": "#dsta-reference-v1\tTC_test\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\t076515dca00dc409534f5fd6f0ddb75a11d3b33aa3230fb956a52a16c0d598c8",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\t9f67aac6b3bf8a0b6bd82dbcc0f3b32aa12d0d1183a7c2fd0ebd1a0f213dcaf0",
+      "WC_test.round2.tsv": "#dsta-reference-v1\tWC_test\tbaseline\t668b90206e985b2789ebd5dbd10e0f837539c91ff71136cd85cbf8c60881a1d6\tb3ef4066cd67161e34af972f88e8f8c2c60403984d79223736e27676110f983f"
+    },
+    "nyuzi": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\t7e6e8bbf435756aff3310bc75db6d675c9f98dde5c154dd05a29b33a9621ce50\t8ea88c55359d225cd94c652ad574dbe97ae01ed466006d04f14e57bbe3828d99",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\t7e6e8bbf435756aff3310bc75db6d675c9f98dde5c154dd05a29b33a9621ce50\tc9977bf1b635b6ee859abab59f0e1d3a4a5c87a904f25a260273118bf1c2e63c",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\t7e6e8bbf435756aff3310bc75db6d675c9f98dde5c154dd05a29b33a9621ce50\tef240b47fe940d2cdc599c970a2c0696680b029c8cff7b5f6638ebe5bfee6aab"
+    },
+    "coralnpu": {
+      "BC.round2.tsv": "#dsta-reference-v1\tBC\tbaseline\tff38178137c00ee43f2e218973f8e2f3bfaf908dd964be0825e9cf44b52f32fb\tcce4887344a0fad1239704910b635b678cc34be24fbfb8c4e0642b2c0ccecc39",
+      "TC.default.tsv": "#dsta-reference-v1\tTC\tbaseline\tff38178137c00ee43f2e218973f8e2f3bfaf908dd964be0825e9cf44b52f32fb\t35d17c0225a01abeecd5f6059088b54fcec19ba80ab8d940833d5a25eab838f2",
+      "WC.round2.tsv": "#dsta-reference-v1\tWC\tbaseline\tff38178137c00ee43f2e218973f8e2f3bfaf908dd964be0825e9cf44b52f32fb\t8384b2ad14a0ca951fd419c35422a6b51207ce7fc82167431ef0df1e103754d5"
+    }
+  },
+  "reference_tsv_sha256": {
+    "aes": {
+      "BC.round2.tsv": "6b526d4910ae93dd4b17de269c7f1f31d41e337ba7859c59651123f2652dcaab",
+      "TC.default.tsv": "e64b73f12579c096ee84a90de4295a4085aac3096862ffa6a13a828b5b3db147",
+      "WC.round2.tsv": "64d6babd2480e10f1f808b5cfea1f0135d625c2585caf629c253359eef8b37a9"
+    },
+    "aes/scan": {
+      "BC.round2.tsv": "069e3fc7ec777221bd3af8f01cbd8890fa5d6f4af30834aedffd545fb14f7cf4",
+      "BC_test.round2.tsv": "d77062d0f2c5699050b1c25da67c42fbdc778c0e2ab467692d8a894e0f5e86c1",
+      "TC.default.tsv": "251ddf7bbf7952238d51c25c528319284cc9225645107e4851fac2a5db04dbd3",
+      "TC_test.round2.tsv": "171ac87013973735abb8b39f3530ffe13d8fe9dbc07579cc3fa5fc4926a82af5",
+      "WC.round2.tsv": "2f8e452b474ecdcc541af8b0715785edce6bf4e58379d378aa66eb85b2abe8cd",
+      "WC_test.round2.tsv": "5676a838911333e31ccdeed7f04ddd2f9dce8d07c291d7013a7b66340a8eb0a2"
+    },
+    "jpeg": {
+      "BC.round2.tsv": "21e5407ddcf651beb86666f54534d155c53c1ae21915897468305fd61ba9afac",
+      "TC.default.tsv": "6bb47e48b16033240fc8677baa93aad499ccf43b6c38e875b73fa6e1c3a14bcc",
+      "WC.round2.tsv": "c49477606d4276eca9ac68404065034a73373b9f8fbafec2f7ef4a2ff2e3bfbb"
+    },
+    "jpeg/scan": {
+      "BC.round2.tsv": "3a5239dd823baf17c55905d1c0b113e3056bb1d2b99d6ae0a8e74ded7bb32bb6",
+      "BC_test.round2.tsv": "93d0d0b59e2a5385f7728cb3a027e86ed144ad87901a5ff848f2e5f83cbc24b8",
+      "TC.default.tsv": "a2fa3f04863ccb5fa7b5bf5c53a1d085214f4753df01d1493119caaad0c0c172",
+      "TC_test.round2.tsv": "d0aef3dc3ef9cd643da48124cf811d5270d6e19e5c484d2938da199148bc53be",
+      "WC.round2.tsv": "6ba550e265b0258ed9a2a2d08b6309367a13366c86c4b109fd250a958e1922ad",
+      "WC_test.round2.tsv": "6aa9ae81432c6dc6046c9207c35cf5ff912f0e2ec4171920ea82329db91f10b6"
+    },
+    "nyuzi": {
+      "BC.round2.tsv": "5e1bb437666b49323c0ba520a5584305d6667b8b4e623afe4099fb9ffd21cef1",
+      "TC.default.tsv": "1f3145d88c4bdd8f1e9cab4e405637829ac267211a1cab1ee018f22399e2bdc9",
+      "WC.round2.tsv": "f1b8f161c440ea08f817c624590da7a07ad6f8c406e9d60b676f8279aca4e7f7"
+    },
+    "coralnpu": {
+      "BC.round2.tsv": "accd158d446ffa56e3216e6b860ee6b64245c0babc18ae1afa430f56bc10fe35",
+      "TC.default.tsv": "5e907ee1213d162f2d698576832555b51509771ad7db151c9331090b40a72179",
+      "WC.round2.tsv": "c9a8350e035ed88bc873ab9118a1b1adff7b9b845e92e3406193d104ffa3a5aa"
+    }
+  },
+  "engine_commit": "7f601cd",
+  "stage_commits": {
+    "coupled_dmp": "1d96eba",
+    "clock_leaf_rc": "b67107f",
+    "resident_gpu": "176182a",
+    "electrical_gating": "ea338e2",
+    "constant_propagation": "b178bc7",
+    "cross_phase_crpr": "59f58c2",
+    "exclusive_profile": "7f601cd"
+  },
+  "sampling": {
+    "process_cold": 1,
+    "process_warm": 3,
+    "oracle_process_warm": 3,
+    "session_warm": 3,
+    "directional_seed": 2702,
+    "incremental_state_seed": 1702,
+    "changing_iteration_seed": 27,
+    "os_page_cache_flushed": false,
+    "native_graph_disk_cache": false
+  }
+}

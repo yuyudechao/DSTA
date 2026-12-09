@@ -1,0 +1,389 @@
+OpenROAD 26Q3-2904-g8443f6ff39
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7_tech_1x_201209.lef, created 30 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_L_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_L_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_SL_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_SL_1x_220121a.lef, created 212 library cells
+[INFO ODB-0127] Reading DEF file: /home/lss/DSTA/benchmarks/jpeg/input.def
+[INFO ODB-0128] Design: jpeg_encoder
+[INFO ODB-0130]     Created 49 pins.
+[INFO ODB-0131]     Created 57320 components and 297811 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 109288 connections.
+[INFO ODB-0133]     Created 64047 nets and 183160 connections.
+[INFO ODB-0134] Finished DEF file: /home/lss/DSTA/benchmarks/jpeg/input.def
+DSTA_NATIVE 6.979216 -442.72713273230124 -234529.55133507203 -4.9799192547439475 -111.01691788084622
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: FAx1_ASAP7_75t_R
+Arc sense: negative_unate
+Arc type: combinational
+CI ^ -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 3.996 (Pi alg)
+dmp_ceff:     t0 = -5.202 dt = 87.421 ceff = 5.908
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.90826464
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.90826464
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 50.47330093     83.20950317
+80.00000000 | 59.81000519     93.01409912
+Table value = 60.64648819
+PVT scale factor = 1.00000000
+Delay = 60.64648819
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.90826464
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 78.11710358     146.23300171
+80.00000000 | 82.59380341     149.09599304
+Table value = 84.29695892
+PVT scale factor = 1.00000000
+Slew = 84.29695892
+Driver waveform slew = 87.22863770
+
+.............................................
+
+CI v -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 8.041 (Pi alg)
+dmp_ceff:     t0 = -25.553 dt = 172.973 ceff = 5.915
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.91546106
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.91546106
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 93.47200012     160.30799866
+80.00000000 | 105.43399811     172.25100708
+Table value = 105.45055389
+PVT scale factor = 1.00000000
+Delay = 105.45055389
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.91546106
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 160.47500610     303.35000610
+80.00000000 | 164.29400635     303.85900879
+Table value = 167.50369263
+PVT scale factor = 1.00000000
+Slew = 167.50369263
+Driver waveform slew = 173.22303772
+
+.............................................
+
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: FAx1_ASAP7_75t_R
+Arc sense: negative_unate
+Arc type: combinational
+CI ^ -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 5.640 (Pi alg)
+dmp_ceff:     t0 = -10.864 dt = 126.479 ceff = 5.918
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.91763878
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.91763878
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 70.10790253     117.01000214
+80.00000000 | 82.51580048     129.38200378
+Table value = 83.77426910
+PVT scale factor = 1.00000000
+Delay = 83.77426910
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.91763878
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 113.20999908     212.69500732
+80.00000000 | 118.74200439     214.66600037
+Table value = 121.35664368
+PVT scale factor = 1.00000000
+Slew = 121.35664368
+Driver waveform slew = 124.77119446
+
+.............................................
+
+CI v -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 5.426 (Pi alg)
+dmp_ceff:     t0 = -13.118 dt = 117.646 ceff = 5.908
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.90831614
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.90831614
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 65.75129700     110.43199921
+80.00000000 | 76.12799835     121.29100800
+Table value = 75.73897552
+PVT scale factor = 1.00000000
+Delay = 75.73897552
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.90831614
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 107.89399719     203.33399963
+80.00000000 | 111.85500336     205.50700378
+Table value = 113.68165588
+PVT scale factor = 1.00000000
+Slew = 113.68165588
+Driver waveform slew = 117.59188080
+
+.............................................
+
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: FAx1_ASAP7_75t_R
+Arc sense: non_unate
+Arc type: combinational
+CI v -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 12.932 (Pi alg)
+dmp_ceff:     t0 = 76.337 dt = 48.443 ceff = 5.869
+delay_calc: DMP failed - find Vo crossing failed c2=0.085 rpi=0.056 c1=5.853 rd=12.932
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.86893654
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86893654
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 142.08200073     249.45797729
+80.00000000 | 154.73899841     262.21398926
+Table value = 154.88063049
+PVT scale factor = 1.00000000
+Delay = 154.88063049
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86893654
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 97.64299774     184.25900269
+80.00000000 | 97.61380005     183.67599487
+Table value = 99.24738312
+PVT scale factor = 1.00000000
+Slew = 99.24738312
+Driver waveform slew = 99.24738312
+
+.............................................
+
+CI ^ -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 12.933 (Pi alg)
+dmp_ceff:     t0 = 78.217 dt = 48.402 ceff = 5.869
+delay_calc: DMP failed - find Vo crossing failed c2=0.085 rpi=0.056 c1=5.853 rd=12.933
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.86887550
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.86887550
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 142.08200073     249.45797729
+80.00000000 | 154.73899841     262.21398926
+Table value = 156.74583435
+PVT scale factor = 1.00000000
+Delay = 156.74583435
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.86887550
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 97.64299774     184.25900269
+80.00000000 | 97.61380005     183.67599487
+Table value = 99.24062347
+PVT scale factor = 1.00000000
+Slew = 99.24062347
+Driver waveform slew = 99.24062347
+
+.............................................
+
+CI ^ -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 12.203 (Pi alg)
+dmp_ceff:     t0 = 48.525 dt = 93.105 ceff = 5.898
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.89807653
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89807653
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 134.33700562     236.24499512
+80.00000000 | 147.54299927     248.95199585
+Table value = 149.94824219
+PVT scale factor = 1.00000000
+Delay = 149.94824219
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89807653
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 120.03199768     226.80000305
+80.00000000 | 120.28398895     226.76899719
+Table value = 122.83612823
+PVT scale factor = 1.00000000
+Slew = 122.83612823
+Driver waveform slew = 178.64907837
+
+.............................................
+
+CI v -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 12.212 (Pi alg)
+dmp_ceff:     t0 = 46.608 dt = 93.002 ceff = 5.898
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.89800310
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.89800310
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 134.33700562     236.24499512
+80.00000000 | 147.54299927     248.95199585
+Table value = 148.00170898
+PVT scale factor = 1.00000000
+Delay = 148.00170898
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.89800310
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 120.03199768     226.80000305
+80.00000000 | 120.28398895     226.76899719
+Table value = 122.79862213
+PVT scale factor = 1.00000000
+Slew = 122.79862213
+Driver waveform slew = 178.71543884
+
+.............................................
+
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: FAx1_ASAP7_75t_R
+Arc sense: positive_unate
+Arc type: combinational
+CI ^ -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 12.245 (Pi alg)
+dmp_ceff:     t0 = 47.481 dt = 90.576 ceff = 5.897
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.89673376
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89673376
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 132.16999817     233.11700439
+80.00000000 | 145.11399841     246.86999512
+Table value = 147.50428772
+PVT scale factor = 1.00000000
+Delay = 147.50428772
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89673376
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 118.45099640     224.64999390
+80.00000000 | 118.60400391     224.77200317
+Table value = 121.12397003
+PVT scale factor = 1.00000000
+Slew = 121.12397003
+Driver waveform slew = 178.21345520
+
+.............................................
+
+CI v -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 12.932 (Pi alg)
+dmp_ceff:     t0 = 76.337 dt = 48.443 ceff = 5.869
+delay_calc: DMP failed - find Vo crossing failed c2=0.085 rpi=0.056 c1=5.853 rd=12.932
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.86893654
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86893654
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 142.08200073     249.45797729
+80.00000000 | 154.73899841     262.21398926
+Table value = 154.88063049
+PVT scale factor = 1.00000000
+Delay = 154.88063049
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86893654
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 97.64299774     184.25900269
+80.00000000 | 97.61380005     183.67599487
+Table value = 99.24738312
+PVT scale factor = 1.00000000
+Slew = 99.24738312
+Driver waveform slew = 99.24738312
+
+.............................................
+
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: FAx1_ASAP7_75t_R
+Arc sense: positive_unate
+Arc type: combinational
+CI ^ -> SN ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 79.922 c2 = 0.085 rpi = 0.056 c1 = 5.846 Rd = 12.203 (Pi alg)
+dmp_ceff:     t0 = 48.525 dt = 93.105 ceff = 5.898
+Pi model C2=0.08526653 Rpi=0.05604015 C1=5.84555864, Ceff=5.89807653
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89807653
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 134.33700562     236.24499512
+80.00000000 | 147.54299927     248.95199585
+Table value = 149.94824219
+PVT scale factor = 1.00000000
+Delay = 149.94824219
+
+------- input_net_transition = 79.92211151
+|       total_output_net_capacitance = 5.89807653
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 120.03199768     226.80000305
+80.00000000 | 120.28398895     226.76899719
+Table value = 122.83612823
+PVT scale factor = 1.00000000
+Slew = 122.83612823
+Driver waveform slew = 178.64907837
+
+.............................................
+
+CI v -> SN v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 74.025 c2 = 0.085 rpi = 0.056 c1 = 5.853 Rd = 12.854 (Pi alg)
+dmp_ceff:     t0 = 75.943 dt = 46.906 ceff = 5.867
+delay_calc: DMP failed - find Vo crossing failed c2=0.085 rpi=0.056 c1=5.853 rd=12.854
+Pi model C2=0.08528596 Rpi=0.05603993 C1=5.85324812, Ceff=5.86659050
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86659050
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 139.81100464     246.67501831
+80.00000000 | 153.40400696     260.20700073
+Table value = 153.35005188
+PVT scale factor = 1.00000000
+Delay = 153.35005188
+
+------- input_net_transition = 74.02474976
+|       total_output_net_capacitance = 5.86659050
+|        5.76000023     11.52000046
+v      --------------------
+40.00000000 | 96.46219635     182.06599426
+80.00000000 | 96.53820038     182.19099426
+Table value = 98.11174011
+PVT scale factor = 1.00000000
+Slew = 98.11174011
+Driver waveform slew = 98.11174011
+
+.............................................

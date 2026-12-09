@@ -1,0 +1,70 @@
+{
+  "profile": {
+    "def_s": 4.943579632,
+    "rc_s": 1.232047511,
+    "h2d_s": 1.5715858570000003,
+    "d2h_s": 0.13211405,
+    "forward_s": 0.873476683,
+    "endpoint_s": 0.132789686,
+    "clocks_s": 2.936852433,
+    "technology_s": 0.15560848801396787
+  },
+  "launch_candidates": 4,
+  "timing": {
+    "setup": {
+      "wns_ps": -1573.4939136829573,
+      "tns_ps": -10020484.859412747,
+      "endpoint_edges": 260101
+    },
+    "hold": {
+      "wns_ps": -25.893583552969098,
+      "tns_ps": -345130.0799320319,
+      "endpoint_edges": 258858
+    }
+  },
+  "pins": 4743182,
+  "nets": 1330103,
+  "rf_arcs": 21887702,
+  "endpoint_pins": 139678,
+  "build_seconds": 8.511142813,
+  "propagate_and_gradient_seconds": 11.26220706,
+  "comparison": {
+    "setup": {
+      "compared": 260101,
+      "rf_samples": 260101,
+      "p95_ps": 3.8994063288619145,
+      "p99_ps": 3.918673838566974,
+      "reference_only": 0,
+      "dsta_only": 0,
+      "mae_ps": 0.3929009927022129,
+      "max_ps": 6.837414177752294,
+      "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_rob.u_uop_info_fifo.mem\\[2\\]\\[30\\]$_DFFE_PP_/D",
+      "worst_rf": 0,
+      "worst_dsta_ps": -352.250001599131,
+      "worst_reference_ps": -345.4125874213787
+    },
+    "hold": {
+      "compared": 258858,
+      "rf_samples": 258858,
+      "p95_ps": 2.231693466287081,
+      "p99_ps": 2.3258958908253184,
+      "reference_only": 0,
+      "dsta_only": 0,
+      "mae_ps": 0.17472618345747143,
+      "max_ps": 4.571342274626744,
+      "worst_pin": "instantiatedModules_0_2.coreAxi.core.rvvCore.rvvCoreWrapper.core.backend.u_alu_rs.dataout\\[817\\]$_DFFE_PP_/D",
+      "worst_rf": 0,
+      "worst_dsta_ps": 70.69938975692125,
+      "worst_reference_ps": 66.1280474822945
+    }
+  },
+  "scene": "TC",
+  "clock_period_ps": 1850.0,
+  "state": "independent",
+  "device": "cuda",
+  "kernel": "cuda_fused",
+  "electrical_schedule": "edge",
+  "cache_hit": false,
+  "technology_cache_hit": true,
+  "runtime_seconds": 25.51284449407831
+}

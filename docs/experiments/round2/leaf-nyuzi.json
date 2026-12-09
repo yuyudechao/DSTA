@@ -1,0 +1,70 @@
+{
+  "profile": {
+    "def_s": 1.0805749,
+    "rc_s": 0.310402191,
+    "h2d_s": 0.26454016800000013,
+    "d2h_s": 0.024851063,
+    "forward_s": 0.236862409,
+    "endpoint_s": 0.051120849999999995,
+    "clocks_s": 0.474677411,
+    "technology_s": 0.18100315611809492
+  },
+  "launch_candidates": 4,
+  "timing": {
+    "setup": {
+      "wns_ps": -737.0883447375924,
+      "tns_ps": -2463927.4761265023,
+      "endpoint_edges": 89778
+    },
+    "hold": {
+      "wns_ps": -45.359439372374545,
+      "tns_ps": -263179.23874701123,
+      "endpoint_edges": 81988
+    }
+  },
+  "pins": 1126600,
+  "nets": 364279,
+  "rf_arcs": 4991678,
+  "endpoint_pins": 44889,
+  "build_seconds": 2.048049699,
+  "propagate_and_gradient_seconds": 1.828480671,
+  "comparison": {
+    "setup": {
+      "compared": 89778,
+      "rf_samples": 89778,
+      "p95_ps": 0.09292232043043495,
+      "p99_ps": 0.1319273812273212,
+      "reference_only": 0,
+      "dsta_only": 0,
+      "mae_ps": 0.047347448359729385,
+      "max_ps": 1.2853239964591125,
+      "worst_pin": "u_nyuzi.core_gen\\[0\\].core.ifetch_tag_stage.ift_pc_vaddr\\[6\\]$_DFF_P_/D",
+      "worst_rf": 1,
+      "worst_dsta_ps": 295.2426269401406,
+      "worst_reference_ps": 293.9573029436815
+    },
+    "hold": {
+      "compared": 81988,
+      "rf_samples": 81988,
+      "p95_ps": 0.015398959809738587,
+      "p99_ps": 0.038365611955757155,
+      "reference_only": 0,
+      "dsta_only": 0,
+      "mae_ps": 0.006955162676301967,
+      "max_ps": 6.6939398548060325,
+      "worst_pin": "u_nyuzi.l2_cache.l2_cache_arb_stage.l2a_request\\[528\\]$_DFF_P_/D",
+      "worst_rf": 0,
+      "worst_dsta_ps": 63.20728941039299,
+      "worst_reference_ps": 56.513349555586956
+    }
+  },
+  "scene": "TC",
+  "clock_period_ps": 1012.0,
+  "state": "independent",
+  "device": "cuda",
+  "kernel": "cuda_fused",
+  "electrical_schedule": "edge",
+  "cache_hit": false,
+  "technology_cache_hit": true,
+  "runtime_seconds": 5.834551071980968
+}

@@ -1,0 +1,228 @@
+OpenROAD 26Q3-2904-g8443f6ff39
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7_tech_1x_201209.lef, created 30 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_L_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_L_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_SL_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_SL_1x_220121a.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_128x32_2r1w.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_16x52.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_2048x512.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_256x1.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_256x18.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_256x512.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_256x7.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_64x20.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_64x20_2r1w.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/nyuzi/macros/lef/ht_asap7_nyuzi_64x3.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/lss/DSTA/benchmarks/nyuzi/input.def
+[INFO ODB-0128] Design: NyuziProcessor
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0097] 		Created 100000 Nets
+[INFO ODB-0097] 		Created 200000 Nets
+[INFO ODB-0097] 		Created 300000 Nets
+[INFO ODB-0130]     Created 286 pins.
+[INFO ODB-0131]     Created 367286 components and 1862225 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 700948 connections.
+[INFO ODB-0133]     Created 364279 nets and 1126316 connections.
+[INFO ODB-0134] Finished DEF file: /home/lss/DSTA/benchmarks/nyuzi/input.def
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_data_stage.l1d_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_data_stage.l1d_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[0].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[0].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[1].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[1].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[2].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[2].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[3].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.dtlb.way_gen[3].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.lru.lru_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.lru.lru_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[0].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[0].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[0].sram_tags.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[1].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[1].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[1].sram_tags.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[2].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[2].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[2].sram_tags.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[3].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[3].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.dcache_tag_stage.way_tag_gen[3].sram_tags.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_data_stage.sram_l1i_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_data_stage.sram_l1i_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.cache_lru.lru_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.cache_lru.lru_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[0].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[0].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[1].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[1].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[2].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[2].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[3].tlb_paddr_sram.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.itlb.way_gen[3].tlb_paddr_sram.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[0].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[0].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[1].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[1].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[2].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[2].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[3].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.ifetch_tag_stage.way_tag_gen[3].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.scalar_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.scalar_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.scalar_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[0].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[0].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[0].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[10].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[10].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[10].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[11].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[11].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[11].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[12].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[12].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[12].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[13].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[13].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[13].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[14].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[14].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[14].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[15].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[15].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[15].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[1].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[1].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[1].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[2].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[2].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[2].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[3].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[3].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[3].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[4].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[4].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[4].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[5].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[5].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[5].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[6].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[6].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[6].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[7].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[7].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[7].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[8].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[8].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[8].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[9].vector_registers.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[9].vector_registers.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.core_gen[0].core.operand_fetch_stage.vector_lane_gen[9].vector_registers.sram/r1_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_read_stage.sram_l2_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_read_stage.sram_l2_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.cache_lru.lru_data.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.cache_lru.lru_data.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[0].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[0].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[0].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[0].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[1].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[1].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[1].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[1].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[2].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[2].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[2].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[2].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[3].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[3].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[3].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[3].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[4].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[4].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[4].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[4].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[5].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[5].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[5].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[5].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[6].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[6].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[6].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[6].sram_tags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[7].sram_dirty_flags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[7].sram_dirty_flags.sram/r0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[7].sram_tags.sram/w0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/nyuzi/sdc/TC.sdc line 35, 'u_nyuzi.l2_cache.l2_cache_tag_stage.way_tags_gen[7].sram_tags.sram/r0_clk' is not a valid endpoint.
+CAP_SCALE corner TC capacitance x1 (20 commands)
+DSTA_NATIVE 15.037906 -736.9834742476655 -2463204.737068736 -45.35505304659182 -263215.0994941185
+Library: asap7sc7p5t_28_SL_1x_220121a
+Cell: BUFx16f_ASAP7_75t_SL
+Arc sense: positive_unate
+Arc type: combinational
+A ^ -> Y ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 175.127 c2 = 5.941 rpi = 1.803 c1 = 31.185 Rd = 0.153 (Pi alg)
+dmp_ceff:     t0 = 12.181 dt = 23.436 ceff = 11.140
+Pi model C2=5.94073200 Rpi=1.80348337 C1=31.18532372, Ceff=11.14013863
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 175.12683105
+|       total_output_net_capacitance = 11.14013863
+|        11.52000046     23.04000092
+v      --------------------
+160.00000000 | 25.50460052     28.36400032
+320.00000000 | 27.50209999     30.54700279
+Table value = 25.59858322
+PVT scale factor = 1.00000000
+Delay = 25.59858322
+
+------- input_net_transition = 175.12683105
+|       total_output_net_capacitance = 11.14013863
+|        11.52000046     23.04000092
+v      --------------------
+160.00000000 | 18.60479927     23.31699944
+320.00000000 | 25.32469940     29.36860085
+Table value = 19.08682060
+PVT scale factor = 1.00000000
+Slew = 19.08682060
+Driver waveform slew = 20.06774521
+
+.............................................
+
+A v -> Y v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 172.765 c2 = 5.941 rpi = 1.803 c1 = 31.185 Rd = 0.150 (Pi alg)
+dmp_ceff:     t0 = 24.373 dt = 24.751 ceff = 11.444
+Pi model C2=5.94073200 Rpi=1.80348337 C1=31.18532372, Ceff=11.44375515
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 172.76536560
+|       total_output_net_capacitance = 11.44375515
+|        11.52000046     23.04000092
+v      --------------------
+160.00000000 | 37.36080170     40.26610184
+320.00000000 | 51.55160141     54.66790009
+Table value = 38.47365570
+PVT scale factor = 1.00000000
+Delay = 38.47365570
+
+------- input_net_transition = 172.76536560
+|       total_output_net_capacitance = 11.44375515
+|        11.52000046     23.04000092
+v      --------------------
+160.00000000 | 19.56360054     23.35129929
+320.00000000 | 27.05750084     30.14739799
+Table value = 20.13678932
+PVT scale factor = 1.00000000
+Slew = 20.13678932
+Driver waveform slew = 21.14720345
+
+.............................................

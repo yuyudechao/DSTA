@@ -1,0 +1,110 @@
+OpenROAD 26Q3-2904-g8443f6ff39
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7_tech_1x_201209.lef, created 30 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_L_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_L_1x_220121a.lef, created 212 library cells
+[INFO ODB-0394] Duplicate site asap7sc7p5t in asap7sc7p5t_28_SL_1x_220121a already seen in asap7sc7p5t_28_R_1x_220121a
+[INFO ODB-0227] LEF file: /home/lss/DSTA/platform/asap7/lef/asap7sc7p5t_28_SL_1x_220121a.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/coralnpu/macros/lef/ht_asap7_coralnpu_2048x128.lef, created 1 library cells
+[INFO ODB-0227] LEF file: /home/lss/DSTA/benchmarks/coralnpu/macros/lef/ht_asap7_coralnpu_512x128.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/lss/DSTA/benchmarks/coralnpu/input.def
+[INFO ODB-0128] Design: CoralNPUChiselSubsystem
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0094] 		Created 400000 Insts
+[INFO ODB-0094] 		Created 500000 Insts
+[INFO ODB-0094] 		Created 600000 Insts
+[INFO ODB-0094] 		Created 700000 Insts
+[INFO ODB-0094] 		Created 800000 Insts
+[INFO ODB-0094] 		Created 900000 Insts
+[INFO ODB-0094] 		Created 1000000 Insts
+[INFO ODB-0094] 		Created 1100000 Insts
+[INFO ODB-0094] 		Created 1200000 Insts
+[INFO ODB-0094] 		Created 1300000 Insts
+[INFO ODB-0097] 		Created 100000 Nets
+[INFO ODB-0097] 		Created 200000 Nets
+[INFO ODB-0097] 		Created 300000 Nets
+[INFO ODB-0097] 		Created 400000 Nets
+[INFO ODB-0097] 		Created 500000 Nets
+[INFO ODB-0097] 		Created 600000 Nets
+[INFO ODB-0097] 		Created 700000 Nets
+[INFO ODB-0097] 		Created 800000 Nets
+[INFO ODB-0097] 		Created 900000 Nets
+[INFO ODB-0097] 		Created 1000000 Nets
+[INFO ODB-0097] 		Created 1100000 Nets
+[INFO ODB-0097] 		Created 1200000 Nets
+[INFO ODB-0097] 		Created 1300000 Nets
+[INFO ODB-0130]     Created 697 pins.
+[INFO ODB-0131]     Created 1321945 components and 7391438 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 2517320 connections.
+[INFO ODB-0133]     Created 1330103 nets and 4742487 connections.
+[INFO ODB-0134] Finished DEF file: /home/lss/DSTA/benchmarks/coralnpu/input.def
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/coralnpu/sdc/TC.sdc line 42, 'instantiatedModules_0_2.coreAxi.dtcm.sram.sramModules_0.macro_mem/rw0_clk' is not a valid endpoint.
+[WARNING STA-1551] /home/lss/DSTA/benchmarks/coralnpu/sdc/TC.sdc line 42, 'instantiatedModules_0_2.coreAxi.itcm.sram.sramModules_0.macro_mem/rw0_clk' is not a valid endpoint.
+DSTA_NATIVE 78.518453 -1573.2029012838211 -10020609.806815628 -25.8908450234685 -345587.9777902737
+Library: asap7sc7p5t_28_R_1x_220121a
+Cell: AND3x1_ASAP7_75t_R
+Arc sense: positive_unate
+Arc type: combinational
+A ^ -> Y ^
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 361.109 c2 = 0.308 rpi = 0.139 c1 = 3.022 Rd = 2.913 (Pi alg)
+dmp_ceff:     t0 = 45.925 dt = 42.102 ceff = 3.289
+Pi model C2=0.30754969 Rpi=0.13915929 C1=3.02160096, Ceff=3.28882432
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 361.10910034
+|       total_output_net_capacitance = 3.28882432
+|        2.88000011     5.76000023
+v      --------------------
+160.00000000 | 57.48089981     69.49220276
+320.00000000 | 70.95880127     83.04209900
+Table value = 76.13958740
+PVT scale factor = 1.00000000
+Delay = 76.13958740
+
+------- input_net_transition = 361.10910034
+|       total_output_net_capacitance = 3.28882432
+|        2.88000011     5.76000023
+v      --------------------
+160.00000000 | 33.10609818     56.94329834
+320.00000000 | 35.38880157     58.13959885
+Table value = 39.16521835
+PVT scale factor = 1.00000000
+Slew = 39.16521835
+Driver waveform slew = 39.84755325
+
+.............................................
+
+A v -> Y v
+dmp_ceff: Using DMP Pi
+dmp_ceff:     DMP in_slew = 310.753 c2 = 0.308 rpi = 0.139 c1 = 3.024 Rd = 2.391 (Pi alg)
+dmp_ceff:     t0 = 35.673 dt = 31.521 ceff = 3.278
+Pi model C2=0.30756205 Rpi=0.13916719 C1=3.02444863, Ceff=3.27766037
+P = 1.00000000 V = 0.69999999 T = 25.00000000
+------- input_net_transition = 310.75314331
+|       total_output_net_capacitance = 3.27766037
+|        2.88000011     5.76000023
+v      --------------------
+160.00000000 | 46.60150146     56.23469925
+320.00000000 | 58.14970016     68.10060120
+Table value = 58.85374832
+PVT scale factor = 1.00000000
+Delay = 58.85374832
+
+------- input_net_transition = 310.75314331
+|       total_output_net_capacitance = 3.27766037
+|        2.88000011     5.76000023
+v      --------------------
+160.00000000 | 24.98130035     42.83029938
+320.00000000 | 27.63150024     44.78590012
+Table value = 29.85249901
+PVT scale factor = 1.00000000
+Slew = 29.85249901
+Driver waveform slew = 30.94562721
+
+.............................................

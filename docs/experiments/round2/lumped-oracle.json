@@ -1,0 +1,105 @@
+{
+  "experiments": [
+    {
+      "delta_ff": 0.0,
+      "delta_ps": 0.0,
+      "dsta": -34.99505555555555,
+      "opensta": -34.9950554645595,
+      "predicted_change": -0.0,
+      "dsta_change": 0.0,
+      "opensta_change": 0.0
+    },
+    {
+      "delta_ff": 0.01,
+      "delta_ps": 0.0,
+      "dsta": -35.01578333333333,
+      "opensta": -35.01578194065047,
+      "predicted_change": -0.020727777777729273,
+      "dsta_change": -0.02072777777777901,
+      "opensta_change": -0.02072647609097089
+    },
+    {
+      "delta_ff": 0.0,
+      "delta_ps": 0.1,
+      "dsta": -35.09505555555556,
+      "opensta": -35.09505533405566,
+      "predicted_change": -0.1,
+      "dsta_change": -0.10000000000000853,
+      "opensta_change": -0.09999986949615902
+    },
+    {
+      "delta_ff": -0.01,
+      "delta_ps": -0.1,
+      "dsta": -34.87432777777778,
+      "opensta": -34.87432564952542,
+      "predicted_change": 0.12072777777772928,
+      "dsta_change": 0.12072777777777333,
+      "opensta_change": 0.12072981503408187
+    }
+  ],
+  "exhaustive": [
+    {
+      "axis": "edge_delays",
+      "coord": 0,
+      "analytic": 0.0,
+      "right": 0.0,
+      "left": 0.0
+    },
+    {
+      "axis": "edge_delays",
+      "coord": 1,
+      "analytic": -1.0,
+      "right": -1.0000000000331966,
+      "left": -0.9999999999621423
+    },
+    {
+      "axis": "edge_delays",
+      "coord": 2,
+      "analytic": 0.0,
+      "right": 0.0,
+      "left": 0.0
+    },
+    {
+      "axis": "edge_delays",
+      "coord": 3,
+      "analytic": -1.0,
+      "right": -1.0000000000331966,
+      "left": -0.9999999999621423
+    },
+    {
+      "axis": "edge_delays",
+      "coord": 4,
+      "analytic": 0.0,
+      "right": 0.0,
+      "left": 0.0
+    },
+    {
+      "axis": "edge_delays",
+      "coord": 5,
+      "analytic": -1.0,
+      "right": -1.0000000000331966,
+      "left": -0.9999999999621423
+    },
+    {
+      "axis": "loads",
+      "coord": "clk",
+      "analytic": 0.0,
+      "right": 0.0,
+      "left": null
+    },
+    {
+      "axis": "loads",
+      "coord": "input",
+      "analytic": 0.0,
+      "right": 0.0,
+      "left": 0.0
+    },
+    {
+      "axis": "loads",
+      "coord": "output",
+      "analytic": -2.0727777777729273,
+      "right": -2.072777777790691,
+      "left": -2.0727777777551637
+    }
+  ]
+}
