@@ -18,7 +18,7 @@ def main():
     p.add_argument('--repeats', type=int, default=3)
     p.add_argument('--designs', nargs='+', default=DESIGNS)
     p.add_argument('--scene', default='TC')
-    p.add_argument('--candidates', type=int, default=4)
+    p.add_argument('--candidates', type=int, default=8)
     args = p.parse_args()
     if args.repeats < 1:
         p.error('repeats must be positive')

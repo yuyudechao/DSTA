@@ -18,6 +18,26 @@ struct Drive {
     Poles poles;
     double width, midpoint, upper;
 };
+// A symmetric step can straddle a DMP convergence/fallback boundary. Compare
+// the two local slopes and contract the stencil before differentiating that jump.
+template<class Evaluate>
+RC_INLINE Result local_partial(Evaluate eval,Result nominal,double step,double room) {
+    Result right{};
+    for(int i=0;i<5;i++) {
+        double minus=fmin(step,fmax(0.,room));
+        auto plus=eval(step);
+        right={(plus.delay-nominal.delay)/step,(plus.slew-nominal.slew)/step};
+        if(minus==0.) return right;
+        auto lower=eval(-minus);
+        Result left{(nominal.delay-lower.delay)/minus,(nominal.slew-lower.slew)/minus};
+        bool smooth=fabs(left.delay-right.delay)<=.001*fmax(1.,fmax(fabs(left.delay),fabs(right.delay))) &&
+                    fabs(left.slew-right.slew)<=.001*fmax(1.,fmax(fabs(left.slew),fabs(right.slew)));
+        if(smooth) return {(plus.delay-lower.delay)/(step+minus),(plus.slew-lower.slew)/(step+minus)};
+        step*=.2;
+    }
+    // At an unresolved kink use the increasing-coordinate one-sided derivative.
+    return right;
+}
 RC_INLINE double decay(double x) { return x > 36. ? 0. : exp(-x); }
 RC_INLINE double step(double x) { return x < 1e-4 ? x * (1. - .5 * x + x * x / 6.) : 1. - decay(x); }
 // Integral of the step response. Use the series near the origin.

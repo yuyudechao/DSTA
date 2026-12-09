@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -45,6 +46,27 @@ def main():
                 moved = session.evaluate(edge_delays={int(i):delta for i in ids})['timing']
                 data['edits'].append(dict(check=check,instance=inst,rf_ids=ids.tolist(),change_ps=delta,
                                           predicted_wns_gain=gradient*delta,opensta=gold,dsta=moved))
+            # Choose a non-clock data arc with a nonzero setup-WNS subgradient.
+            # Apply the IOPATH to every RF alternative of the same pin pair.
+            text=Path("benchmarks/aes/input.def").read_text().split("END COMPONENTS",1)[0]
+            masters=dict(re.findall(r"^\s*-\s+(\S+)\s+(\S+)\s+\+",text,re.M))
+            for e in np.flatnonzero(g['setup_ddelay']):
+                src_name,dst_name=names[src[e]//2],names[dst[e]//2]
+                if g['edge_delay_table'][e]<0 or '/' not in src_name: continue
+                inst,fr=src_name.rsplit('/',1);other,to=dst_name.rsplit('/',1)
+                if inst!=other or 'clk' in inst.lower() or inst not in masters or fr in ('CLK','CK'): continue
+                ids=np.flatnonzero((names[src//2]==src_name)&(names[dst//2]==dst_name))
+                gradient=float(g['setup_ddelay'][ids].sum())
+                if not gradient: continue
+                delta=float(np.sign(gradient)*.1)
+                sdf=target/'data.sdf'
+                sdf.write_text(f'(DELAYFILE (SDFVERSION "3.0") (TIMESCALE 1ps) (CELL (CELLTYPE "{masters[inst]}") (INSTANCE {inst}) (DELAY (INCREMENT (IOPATH {fr} {to} ({delta}:{delta}:{delta}) ({delta}:{delta}:{delta}))))))\n')
+                gold=oracle({'DSTA_REFERENCE_SDF':str(sdf)})
+                moved=session.evaluate(edge_delays={int(i):delta for i in ids})['timing']
+                data['edits'].append(dict(check='setup',instance=inst,kind='data_iopath',rf_ids=ids.tolist(),change_ps=delta,
+                                          predicted_wns_gain=gradient*delta,opensta=gold,dsta=moved))
+                break
+            else: raise AssertionError('No active data IOPATH')
         for flag, val, override in [('--input-slew',12,'DSTA_REFERENCE_INPUT_PS'),
                                     ('--output-load',2,'DSTA_REFERENCE_OUTPUT_FF')]:
             # The boundary in the reference is absolute. AES declares no external output capacitance.

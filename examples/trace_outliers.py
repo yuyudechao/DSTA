@@ -14,6 +14,8 @@ def main():
     p.add_argument('--measurements',type=Path,required=True)
     p.add_argument('--designs',nargs='+',required=True)
     p.add_argument('--openroad',required=True)
+    p.add_argument('--threads',type=int)
+    p.add_argument('--extra-pins',nargs='*',default=[])
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
@@ -24,12 +26,13 @@ def main():
         for h in ('setup','hold'):
             env['DSTA_TRACE_PIN_'+h]=errors[h]['worst_pin']
             env['DSTA_TRACE_RF_'+h]=str(errors[h]['worst_rf'])
-        raw=subprocess.check_output([args.openroad,'-no_init','-exit','examples/trace_endpoint.tcl'],env=env,text=True)
+        threads=['-threads',str(args.threads)] if args.threads else []
+        raw=subprocess.check_output([args.openroad,*threads,'-no_init','-exit','examples/trace_endpoint.tcl'],env=env,text=True)
         raw=raw[raw.index('DSTA_TRACE setup'):].rstrip()+'\n'
         key=name.replace('/','-')
         (args.out/(key+'.txt')).write_text(raw)
         # DEF escapes bracketed instance subscripts. Macro terminal/port names can be unescaped.
-        pins={errors[h]['worst_pin'] for h in errors}
+        pins=set(args.extra_pins)|{errors[h]['worst_pin'] for h in errors}
         for m in re.finditer(r'^.*?\s[\^v]\s+(\S+)\s+\(',raw,re.M):
             pin=m.group(1)
             pins.add(pin)

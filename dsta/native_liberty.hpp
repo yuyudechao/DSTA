@@ -247,7 +247,7 @@ static py::tuple parse(const std::string &raw, py::dict geometry) {
                 for (auto x : geometry[key])
                     pt.append(x);
                 pt.append(gate_level(tree.attr(p, "function")));
-                V fn=tree.attr(p,"function");pt.append(fn=="1"?1:fn=="0"?0:-1);
+                V fn=tree.attr(p,"function");pt.append(fn=="1"?1:fn=="0"?0:-1);pt.append(string(fn));
                 pins[py::str(pn)] = pt;
                 physical.push_back(pn);
             }

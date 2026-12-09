@@ -125,8 +125,9 @@ def inputs(design,scene,workers,cache_dir,no_cache=False):
 
 class NativeSession:
     """Reuse a nominal physical graph. Each call supplies deltas from that graph."""
-    def __init__(self,design,scene='TC',workers=4,device=0,cache_dir=None):
+    def __init__(self,design,scene='TC',workers=4,device=0,cache_dir=None,record_predecessors=False):
         net,_,rc,tech,cfg,_,_=inputs(Path(design),scene,workers,Path(cache_dir or ROOT/'cache/graphs'))
+        cfg["record_predecessors"]=record_predecessors
         self.engine=extension().prepare(str(net),tech,cfg,rc,workers,device)
 
     def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=8, diagnostics=False, full=False, reverse='auto'):

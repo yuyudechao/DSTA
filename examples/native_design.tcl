@@ -13,10 +13,11 @@ foreach vt {R L SL} {
 set macro_lefs [lsort [glob -nocomplain [file join $design macros lef *.lef]]]
 set macro_libs [lsort [glob -nocomplain [file join $design macros lib *.lib]]]
 foreach lef $macro_lefs {read_lef $lef}
-set scene_libs [concat $corner_libs($scene) $macro_libs]
+source [file join $design mcmm.tcl]
+set lib_corner [expr {[info exists scenario_corner($scene)] ? $scenario_corner($scene) : $scene}]
+set scene_libs [concat $corner_libs($lib_corner) $macro_libs]
 foreach lib $scene_libs {read_liberty $lib}
 read_def [file join $design input.def]
-source [file join $design mcmm.tcl]
 set mode $scenario_mode($scene)
 # Bind the Liberty scene before applying scene-dependent port capacitances.
 set_mode $mode

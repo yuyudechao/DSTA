@@ -23,8 +23,8 @@ __device__ double lookup(Index t,double slew,double cap,const double* xs,const d
 __device__ double extreme(double a,double b,bool late) {return late?fmax(a,b):fmin(a,b);}
 // Keep one extremal arrival per distinct launch clock. Break equal times by
 // clock ID so the CPU, CUDA, and gradient paths make the same cutoff decision.
-template<int K>
-__device__ void offer(double (&times)[K], Index (&ids)[K], double t, Index id, bool late) {
+template<int K,bool Record>
+__device__ void offer(double (&times)[K], Index (&ids)[K], double t, Index id, bool late,int (&proofs)[K],int proof) {
     if (!isfinite(t)) return;
     const Index inserted=id;
     #pragma unroll
@@ -32,6 +32,7 @@ __device__ void offer(double (&times)[K], Index (&ids)[K], double t, Index id, b
         const Index old_id=ids[j];
         const double old=times[j];
         if ((late?t>old:t<old) || (t==old && id<old_id)) {
+            if(Record) {int previous=proofs[j];proofs[j]=proof;proof=previous;}
             times[j]=t; ids[j]=id;
             t=old; id=old_id;
         }
@@ -90,13 +91,13 @@ __global__ void electrical(int first, int count, int nx, int ny, int budget, int
         sample.value=load(slew,(mode?ew:lw)[src]);
     }
 }
-template<int K>
+template<int K,bool Record>
 __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Index* nodes,const Index* row,const int* subset,
                           const Index* arcs,const double* wires,const double* xs,const double* ys,
                           const double* zs,const Index* sizes,const double* cap,const double* ext,
                           const double* shift,const double* coeff,double* late_at,double* early_at,
                           double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
-                          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,const ArcSample* samples,int* parent) {
+                          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,const ArcSample* samples,int* parent,int* pred) {
     int k=blockIdx.x*blockDim.x+threadIdx.x;
     if(k>=2*count) return;
     bool late=k<count;
@@ -117,7 +118,8 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
     rcmodel::Drive winner{};
     int slew_edge=-1;
     double times[K];
-    Index ids[K];
+    Index ids[K];int proofs[K],budget_proof[3]={-1,-1,-1};
+    if(Record) for(int j=0;j<K;j++) proofs[j]=-1;
     if (K>1) {
         for (int j=0; j<K; ++j) {times[j]=identity; ids[j]=-1;}
     }
@@ -179,23 +181,24 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
                 const double next=t+delay;
                 if(K==1 && i==0 && (late?next>arrival[0]:next<arrival[0]))
                     launch=arc[4]<0?0:(arc[4]?arc[4]:origins[src]);
+                if(Record && (late?next>arrival[i]:next<arrival[i])) budget_proof[i]=int(e)*(K+2)+(i?K-1+i:0);
                 arrival[i]=extreme(arrival[i],next,late);
             }
         }
         if (K>1 && isfinite(at[tags*src])) {
             const Index origin=arc[4]<0?0:(arc[4]?arc[4]:origins[K*src]);
             const bool first=!isfinite(times[0]);
-            if (first) {times[0]=at[tags*src]+delay; ids[0]=origin;}
-            else offer(times,ids,at[tags*src]+delay,origin,late);
+            if (first) {times[0]=at[tags*src]+delay; ids[0]=origin;if(Record) proofs[0]=int(e)*(K+2);}
+            else offer<K,Record>(times,ids,at[tags*src]+delay,origin,late,proofs,int(e)*(K+2));
             if (!arc[4]) {
                 for (int j=1; j<K; ++j) {
                     const double other=extra[(K-1)*src+j-1];
                     if (!isfinite(other)) break;
                     const double next=other+delay;
-                    if (first) {times[j]=next; ids[j]=origins[K*src+j];}
+                    if (first) {times[j]=next; ids[j]=origins[K*src+j];if(Record) proofs[j]=int(e)*(K+2)+j;}
                     else {
                         if (late?next<times[K-1]:next>times[K-1]) break;
-                        offer(times,ids,next,origins[K*src+j],late);
+                        offer<K,Record>(times,ids,next,origins[K*src+j],late,proofs,int(e)*(K+2)+j);
                     }
                 }
             }
@@ -205,6 +208,11 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
     if(weights && isfinite(slew)) {
         const double* line=weights+8+2*rf;
         slew=fmax(0.,line[0]*slew+(line[1]+(slew_bias?slew_bias[2*node+mode]:0.)));
+    }
+    if(Record) {
+        int* out=pred+(size_t(node)*2+mode)*(K+2);
+        for(int j=0;j<K;j++) out[j]=K==1?budget_proof[0]:proofs[j];
+        out[K]=budget_proof[1];out[K+1]=budget_proof[2];
     }
     if (K==1) origins[node]=launch;
     else {
@@ -292,17 +300,18 @@ extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candi
          const Index* sizes,const double* cap,const double* ext,const double* shift,const double* coeff,
          double* late_at,double* early_at,double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,ArcSample* samples,int first,int count,
-         const int* dst,const int* dirty_slots,const Index* dirty_edges,bool sparse,int* parent,cudaStream_t stream) {
+         const int* dst,const int* dirty_slots,const Index* dirty_edges,bool sparse,int* parent,int* pred,cudaStream_t stream) {
     if(samples && !(budget&8)) {
         electrical<<<(2*count+127)/128,128,0,stream>>>(first,count,nx,ny,budget,nets,dst,sparse?dirty_edges:nullptr,arcs,wire,
                          xs,ys,zs,sizes,cap,late_at,early_at,late_sl,early_sl,samples,late_wave,early_wave);
         auto status=cudaGetLastError();
         if(status!=cudaSuccess) return status;
     }
-    auto run=[&](auto width) {
-        propagate<decltype(width)::value><<<(2*n+127)/128,128,0,stream>>>(n,nx,ny,budget,nets,nodes,row,sparse?dirty_slots:nullptr,arcs,wire,xs,ys,zs,sizes,
-                cap,ext,shift,coeff,late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,late_wave,early_wave,samples,parent);
+    auto dispatch=[&](auto width,auto record) {
+        propagate<decltype(width)::value,decltype(record)::value><<<(2*n+127)/128,128,0,stream>>>(n,nx,ny,budget,nets,nodes,row,sparse?dirty_slots:nullptr,arcs,wire,xs,ys,zs,sizes,
+                cap,ext,shift,coeff,late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,late_wave,early_wave,samples,parent,pred);
     };
+    auto run=[&](auto width){if(pred) dispatch(width,std::true_type{});else dispatch(width,std::false_type{});};
     switch (candidates) {
         case 1: run(std::integral_constant<int,1>{}); break;
         case 2: run(std::integral_constant<int,2>{}); break;
@@ -323,7 +332,7 @@ extern "C" int dsta_forward(int n,int nx,int ny,int budget,int nets,int candidat
          double* late_at,double* early_at,double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,cudaStream_t stream) {
     return dsta_forward_rc(n,nx,ny,budget,nets,candidates,nodes,row,arcs,wire,xs,ys,zs,sizes,cap,ext,shift,coeff,
-                           late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,nullptr,nullptr,nullptr,0,0,nullptr,nullptr,nullptr,false,nullptr,stream);
+                           late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,nullptr,nullptr,nullptr,0,0,nullptr,nullptr,nullptr,false,nullptr,nullptr,stream);
 }
 
 // One endpoint timing check per thread. Keep its clock ancestry and corrected
@@ -451,20 +460,24 @@ __device__ void reverse_local(const ReverseView& v,int edge,int dest,double wd,d
         }
         return value;
     };
-    auto* cached=v.partial?v.partial+2LL*edge+v.mode:nullptr;
+    LocalPartial* cached=nullptr;
+    if(v.partial) {
+        int& idx=v.partial_slots[2LL*edge+v.mode];
+        // A packed RF arc has a single destination owner per CUDA level.
+        if(idx==0) {int next=atomicAdd(v.partial_used,1);idx=next<v.partial_capacity?next+1:-1;}
+        if(idx>0) cached=v.partial+idx-1;
+    }
     if(cached && cached->gate==gate && cached->slew==tr && cached->cap==base) {
         atomicAdd(slew_adj+src,wd*cached->dx_delay+ws*cached->dx_slew);
         atomicAdd(loads+net,wd*cached->dy_delay+ws*cached->dy_slew);
         return;
     }
-    double dx=1.e-5*fmax(1.,fabs(tr)),xm=fmin(dx,fmax(0.,tr));
-    double dy=1.e-5*fmax(1.,base),ym=fmin(dy,fmax(0.,base-far));
-    auto xp=evaluate(tr+dx,0.), x0=evaluate(tr-xm,0.);
-    auto yp=evaluate(tr,dy), y0=evaluate(tr,-ym);
-    if(cached) *cached={tr,base,(xp.delay-x0.delay)/(dx+xm),(xp.slew-x0.slew)/(dx+xm),
-                         (yp.delay-y0.delay)/(dy+ym),(yp.slew-y0.slew)/(dy+ym),gate};
-    atomicAdd(slew_adj+src,(wd*(xp.delay-x0.delay)+ws*(xp.slew-x0.slew))/(dx+xm));
-    atomicAdd(loads+net,(wd*(yp.delay-y0.delay)+ws*(yp.slew-y0.slew))/(dy+ym));
+    auto nominal=static_cast<const ArcSample*>(v.samples)[2LL*edge+v.mode].value;
+    auto dx=rcmodel::local_partial([&](double x){return evaluate(tr+x,0.);},nominal,1.e-6*fmax(1.,fabs(tr)),tr);
+    auto dy=rcmodel::local_partial([&](double y){return evaluate(tr,y);},nominal,1.e-6*fmax(1.,base),base-far);
+    if(cached) *cached={tr,base,dx.delay,dx.slew,dy.delay,dy.slew,gate};
+    atomicAdd(slew_adj+src,wd*dx.delay+ws*dx.slew);
+    atomicAdd(loads+net,wd*dy.delay+ws*dy.slew);
 }
 __global__ void reverse_level(ReverseView v,int first,int count,int stage,double* adj,double* slew_adj,
                               double* loads,double* delays) {
@@ -479,7 +492,10 @@ __global__ void reverse_level(ReverseView v,int first,int count,int stage,double
         int rank=lane<v.width?lane:v.width-1-lane, parent=0,win=-1;
         Index tag=rank<0?0:v.tags[size_t(node)*v.width+rank];
         double best=v.mode?INFINITY:-INFINITY;
-        for(Index j=v.row[slot];j<v.row[slot+1];j++) {
+        if(v.pred) {
+            int proof=v.pred[(size_t(node)*2+v.mode)*lanes+lane];
+            if(proof>=0) {win=proof/lanes;int p=proof%lanes;parent=p<v.width?p:v.width-1-p;}
+        } else for(Index j=v.row[slot];j<v.row[slot+1];j++) {
             auto value=samples[2*j+v.mode].value;
             if(!isfinite(value.slew)) continue;
             const Index* a=v.edges+j*6;

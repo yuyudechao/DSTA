@@ -10,6 +10,8 @@ struct ReverseView {
     int width,cols,nets,nx,ny,mode;
     LocalPartial* partial;
     const int* electric_slots;
+    int *partial_slots,*partial_used;int partial_capacity;
+    const int* pred;
 };
 struct ReverseSeed { int pin,rank; double weight; };
 extern "C" int dsta_seed(int,const ReverseSeed*,int,double*,double*);

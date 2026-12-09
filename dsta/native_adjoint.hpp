@@ -10,6 +10,7 @@ struct PhaseTape {
     vector<double> at[2], sl[2], extra[2];
     vector<I> tags[2];
     ReverseView device[2]{};
+    vector<int> pred;
     const vector<int>* electric_levels=nullptr;
     shared_ptr<vector<int>> slew_parent;
     shared_ptr<vector<rcmodel::Result>> samples; // ordered arc x early/late
@@ -68,10 +69,14 @@ struct PhysicalPullback {
         int winner = -1, parent_rank = 0;
         I wanted = rank < 0 ? 0 : tape.tags[h][size_t(K) * v + rank];
         double best = h ? INFINITY : -INFINITY;
-        for (I j = s.row[slot]; j < s.row[slot + 1]; j++) {
+        if(!tape.pred.empty()) {
+            int lane=rank>=0?rank:K-1-rank;
+            int proof=tape.pred[(size_t(v)*2+h)*(K+2)+lane];
+            if(proof>=0) {winner=s.order[proof/(K+2)];int p=proof%(K+2);parent_rank=p<K?p:K-1-p;}
+        } else for (I j = s.row[slot]; j < s.row[slot + 1]; j++) {
             int e = s.order[j];
             const auto &a = g.arcs[e];
-            if(a.electrical_only) continue;
+            if(a.electrical_only || a.constant_mask) continue;
             const auto sample = (*tape.samples)[2 * j + h];
             if (!isfinite(sample.slew))
                 continue;
@@ -135,20 +140,16 @@ struct PhysicalPullback {
             }
             return value;
         };
-        auto diff = [](rcmodel::Result a, rcmodel::Result b, double span) {
-            return rcmodel::Result{(a.delay - b.delay) / span, (a.slew - b.slew) / span};
-        };
         auto &j = jacobians[size_t(e) * 2 + h];
         if (j.gate != gate || j.input != tr || j.cap != g.caps[lane]) {
             j.gate = gate;
             j.input = tr;
             j.cap = g.caps[lane];
-            double dx = 1.e-5 * max(1., abs(tr)), dxm = min(dx, max(0., tr));
-            double dy = 1.e-5 * max(1., g.caps[lane]),
-                   dym = min(dy, max(0., g.caps[lane] - g.caps[4 * n + lane]));
+            auto nominal=eval(tr,0.);
             if (s.slot[driver.s] >= 0)
-                j.dx = diff(eval(tr + dx, 0.), eval(tr - dxm, 0.), dx + dxm);
-            j.dy = diff(eval(tr, dy), eval(tr, -dym), dy + dym);
+                j.dx=rcmodel::local_partial([&](double x){return eval(tr+x,0.);},nominal,1.e-6*max(1.,abs(tr)),tr);
+            j.dy=rcmodel::local_partial([&](double y){return eval(tr,y);},nominal,1.e-6*max(1.,g.caps[lane]),
+                                        g.caps[lane]-g.caps[4*n+lane]);
         }
         slew_seed(driver.s, wd * j.dx.delay + ws * j.dx.slew);
         dload[driver.net] += wd * j.dy.delay + ws * j.dy.slew;

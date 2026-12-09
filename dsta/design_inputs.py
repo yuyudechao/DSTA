@@ -168,7 +168,7 @@ class Constraints:
 
 
 def read_sdc(path, platform=None):
-    """Evaluate SDC variables/expressions in Tcl; interpret the single-clock functional constraints used by AES and JPEG."""
+    """Evaluate the supported post-CTS constraints in a safe Tcl interpreter."""
     tcl = tkinter.Tcl()
     tcl.call('interp', 'create', '-safe', 'sdc')
     events = defaultdict(list)
@@ -250,8 +250,22 @@ def read_sdc(path, platform=None):
         raise ValueError('Missing physical clock')
     async_groups = []
     for args in events['set_clock_groups']:
-        if '-asynchronous' not in args: raise ValueError(f'Unsupported clock groups {args}')
-        async_groups.append([set(tcl.splitlist(args[i+1])) for i,t in enumerate(args) if t=='-group'])
+        options = iter(args)
+        groups = []
+        is_async = False
+        for token in options:
+            if token == '-asynchronous':
+                is_async = True
+            elif token == '-name':
+                if next(options, None) is None: raise ValueError(f'Missing clock group name {args}')
+            elif token == '-group':
+                names = set(tcl.splitlist(next(options, '')))
+                if not names or not names.issubset(clocks): raise ValueError(f'Unknown clock group {args}')
+                groups.append(names)
+            else:
+                raise ValueError(f'Unsupported clock groups option {token}')
+        if not is_async or len(groups)<2: raise ValueError(f'Unsupported clock groups {args}')
+        async_groups.append(groups)
     def asynchronous(a,b):
         return any(any(a in x and b in y and x!=y for x in groups for y in groups) for groups in async_groups)
     if any(not asynchronous(a,b) for i,(a,_,_) in enumerate(real) for b,_,_ in real[:i]):
@@ -308,7 +322,10 @@ def read_sdc(path, platform=None):
         if value not in ('0','1'): raise ValueError(f'Unsupported case value {value}')
         if sel.startswith('@') and not sel.startswith('@pin/') or any(c in sel for c in '*? '):
             raise ValueError(f'Unsupported case selector {sel}')
-        (case_pins if sel.startswith('@pin/') else case_ports).append((sel.split('/')[-1],int(value)))
+        if sel.startswith('@pin/'):
+            case_pins.append((sel[len('@pin/'):],int(value)))
+        else:
+            case_ports.append((sel,int(value)))
     io_clock = events['set_input_delay'][0][2] if events['set_input_delay'] else real[0][0]
     io_clocks=[r[2] for cmd in ('set_input_delay','set_output_delay') for r in events[cmd]]
     if any(asynchronous(clk,io_clock) for clk in io_clocks):
