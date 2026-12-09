@@ -98,6 +98,61 @@ RC_INLINE double pi_cross(const Poles &p, double v, double w) {
     }
     return t;
 }
+// Solve simultaneously for ramp onset, width and effective capacitance.
+// Two crossing equations constrain the ramp; the third matches the charge
+// drawn from the RC pi network over the characterized transition.
+struct CrossingEquation { double error, onset, width, cap; };
+RC_INLINE double model_exp(double x) {
+    if (x >= 12.) return 0.;
+    double y=1.-x/4096.;
+    for (int i=0;i<12;++i) y*=y;
+    return y;
+}
+RC_INLINE double integral_model(double t,double tau) {
+    return t<=0.?0.:t-tau*(1.-model_exp(t/tau));
+}
+RC_INLINE CrossingEquation crossing_eq(double t,double width,double tau,double rd,double target) {
+    if(t<=0.) return {-target,0.,0.,0.};
+    const double u=fmax(0.,t-width);
+    const double e=model_exp(t/tau), f=u>0.?model_exp(u/tau):1.;
+    const double a=t-tau*(1.-e), b=u-tau*(1.-f);
+    const double y=(a-b)/width;
+    return {y-target,(e-f)/width,(-(a+b)/width + 1.-f)/width,
+            rd*((1.+t/tau)*e-(1.+u/tau)*f)/width};
+}
+template<class Gate>
+RC_INLINE bool fit_pi(Gate gate, double total,double rd,double slow,double fast,double qslow,
+                      double lo,double mid,double hi,double derate,double &c,double &w,double &start) {
+    Result g=gate(c);
+    w=g.slew*derate/(hi-lo);
+    start=g.delay+log(1.-mid)*rd*c-mid*w;
+    for(int i=0;i<100;++i) {
+        if(!(w>0. && c>0. && c<=total)) return false;
+        g=gate(c);
+        const double span=g.slew*derate/(hi-lo);
+        if(!(span>0.)) return false;
+        const double tau=rd*c;
+        const auto a=crossing_eq(g.delay-start-(mid-lo)*span,w,tau,rd,lo);
+        const auto b=crossing_eq(g.delay-start,w,tau,rd,mid);
+        auto charge=[&](double t) {
+            return qslow*integral_model(t,slow)+(total-qslow)*integral_model(t,fast)-c*integral_model(t,tau);
+        };
+        double t=fmin(span,1.4*w), residual=charge(t)/(w*t);
+        double e=model_exp(w/tau);
+        double slope=qslow*(1.-model_exp(w/slow))+(total-qslow)*(1.-model_exp(w/fast))-c*(1.-e);
+        double jw=(slope-2.*charge(w)/w)/(w*w), jc=(2.*tau*(1.-e)-w*(1.+e))/(w*w);
+        double m=a.width*b.onset-b.width*a.onset, n=a.cap*b.onset-b.cap*a.onset;
+        double determinant=m*jc-n*jw;
+        if(!(fabs(determinant)>1e-48) || a.onset==0.) return false;
+        double rhs=b.error*a.onset-a.error*b.onset;
+        double dw=(rhs*jc+n*residual)/determinant, dc=(-m*residual-rhs*jw)/determinant;
+        double ds=(-a.error-a.width*dw-a.cap*dc)/a.onset;
+        bool done=fabs(ds)<=.01*fabs(start) && fabs(dw)<=.01*w && fabs(dc)<=.01*c;
+        c+=dc; w+=dw; start+=ds;
+        if(done) return c>0. && w>0.;
+    }
+    return false;
+}
 // Gate provides independent delay/slew table lookups at the specified load.
 template <class Gate>
 RC_INLINE Result cell(Gate gate, double total, double remote, double resistance, double lo, double mid,
@@ -118,36 +173,14 @@ RC_INLINE Result cell(Gate gate, double total, double remote, double resistance,
     Poles poles{slow, fast, (slow - line) / spread};
     double qslow = near * poles.slow_weight + remote * slow / spread;
     double cap = total, w = 0.;
-    // Match the integrated input charge to the charge on a single effective
-    // capacitance over the transition. Re-evaluate the NLDM at each iterate.
-    for (int i = 0; i < 7; i++) {
-        Result g = gate(cap);
-        if (!match_ramp(g.slew * derate, rd * cap, lo, mid, hi, w)) {
-            if (i == 0 && near > .001 * remote) {
-                cap = near;
-                continue;
-            }
-            return nominal;
+    double start=0.;
+    if (near >= .001 * remote) {
+        if(!fit_pi(gate,total,rd,slow,fast,qslow,lo,mid,hi,derate,cap,w,start)) {
+            cap=near;
+            if(!fit_pi(gate,total,rd,slow,fast,qslow,lo,mid,hi,derate,cap,w,start)) return nominal;
         }
-        if (near < .001 * remote)
-            break;
-        double t = fmin(g.slew * derate / (hi - lo), 1.4 * w);
-        double q = qslow * integrated(t, slow) + (total - qslow) * integrated(t, fast);
-        double x = t / (rd * fmax(cap, 1e-12)), s = step(x);
-        double residual = cap * integrated(t, rd * cap) - q;
-        double deriv = t * (1. + decay(x)) - 2. * rd * cap * s;
-        if (deriv < 1e-12 || !(deriv == deriv))
-            return nominal;
-        double next = fmin(total, fmax(near, cap - residual / deriv));
-        if (fabs(next - cap) < .001 * fmax(total, .01)) {
-            cap = next;
-            break;
-        }
-        cap = next;
-    }
-    Result g = gate(cap);
-    if (!match_ramp(g.slew * derate, rd * cap, lo, mid, hi, w))
-        return nominal;
+    } else if(!match_ramp(nominal.slew*derate,rd*total,lo,mid,hi,w)) return nominal;
+    Result g=gate(cap);
     // A ramp outside the DMP driver search interval uses its table slew at
     // Ceff. A failed load crossing separately falls back at that receiver.
     double upper=w+2.*total*(rd+resistance);
