@@ -1,6 +1,7 @@
 // Flat DEF linker and level scheduler for default, uncalibrated CUDA inference.
 // The forward kernel is shared with the differentiable PyTorch implementation.
 #include "rc_waveform.hpp"
+#include "native_reverse.hpp"
 #include "steiner_rc.hpp"
 #include <algorithm>
 #include <array>
@@ -42,7 +43,7 @@ extern "C" int dsta_forward_rc(int, int, int, int, int, int, const I *, const I 
                                const double *, const double *, const double *, const I *, const double *,
                                const double *, const double *, const double *, double *, double *, double *,
                                double *, I *, I *, const float *, const float *, double *, double *,
-                               rcmodel::Drive *, rcmodel::Drive *, void *, int, int, const int *, const int *, const I *, bool, cudaStream_t);
+                               rcmodel::Drive *, rcmodel::Drive *, void *, int, int, const int *, const int *, const I *, bool, int*, cudaStream_t);
 extern "C" int dsta_choose(int, int, int, int, int, int, const I *, const I *, const I *, const I *,
                            const double *, const double *, const double *, double *, cudaStream_t);
 // Exclusive transfer timings synchronize the default stream only for a profile.
@@ -108,6 +109,7 @@ struct PinType {
     double cap, delta[4], x, y, w, h;
     int gate;
     bool clock_input = false;
+    int constant=-1;
 };
 struct CellArc {
     int a, b, fr, to, t, st, launch, enable;
@@ -115,7 +117,9 @@ struct CellArc {
 struct CheckType {
     int ck, d, fr, to, hold, t, enable;
 };
+#include "liberty_condition.hpp"
 struct Master {
+    vector<Condition> conditions;
     string name;
     vector<PinType> pins;
     unordered_map<string, int> bypin;
@@ -167,20 +171,28 @@ struct Tech {
                                 a[10].cast<int>()};
                     for (int i = 0; i < 4; i++)
                         pin.delta[i] = a[2 + i].cast<double>();
+                    pin.constant=a[11].cast<int>();
                     m.bypin.emplace(name, m.pins.size());
                     m.pins.push_back(move(pin));
                 }
+                map<string,int> ids;
+                auto condition=[&](py::handle item) {
+                    string expr=py::cast<string>(item);if(expr.empty()) return -1;
+                    auto it=ids.find(expr);if(it!=ids.end()) return it->second;
+                    int id=m.conditions.size();m.conditions.emplace_back(expr,m.bypin);
+                    ids.emplace(expr,id);return id;
+                };
                 for (auto h : obj["arcs"].cast<py::list>()) {
                     auto a = h.cast<py::list>();
                     m.arcs.push_back({m.bypin.at(a[0].cast<string>()), m.bypin.at(a[1].cast<string>()),
                                       a[2].cast<int>(), a[3].cast<int>(), base + a[4].cast<int>(),
-                                      base + a[5].cast<int>(), a[6].cast<int>(), a[7].cast<int>()});
+                                      base + a[5].cast<int>(), a[6].cast<int>(), condition(a[7])});
                 }
                 for (auto h : obj["checks"].cast<py::list>()) {
                     auto a = h.cast<py::list>();
                     m.checks.push_back({m.bypin.at(a[0].cast<string>()), m.bypin.at(a[1].cast<string>()),
                                         a[2].cast<int>(), a[3].cast<int>(), a[4].cast<int>(),
-                                        base + a[5].cast<int>(), a[6].cast<int>()});
+                                        base + a[5].cast<int>(), condition(a[6])});
                 }
                 for (const auto &arc : m.arcs)
                     if (arc.launch)
@@ -236,8 +248,7 @@ Location location(Tokens &t, double units) {
             double x = stod(string(t.pop())) / units, y = stod(string(t.pop())) / units;
             require(t.pop() == ")", "Invalid DEF placement");
             auto o = t.pop();
-            require(o == "N" || o == "S" || o == "FN" || o == "FS",
-                    "Unsupported DEF orientation " + string(o));
+            if(o!="N" && o!="S" && o!="FN" && o!="FS") throw runtime_error("Unsupported DEF orientation "+string(o));
             return {x, y, o == "S" || o == "FN", o == "S" || o == "FS"};
         }
     throw runtime_error("Unplaced DEF instance or port");
@@ -282,10 +293,12 @@ struct Config {
     vector<Domain> domains;
     vector<string> from, to;
     map<string, int> case_pins, case_ports;
-    vector<pair<string, double>> overrides;
+    vector<pair<string, double>> overrides,output_overrides;
+    double gate_margin[2][2]={};
     bool no_pi_hold, no_macro_hold, budget;
     string electrical = "edge";
-    bool graph_slew=true, dense=false;
+    bool graph_slew=true, dense=false, share_clock=true;
+    string reverse="auto";
     double data_slew=0.;
     set<string> trace_pins;
     mutable py::list trace;
@@ -294,10 +307,12 @@ struct Config {
     map<int,double> shifts;
     double pi, out_req, unc[2], slew, load, budgets[3];
     explicit Config(py::dict d) {
+        if(d.contains("reverse")) reverse=d["reverse"].cast<string>();
         if (d.contains("objective")) objective=d["objective"].cast<string>();
         if (d.contains("load_delta")) added_load=d["load_delta"].cast<map<string,double>>();
         if (d.contains("arc_delta")) shifts=d["arc_delta"].cast<map<int,double>>();
         if (d.contains("trace_pins")) trace_pins = d["trace_pins"].cast<set<string>>();
+        if(d.contains("share_clock")) share_clock=d["share_clock"].cast<bool>();
         if (d.contains("graph_slew")) graph_slew=d["graph_slew"].cast<bool>();
         if (d.contains("electrical")) electrical = d["electrical"].cast<string>();
         for (auto [p, t, io] : d["domains"].cast<vector<tuple<string, double, bool>>>())
@@ -309,6 +324,16 @@ struct Config {
         for (auto [p, v] : d["case_ports"].cast<vector<pair<string, int>>>())
             case_ports[p] = v;
         overrides = d["input_overrides"].cast<vector<pair<string, double>>>();
+        if(d.contains("output_overrides")) output_overrides=d["output_overrides"].cast<vector<pair<string,double>>>();
+        for(auto& args:d["gating_edges"].cast<vector<vector<string>>>()) {
+            bool rise=find(args.begin(),args.end(),"-rise")!=args.end();
+            bool fall=find(args.begin(),args.end(),"-fall")!=args.end();
+            for(size_t i=0;i+1<args.size();i++) if(args[i]=="-hold" || args[i]=="-setup") {
+                double margin=stod(args[i+1]);int h=args[i]=="-hold";
+                if(rise || !fall) gate_margin[h][0]=margin;
+                if(fall || !rise) gate_margin[h][1]=margin;
+            }
+        }
         no_pi_hold = d["no_input_hold"].cast<bool>();
         no_macro_hold = d["no_macro_hold"].cast<bool>();
         budget = py::len(d["max_delays"]) > 0;
@@ -343,7 +368,7 @@ struct Graph {
     vector<Check> checks;
     vector<double> caps;
     double units, access;
-    vector<int> level;
+    vector<int> level, fanout_offsets, fanout_arcs;
     array<pair<double, double>, 2> rc;
     Graph(const string &file, const Tech &lib, const Config &config, py::dict rc_input)
         : tech(lib), cfg(config) {
@@ -359,6 +384,12 @@ struct Graph {
         auto u = text.find("UNITS DISTANCE MICRONS ");
         require(u != string::npos, "Missing DEF units");
         units = stod(text.substr(u + string_view("UNITS DISTANCE MICRONS ").size(), 16));
+        auto count=[&](const string& section) -> size_t {
+            auto pos=text.find("\n"+section+" ");
+            return pos==string::npos?0:strtoull(text.data()+pos+section.size()+2,nullptr,10);
+        };
+        size_t cells=count("COMPONENTS"),net_count=count("NETS");
+        inst.reserve(cells);inst_map.reserve(cells);nets.reserve(net_count);pins.reserve(3*net_count);
         records(text, "COMPONENTS", [&](Tokens t) {
             auto n = t.pop(), m = t.pop();
             auto it = tech.index.find(string(m));
@@ -389,7 +420,7 @@ struct Graph {
             int driver = -1;
             for (auto v = t.pop(); v == "("; v = t.pop()) {
                 auto owner = t.pop(), pn = t.pop();
-                require(t.pop() == ")", "Invalid DEF connection " + string(netname));
+                if(t.pop()!=")") throw runtime_error("Invalid DEF connection "+string(netname));
                 int i = pins.size();
                 bool drives = false;
                 Pin p{-1, -1, int(nets.size()), 0, 0};
@@ -587,7 +618,14 @@ void Graph::make_arcs() {
                                                       delay[j][2 + rf] + access * pin_load[j][2 + rf]};
     }
     profile.rc += seconds(rc_start);
-    auto se = cfg.case_pins.find("SE");
+    vector<int8_t> net_logic(nets.size(),-1);
+    for(size_t i=0;i<nets.size();i++) {
+        const auto& driver=pins[nets[i].pins.front()];
+        if(driver.inst<0) {
+            auto it=cfg.case_ports.find(string(ports[driver.type].name));
+            if(it!=cfg.case_ports.end()) net_logic[i]=it->second;
+        } else net_logic[i]=tech.masters[inst[driver.inst].master].pins[driver.type].constant;
+    }
     vector<size_t> cell_start(inst.size() + 1), check_start(inst.size() + 1);
     for (size_t i = 0; i < inst.size(); i++) {
         const auto &m = tech.masters[inst[i].master];
@@ -602,9 +640,20 @@ void Graph::make_arcs() {
         const auto &cell = inst[i];
         const auto &m = tech.masters[cell.master];
         size_t ai = offset + cell_start[i], ci = check_start[i];
+        vector<int8_t> enabled;
+        if(!m.conditions.empty()) {
+            auto logic=[&](int id) -> int {
+                if(!cfg.case_pins.empty()) {
+                    auto it=cfg.case_pins.find(m.pins[id].name);
+                    if(it!=cfg.case_pins.end()) return it->second;
+                }
+                return cell.pins[id]<0?-1:net_logic[pins[cell.pins[id]].net];
+            };
+            for(const auto& cond:m.conditions) enabled.push_back(cond.evaluate(logic)!=0);
+        }
         for (auto a : m.arcs) {
             int s = cell.pins[a.a], d = cell.pins[a.b];
-            if (s < 0 || d < 0 || (a.enable >= 0 && se != cfg.case_pins.end() && a.enable != se->second) ||
+            if (s < 0 || d < 0 || (a.enable >= 0 && !enabled[a.enable]) ||
                 cfg.case_pins.count(m.pins[a.a].name)) {
                 arcs[ai++].s = -1;
                 continue;
@@ -614,8 +663,8 @@ void Graph::make_arcs() {
         for (auto h : m.checks) {
             int s = cell.pins[h.ck], d = cell.pins[h.d];
             const auto &pin = m.pins[h.d].name;
-            if (s < 0 || d < 0 || (h.enable >= 0 && se != cfg.case_pins.end() && h.enable != se->second) ||
-                contains(cfg.to, "@pin/" + pin) || cfg.case_pins.count(pin) ||
+            if (s < 0 || d < 0 || (h.enable >= 0 && !enabled[h.enable]) ||
+                (contains(cfg.to, "@pin/" + pin) || ((!m.checks.empty() && !m.latch) && contains(cfg.to,"@regpin/"+pin))) || cfg.case_pins.count(pin) ||
                 (h.hold && cfg.no_macro_hold && m.name.rfind("ht_asap7_", 0) == 0)) {
                 checks[ci++].pin = -1;
                 continue;
@@ -669,15 +718,15 @@ void Graph::clock_gates() {
 
 void Graph::schedule() {
     int n = pins.size();
-    vector<int> degree(n), offs(n + 1);
+    vector<int> degree(n); auto& offs=fanout_offsets; offs.resize(n+1);
     for (auto &a : arcs) {
         degree[a.d / 2]++;
         offs[a.s / 2 + 1]++;
     }
     partial_sum(offs.begin(), offs.end(), offs.begin());
-    vector<int> cursor = offs, fanout(arcs.size()), q;
-    for (const auto &a : arcs)
-        fanout[cursor[a.s / 2]++] = a.d / 2;
+    vector<int> cursor = offs, q;
+    fanout_arcs.resize(arcs.size());
+    for(int e=0;e<int(arcs.size());++e) fanout_arcs[cursor[arcs[e].s / 2]++]=e;
     level.assign(n, 0);
     q.reserve(n);
     for (int i = 0; i < n; i++)
@@ -686,7 +735,7 @@ void Graph::schedule() {
     for (size_t i = 0; i < q.size(); i++) {
         int s = q[i];
         for (int j = offs[s]; j < offs[s + 1]; j++) {
-            int d = fanout[j];
+            int d = arcs[fanout_arcs[j]].d/2;
             level[d] = max(level[d], level[s] + 1);
             if (--degree[d] == 0)
                 q.push_back(d);
@@ -698,7 +747,7 @@ void Graph::schedule() {
 // Pack fanin by topological level. One CUDA thread owns a destination and lane.
 struct Schedule {
     vector<I> nodes, row;
-    vector<int> levels, order, slot, dst;
+    vector<int> levels, order, slot, dst,launch_rf,clock_leaf;
     explicit Schedule(const Graph &g) {
         int n = 2 * g.pins.size();
         vector<int> degree(n);
@@ -727,6 +776,12 @@ struct Schedule {
             order[fill[slot[g.arcs[e].d]]++] = e;
         dst.resize(order.size());
         for (size_t j=0;j<order.size();j++) dst[j]=g.arcs[order[j]].d;
+        for(const auto& a:g.arcs) if(a.launch) launch_rf.push_back(a.s);
+        sort(launch_rf.begin(),launch_rf.end());
+        launch_rf.erase(unique(launch_rf.begin(),launch_rf.end()),launch_rf.end());
+        clock_leaf=launch_rf;for(const auto& c:g.checks) clock_leaf.push_back(c.ck);
+        sort(clock_leaf.begin(),clock_leaf.end());
+        clock_leaf.erase(unique(clock_leaf.begin(),clock_leaf.end()),clock_leaf.end());
     }
 };
 
@@ -755,6 +810,8 @@ struct Bank {
     }
 };
 
+extern "C" int dsta_gather_samples(int,const I*,const void*,rcmodel::Result*);
+extern "C" int dsta_gather_checks(int,int,const int*,const double*,const double*,const double*,const double*,double*);
 struct Clocks {
     struct Sample {
 
@@ -766,17 +823,37 @@ struct Clocks {
     vector<char> reachable;
     vector<I> paths;
     vector<Sample> samples;
+    vector<int> cone,offsets;
+    vector<I> edge_ids;
+    unique_ptr<GPU<I>> device_edges;
+    unique_ptr<GPU<int>> device_cone;
+    bool shared=false,ready=false;
     int depth = 1;
     const Sample &time(int v) const { return samples.at(index[v]); }
     Clocks(const Graph &g, const Schedule &sched, int root)
         : id(2 * g.pins.size()), index(id.size(), -1), reachable(id.size()) {
-        vector<int> parent(id.size(), -1);
+        vector<int> parent(id.size(), -1);cone.push_back(root);
+        shared=g.cfg.share_clock && g.cfg.graph_slew && g.cfg.electrical=="edge";
+        reachable[root]=true;
+        for(size_t i=0;i<cone.size();i++) {
+            int v=cone[i], pin=v/2;
+            for(int j=g.fanout_offsets[pin];j<g.fanout_offsets[pin+1];j++) {
+                const auto& a=g.arcs[g.fanout_arcs[j]];
+                if(a.s!=v || a.launch || reachable[a.d]) continue;
+                reachable[a.d]=true;
+                cone.push_back(a.d);
+            }
+        }
+        for(int v:cone) reachable[v]=false;
+        cone.erase(cone.begin());
+        sort(cone.begin(),cone.end(),[&](int a,int b){return sched.slot[a]<sched.slot[b];});
         reachable[root] = true;
         index[root] = 0;
         samples.emplace_back();
         samples[0].slew[0] = samples[0].slew[1] = g.cfg.slew;
-        for (size_t i = 0; i < sched.nodes.size() / 2; i++) {
-            int v = sched.nodes[2 * i], p = -1;
+        for (int v:cone) {
+            int i=sched.slot[v], p=-1;
+            if(shared) offsets.push_back(edge_ids.size());
             Sample result{{-INFINITY, INFINITY}, {-INFINITY, INFINITY}};
             for (I j = sched.row[i]; j < sched.row[i + 1]; j++) {
                 const Arc &a = g.arcs[sched.order[j]];
@@ -784,6 +861,7 @@ struct Clocks {
                     continue;
                 if (p != a.s)
                     p = p == -1 ? a.s : -2;
+                if(shared) {edge_ids.push_back(j);continue;}
                 const auto &source = time(a.s);
                 for (int h = 0; h < 2; h++) {
                     double tr = source.slew[h], cap = g.caps[(2 * h + v % 2) * g.nets.size() + a.net];
@@ -824,16 +902,12 @@ struct Clocks {
                 samples.push_back(result);
             }
         }
-        vector<int> leaf;
-        for (const auto &c : g.checks)
-            leaf.push_back(c.ck);
-        for (const auto &a : g.arcs)
-            if (a.launch)
-                leaf.push_back(a.s);
-        sort(leaf.begin(), leaf.end());
-        leaf.erase(unique(leaf.begin(), leaf.end()), leaf.end());
+        if(shared) {
+            offsets.push_back(edge_ids.size());
+            device_edges=make_unique<GPU<I>>(edge_ids);device_cone=make_unique<GPU<int>>(cone);
+        }
         vector<vector<int>> chains(1);
-        for (int v : leaf) {
+        for (int v : sched.clock_leaf) {
             if (!reachable[v])
                 continue;
             vector<int> path;
@@ -850,16 +924,112 @@ struct Clocks {
         for (size_t i = 0; i < chains.size(); i++)
             copy(chains[i].begin(), chains[i].end(), paths.begin() + i * depth);
     }
+    void update(const Graph& g,const Schedule& s,const void* samples_gpu,const double* ls,const double* es) {
+        if(!shared || ready) return;
+        GPU<rcmodel::Result> selected(2*edge_ids.size());
+        cu(cudaError_t(dsta_gather_samples(edge_ids.size(),device_edges->p,samples_gpu,selected.p)));
+        auto arcs=selected.get();
+        GPU<double> packed(4*cone.size());
+        cu(cudaError_t(dsta_gather_checks(cone.size(),1,device_cone->p,ls,es,ls,es,packed.p)));
+        auto slew=packed.get();
+        for(size_t i=0;i<cone.size();i++) {
+            int v=cone[i];Sample& dest=samples[index[v]];
+            for(int h=0;h<2;h++) {
+                dest.slew[h]=slew[4*i+2+h];
+                dest.at[h]=h?INFINITY:-INFINITY;dest.arrival_parent[h]=-1;
+                for(int j=offsets[i];j<offsets[i+1];j++) {
+                    int e=s.order[edge_ids[j]];
+                    if(!isfinite(arcs[2*j+h].slew)) continue;
+                    double x=time(g.arcs[e].s).at[h]+arcs[2*j+h].delay+g.arc_shift(e);
+                    if(h ? x<dest.at[h]:x>dest.at[h]) {dest.at[h]=x;dest.arrival_parent[h]=e;}
+                }
+            }
+        }
+        ready=true;
+    }
+
 };
 
 extern "C" int dsta_sample_values(size_t,const void*,rcmodel::Result*);
 #include "native_adjoint.hpp"
 
+extern "C" int dsta_choose_record(int,int,int,int,int,int,const I*,const I*,const I*,const I*,
+                                 const double*,const double*,const double*,double*,int2*);
+extern "C" int dsta_gather_checks(int,int,const int*,const double*,const double*,const double*,const double*,double*);
+
+extern "C" int dsta_gather_state(int,int,int,const int*,const I*,const double*,const double*,const double*,const double*,
+                                const I*,const I*,const double*,const double*,const int*,double*);
+extern "C" int dsta_gather_samples(int,const I*,const void*,rcmodel::Result*);
+struct Arrivals {
+    int width;
+    GPU<double> late,early,le,ee;
+    GPU<I> lt,et;
+    Arrivals(int k,const vector<double>& la,const vector<double>& ea):width(k),late(la),early(ea),
+        le(vector<double>(ea.size()*(k-1),-INFINITY)),ee(vector<double>(ea.size()*(k-1),INFINITY)),
+        lt(ea.size()*k),et(ea.size()*k) {lt.zero();et.zero();}
+};
+struct EndpointIndex {
+    vector<int> pos,ids,pins;
+    unique_ptr<GPU<int>> device_ids;
+    explicit EndpointIndex(const Graph& g):pos(2*g.pins.size(),-1) {
+        auto include=[&](int v){if(pos[v]<0){pos[v]=ids.size();ids.push_back(v);}};
+        for(auto& c:g.checks) include(c.pin);
+        for(auto& p:g.ports) if(!p.input && p.pin>=0) {include(2*p.pin);include(2*p.pin+1);}
+        for(int i=0;i<int(g.pins.size());i++) if(pos[2*i]>=0 || pos[2*i+1]>=0) pins.push_back(i);
+        device_ids=make_unique<GPU<int>>(ids);
+    }
+};
+struct DirtyCone {
+    vector<int> slots,level,edge_level;
+    unique_ptr<GPU<int>> device_slots;
+    unique_ptr<GPU<I>> device_edges;
+    bool sparse=false;
+    void build(const Graph& g,const Schedule& s,vector<int>& roots,bool electrical) {
+        sparse=false;
+        vector<char> seen(roots.empty()?0:g.pins.size());
+        vector<int> queue;
+        for(int pin:roots) if(!seen[pin]) {queue.push_back(pin);seen[pin]=true;}
+        slots.clear();size_t edges=0;
+        for(size_t i=0;i<queue.size();++i) {
+            int pin=queue[i];
+            for(int rf=0;rf<2;rf++) {
+                int k=s.slot[2*pin+rf]; if(k<0) continue;
+                slots.push_back(k);edges+=s.row[k+1]-s.row[k];
+            }
+            if(edges>s.order.size()/3) return;
+            for(int j=g.fanout_offsets[pin];j<g.fanout_offsets[pin+1];j++) {
+                int d=g.arcs[g.fanout_arcs[j]].d/2;
+                if(!seen[d]) {seen[d]=true;queue.push_back(d);}
+            }
+        }
+        sort(slots.begin(),slots.end());
+        vector<I> edge_ids;
+        if(electrical) edge_ids.reserve(edges);
+        level.resize(s.levels.size());edge_level.resize(level.size());
+        size_t i=0;
+        for(size_t l=0;l<level.size();l++) {
+            while(i<slots.size() && slots[i]<s.levels[l]) {
+                int k=slots[i++];
+                if(electrical) for(I j=s.row[k];j<s.row[k+1];j++) edge_ids.push_back(j);
+            }
+            level[l]=i;edge_level[l]=edge_ids.size();
+        }
+        device_edges=make_unique<GPU<I>>(edge_ids);
+        device_slots=make_unique<GPU<int>>(slots);
+        sparse=true;
+    }
+};
 struct PackedPhase {
+    unique_ptr<Arrivals> saved;
+    PhaseTape host;
+    bool host_valid=false;
+    GPU<I> paths;
+    vector<int> selected[2];
+    unique_ptr<GPU<I>> data[2],capture[2];
     GPU<I> edges;
     GPU<double> wire;
     PackedPhase(const Graph& g,const Schedule& s,const Clocks& clock):
-        edges(6*s.order.size()),wire(4*s.order.size()) {
+        paths(clock.paths),edges(6*s.order.size()),wire(4*s.order.size()) {
     vector<I> packed(6 * s.order.size());
     vector<double> wires(4 * s.order.size());
 #pragma omp parallel for schedule(static)
@@ -890,24 +1060,32 @@ struct PackedPhase {
 struct ArcSample {rcmodel::Result value; rcmodel::Drive drive;};
 struct ElectricalCache {
     unique_ptr<GPU<ArcSample>> samples;
-    vector<double> slew[2];
+    unique_ptr<GPU<int>> parent;
+    unique_ptr<GPU<LocalPartial>> partial;
+    shared_ptr<vector<int>> host_parent;
+    unique_ptr<GPU<double>> sl[2];
+    unique_ptr<GPU<rcmodel::Drive>> wave[2];
     shared_ptr<vector<rcmodel::Result>> host_values;
     bool valid=false;
-    void invalidate() { valid=false; host_values.reset(); }
+    void invalidate() { valid=false; }
 };
-void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, const Clocks &clock,
-             const Clocks &opposite, int K, const Bank &bank, GPU<double> &xs, GPU<double> &ys,
+void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Clocks &clock,
+             Clocks &opposite, int K, const Bank &bank, GPU<double> &xs, GPU<double> &ys,
              GPU<double> &zs, GPU<I> &sizes, GPU<double> &caps, GPU<double> &external, GPU<I> &nodes,
              GPU<I> &row, vector<double> (&slack)[2], PhaseTape* tape, vector<Choice> (&choices)[2], int ti, PackedPhase& phase_data, ElectricalCache& cache,
-             GPU<int>& dst,GPU<int>& slot) {
+             GPU<int>& dst,const EndpointIndex& endpoints,const DirtyCone& cone,bool session,GPU<double>& shifts) {
     const auto &cfg = g.cfg;
     int n = 2 * g.pins.size(), cols = cfg.budget ? 3 : 1;
     int root = 2 * g.ports.at(g.port_map.at(dom.port)).pin + phase;
-    GPU<I> path(clock.paths);
+    auto& path=phase_data.paths;
     auto& edges=phase_data.edges; auto& wire=phase_data.wire;
-    GPU<double> shifts(g.shift);
+    
     bool parallel=cfg.electrical!="node", reuse=cfg.graph_slew && parallel && cache.valid;
-    vector<double> la(size_t(n) * cols, -INFINITY), ea(n, INFINITY), ls(n), es(n);
+    bool saved=session && phase_data.saved && phase_data.saved->width==K;
+    bool sparse=saved && cone.sparse;
+    vector<double> la,ea,ls,es;
+    if(!saved || !cache.sl[0] || !cfg.graph_slew) {
+    la.assign(size_t(n)*cols,-INFINITY);ea.assign(n,INFINITY);ls.resize(n);es.resize(n);
     if (cfg.graph_slew) {
         fill(ls.begin(),ls.end(),NAN); fill(es.begin(),es.end(),NAN);
         for(const auto& p:g.ports) if(p.input && p.pin>=0 && !cfg.case_ports.count(string(p.name))) {
@@ -941,42 +1119,91 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
                 ea[v] = at;
         }
     }
-    GPU<rcmodel::Drive> late_wave(reuse?0:n), early_wave(reuse?0:n);
-    GPU<double> late(la), early(ea), late_sl(reuse?0:ls.size()), early_sl(reuse?0:es.size());
-    if(!reuse) {late_sl.put(ls);early_sl.put(es);}
-    GPU<I> ltag(size_t(n) * K), etag(size_t(n) * K);
-    ltag.zero();
-    etag.zero();
-    // Root/input alternate slots are also consumed by the first downstream arc.
-    vector<double> extra(size_t(n) * (K - 1), -INFINITY);
-    GPU<double> le(extra);
-    fill(extra.begin(), extra.end(), INFINITY);
-    GPU<double> ee(extra);
-    vector<double>().swap(extra);
+    if(!cache.sl[0] || !cfg.graph_slew) {
+        cache.sl[0]=make_unique<GPU<double>>(ls);cache.sl[1]=make_unique<GPU<double>>(es);
+        for(auto& w:cache.wave) w=make_unique<GPU<rcmodel::Drive>>(n);
+    }
+    }
+    unique_ptr<Arrivals> temporary;
+    auto& storage=(session || tape)?phase_data.saved:temporary;
+    if(!saved) storage=make_unique<Arrivals>(K,la,ea);
+    auto &late=storage->late,&early=storage->early,&le=storage->le,&ee=storage->ee;
+    auto &ltag=storage->lt,&etag=storage->et;
+    auto &late_sl=*cache.sl[0],&early_sl=*cache.sl[1];
+    auto &late_wave=*cache.wave[0],&early_wave=*cache.wave[1];
     if(!cache.samples) cache.samples=make_unique<GPU<ArcSample>>(parallel?2*s.order.size():0);
+    if((session || tape) && !cache.parent) {
+        cache.parent=make_unique<GPU<int>>(size_t(2)*n);
+        cu(cudaMemset(cache.parent->p,0xff,size_t(2)*n*sizeof(int)));
+    }
     auto& electrical=*cache.samples;
     auto wave_start = boundary();
     for (size_t l = 0; l + 1 < s.levels.size(); l++) {
-        int k = s.levels[l], count = s.levels[l + 1] - k;
+        const auto& levels=sparse?cone.level:s.levels;
+        int k=levels[l],count=levels[l+1]-k;
+        auto* slots=sparse && count ? cone.device_slots->p+k:nullptr;
+        auto* edge_ids=sparse && count && !reuse ? cone.device_edges->p+cone.edge_level[l]:nullptr;
+        int first=sparse?0:s.row[k];
+        int edge_count=sparse?cone.edge_level[l+1]-cone.edge_level[l]:s.row[k+count]-first;
         if (!count)
             continue;
         cu(cudaError_t(dsta_forward_rc(count, bank.nx, bank.ny, 2 + int(cfg.budget) + (cfg.graph_slew && parallel ? 4 : 0) + (reuse?8:0), g.nets.size(), K,
-                                       nodes.p + 2 * k, row.p + k, edges.p, wire.p, xs.p, ys.p, zs.p, sizes.p,
+                                       nodes.p + (sparse?0:2*k), row.p + (sparse?0:k), edges.p, wire.p, xs.p, ys.p, zs.p, sizes.p,
                                        caps.p, external.p, shifts.p, nullptr, late.p, early.p, late_sl.p,
                                        early_sl.p, ltag.p, etag.p, nullptr, nullptr, le.p, ee.p, late_wave.p,
-                                       early_wave.p, electrical.p, s.row[k], s.row[k+count]-s.row[k], dst.p, slot.p, row.p, false, nullptr)));
+                                       early_wave.p, electrical.p, first, edge_count, dst.p, slots, edge_ids, sparse, cache.parent?cache.parent->p:nullptr, nullptr)));
     }
     if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.forward += seconds(wave_start); }
-    la = late.get();
-    ea = early.get();
-    if(reuse) { ls=cache.slew[0]; es=cache.slew[1]; }
-    else {
-        ls=late_sl.get(); es=early_sl.get();
-        if(cfg.graph_slew && parallel) {cache.slew[0]=ls; cache.slew[1]=es; cache.valid=true;}
+    if(clock.shared) {
+        auto start=Clock::now();
+        clock.update(g,s,electrical.p,late_sl.p,early_sl.p);
+        opposite.update(g,s,electrical.p,late_sl.p,early_sl.p);
+        profile.clocks+=seconds(start);
     }
-
+    bool inspect=tape || !cfg.trace_pins.empty();
+    vector<double> compact;
+    bool refresh=tape && sparse && phase_data.host_valid;
+    if(!reuse && (!sparse || !tape)) {cache.host_values.reset();cache.host_parent.reset();}
+    if(refresh) {
+        la=move(tape->at[0]);ea=move(tape->at[1]);ls=move(tape->sl[0]);es=move(tape->sl[1]);
+        const int stride=cols+3+4*K;
+        GPU<double> data(cone.slots.size()*size_t(stride));
+        cu(cudaError_t(dsta_gather_state(cone.slots.size(),cols,K,cone.device_slots->p,nodes.p,late.p,early.p,
+                 late_sl.p,early_sl.p,ltag.p,etag.p,le.p,ee.p,cache.parent->p,data.p)));
+        auto changes=data.get();
+        for(size_t i=0;i<cone.slots.size();i++) {
+            int v=s.nodes[2*cone.slots[i]];const double* q=changes.data()+i*stride;
+            for(int j=0;j<cols;j++) la[size_t(v)*cols+j]=*q++;
+            ea[v]=*q++;ls[v]=*q++;es[v]=*q++;
+            for(int h=0;h<2;h++) {
+                int pred=*q++;
+                if(cache.host_parent) (*cache.host_parent)[2*v+h]=pred;
+                for(int j=0;j<K;j++) tape->tags[h][size_t(v)*K+j]=*q++;
+                for(int j=1;j<K;j++) tape->extra[h][size_t(v)*(K-1)+j-1]=*q++;
+            }
+        }
+    } else if(inspect) {
+        la=late.get();ea=early.get();ls=late_sl.get();es=early_sl.get();
+    } else {
+        GPU<double> values(endpoints.ids.size()*(cols+3));
+        cu(cudaError_t(dsta_gather_checks(endpoints.ids.size(),cols,endpoints.device_ids->p,late.p,early.p,
+                                         late_sl.p,early_sl.p,values.p)));
+        compact=values.get();
+    }
+    auto at=[&](int v,int lane){return inspect?la[size_t(cols)*v+lane]:compact[size_t(endpoints.pos[v])*(cols+3)+lane];};
+    auto early_at=[&](int v){return inspect?ea[v]:compact[size_t(endpoints.pos[v])*(cols+3)+cols];};
+    auto transition=[&](int v,int h){return inspect?(h?es[v]:ls[v]):compact[size_t(endpoints.pos[v])*(cols+3)+cols+1+h];};
+    cache.valid=cfg.graph_slew && parallel;
     if (tape || (!cfg.trace_pins.empty() && electrical.p)) {
-        if(!cache.valid || !cache.host_values) {
+        if(!reuse && sparse && cache.host_values && cache.valid) {
+            int count=cone.edge_level.back();
+            GPU<rcmodel::Result> selected(size_t(2)*count);
+            cu(cudaError_t(dsta_gather_samples(count,cone.device_edges->p,electrical.p,selected.p)));
+            auto changes=selected.get();size_t i=0;
+            for(int k:cone.slots) for(I j=s.row[k];j<s.row[k+1];j++)
+                for(int h=0;h<2;h++) (*cache.host_values)[2*j+h]=changes[i++];
+            if(!refresh) cache.host_parent.reset();
+        } else if(!cache.valid || !cache.host_values) {
         GPU<rcmodel::Result> values(2*s.order.size());
         cu(cudaError_t(dsta_sample_values(s.order.size(),electrical.p,values.p)));
         cache.host_values=make_shared<vector<rcmodel::Result>>(values.get());
@@ -984,9 +1211,25 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
         if(tape) tape->samples=cache.host_values;
     }
     if(tape) {
-        tape->tags[0]=ltag.get(); tape->tags[1]=etag.get();
-        tape->extra[0]=le.get(); tape->extra[1]=ee.get();
+        if(!cache.host_parent || !cache.valid) cache.host_parent=make_shared<vector<int>>(cache.parent->get());
+        tape->slew_parent=cache.host_parent;
+        if(session && !cache.partial && cfg.reverse!="cpu" && cfg.objective=="tns" && s.order.size()>2000000) {
+            size_t available=0,total=0;cu(cudaMemGetInfo(&available,&total));
+            size_t count=2*s.order.size();
+            if(count*sizeof(LocalPartial)+size_t(n)*(K+8)*sizeof(double)<available/2) {
+                cache.partial=make_unique<GPU<LocalPartial>>(count);
+                cu(cudaMemset(cache.partial->p,0xff,count*sizeof(LocalPartial)));
+            }
+        }
+        for(int h=0;h<2;h++) tape->device[h]={nodes.p,row.p,edges.p,sizes.p,h?etag.p:ltag.p,
+            wire.p,xs.p,ys.p,zs.p,caps.p,shifts.p,h?early.p:late.p,h?ee.p:le.p,h?early_sl.p:late_sl.p,
+            electrical.p,cache.parent->p,K,h?1:cols,int(g.nets.size()),bank.nx,bank.ny,h,cache.partial?cache.partial->p:nullptr};
+        if(!refresh) {
+            tape->tags[0]=ltag.get(); tape->tags[1]=etag.get();
+            tape->extra[0]=le.get(); tape->extra[1]=ee.get();
+        }
     }
+    phase_data.host_valid=tape || (sparse && cone.slots.empty() && phase_data.host_valid);
     if (!cfg.trace_pins.empty()) {
         const vector<rcmodel::Result> empty;
         const auto& values=cache.host_values?*cache.host_values:empty;
@@ -1026,9 +1269,11 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
         }
     }
     auto endpoint_start = boundary();
+    double transfer_start=profile.upload+profile.download;
     for (int hold = 0; hold < 2; hold++) {
-        vector<I> data, clk;
-        vector<int> selected;
+        auto& selected=phase_data.selected[hold];
+        if(!phase_data.data[hold]) {
+        vector<I> data,clk;
         for (int j = 0; j < int(g.checks.size()); j++) {
             const auto &c = g.checks[j];
             if (c.hold != hold || (!clock.reachable[c.ck] && !opposite.reachable[c.ck]))
@@ -1037,12 +1282,16 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
             data.push_back(c.pin);
             clk.push_back(clock.id[c.ck]);
         }
-        GPU<I> dp(data), cp(clk);
-        GPU<double> chosen(data.size());
-        cu(cudaError_t(dsta_choose(data.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
+        phase_data.data[hold]=make_unique<GPU<I>>(data);phase_data.capture[hold]=make_unique<GPU<I>>(clk);
+        }
+        auto& dp=*phase_data.data[hold];auto& cp=*phase_data.capture[hold];
+        GPU<double> chosen(selected.size());
+        GPU<int2> winners(tape?selected.size():0);
+        cu(cudaError_t(dsta_choose_record(selected.size(), K, clock.depth, hold ? 1 : cols, hold ? cols : 1, !hold, dp.p,
                                    cp.p, path.p, hold ? etag.p : ltag.p, hold ? early.p : late.p,
-                                   hold ? late.p : early.p, hold ? ee.p : le.p, chosen.p, nullptr)));
+                                   hold ? late.p : early.p, hold ? ee.p : le.p, chosen.p, winners.p)));
         auto arr = chosen.get();
+        auto win=winners.get();
         for (size_t i = 0; i < selected.size(); i++) {
             auto c = g.checks[selected[i]];
             bool same = clock.reachable[c.ck];
@@ -1051,11 +1300,11 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
             double span =
                 same ? (hold ? 0. : dom.period) : ((phase == hold) ? dom.fall : dom.period - dom.fall);
             double m =
-                c.tab < 0 ? 0. : g.tech.tables[c.tab].value(hold ? es[c.pin] : ls[c.pin], ck.slew[1 - hold]);
+                c.tab < 0 ? cfg.gate_margin[hold][c.pin%2] : g.tech.tables[c.tab].value(transition(c.pin,hold), ck.slew[1 - hold]);
             double v = hold ? arr[i] - ck.at[0] + span - cfg.unc[1] : ck.at[1] + span - arr[i] - cfg.unc[0];
             int expr=CheckClock;
-            if (!hold && cfg.budget && cfg.budgets[0]-la[cols*c.pin+1]<v) {
-                expr=CheckInput; v=cfg.budgets[0]-la[cols*c.pin+1];
+            if (!hold && cfg.budget && cfg.budgets[0]-at(c.pin,1)<v) {
+                expr=CheckInput; v=cfg.budgets[0]-at(c.pin,1);
             }
             double endpoint_slack = v - m;
             // A transparent latch checks availability at its opening edge.
@@ -1085,26 +1334,31 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
             }
             if (isfinite(endpoint_slack) && endpoint_slack<slack[hold][c.pin]) {
                 slack[hold][c.pin]=endpoint_slack;
-                if(tape) choices[hold][c.pin]={ti,selected[i],expr};
+                if(tape) choices[hold][c.pin]={ti,selected[i],expr,tape?win[i].x:0,tape?win[i].y:-1};
             }
         }
         if (dom.io)
             for (auto &p : g.ports) {
                 if (p.input || p.pin < 0 || contains(cfg.to, p.name))
                     continue;
+                double output_req=cfg.out_req;
+                for(const auto& o:cfg.output_overrides) {
+                    istringstream patterns(o.first);string pat;
+                    while(patterns>>pat) if(!fnmatch(pat.c_str(),string(p.name).c_str(),0)) output_req=o.second;
+                }
                 for (int rf = 0; rf < 2; rf++) {
                     int v = 2 * p.pin + rf;
                     double res =
-                        hold ? ea[v] - cfg.out_req + (phase ? dom.fall : 0.) - cfg.unc[1]
-                             : cfg.out_req + dom.period - (phase ? dom.fall : 0.) - la[v * cols] - cfg.unc[0];
+                        hold ? early_at(v) - output_req + (phase ? dom.fall : 0.) - cfg.unc[1]
+                             : output_req + dom.period - (phase ? dom.fall : 0.) - at(v,0) - cfg.unc[0];
                     if (cfg.budget)
                         res = hold
                                   ? INFINITY
-                                  : min(cfg.budgets[1] - la[v * cols + 2], cfg.budgets[2] - la[v * cols + 1]);
+                                  : min(cfg.budgets[1] - at(v,2), cfg.budgets[2] - at(v,1));
                     if (isfinite(res) && res<slack[hold][v]) {
                         slack[hold][v]=res;
                         if(tape) {
-                            int expr=!cfg.budget ? PortData : (cfg.budgets[1]-la[v*cols+2]<=cfg.budgets[2]-la[v*cols+1] ? PortReg : PortInput);
+                            int expr=!cfg.budget ? PortData : (cfg.budgets[1]-at(v,2)<=cfg.budgets[2]-at(v,1) ? PortReg : PortInput);
                             choices[hold][v]={ti,-1,expr};
                         }
                     }
@@ -1114,7 +1368,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, co
     if(tape) {
         tape->at[0]=move(la); tape->at[1]=move(ea); tape->sl[0]=move(ls); tape->sl[1]=move(es);
     }
-    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.endpoint += seconds(endpoint_start); }
+    if (profile.enabled) { cu(cudaDeviceSynchronize()); profile.endpoint += seconds(endpoint_start)-(profile.upload+profile.download-transfer_start); }
 }
 
 // Geometry, topology, Liberty tables and the static device buffers survive
@@ -1134,13 +1388,18 @@ struct Prepared {
     ElectricalCache electrical;
     Jacobians jacobians;
     vector<unique_ptr<PackedPhase>> packed;
-    GPU<int> dst,slot;
+    GPU<int> dst;
+    EndpointIndex endpoints;
+    unique_ptr<GPU<double>> shifts;
+    DirtyCone cone;
+    bool session=false,diagnostics=false;
+    vector<int> roots;
     unordered_map<View,int> net_index;
     map<int,array<double,4>> old_caps;
     vector<int> old_edges;
     Prepared(const string& def,py::list packs,py::dict config,py::dict rc,int workers,int device):
         workers(workers),device(device),tech(packs),cfg(config),g(def,tech,cfg,rc),s(g),b(tech),
-        xs(b.x),ys(b.y),zs(b.z),cap(g.caps),ext(g.nets.size()),sizes(b.sizes),nodes(s.nodes),row(s.row),dst(s.dst),slot(s.slot) {
+        xs(b.x),ys(b.y),zs(b.z),cap(g.caps),ext(g.nets.size()),sizes(b.sizes),nodes(s.nodes),row(s.row),dst(s.dst),endpoints(g),shifts(make_unique<GPU<double>>(g.shift)) {
         packed.resize(2*cfg.domains.size());
         ext.zero();
     }
@@ -1161,7 +1420,8 @@ struct Prepared {
             }
         }
         for(auto [e,d]:delays) require(e>=0 && size_t(e)<g.arcs.size() && isfinite(d),"Invalid native arc shift");
-        if(old_caps.empty() && old_edges.empty() && loads.empty() && delays.empty()) return;
+        roots.clear();
+        cone.sparse=false;
         bool dirty=false;
         auto touches_clock=[&](int pin) {
             for(const auto& clk:clocks) if(clk->reachable[pin]) return true;
@@ -1170,6 +1430,15 @@ struct Prepared {
         for(auto [i,orig]:old_caps) {
             if(!next.count(i)) next[i]=orig;
         }
+        auto upload=[](const vector<DeviceUpdate>& changes,double* dest) {
+            if(changes.size()<=4) {
+                for(auto& x:changes) cu(cudaMemcpy(dest+x.index,&x.value,sizeof(double),cudaMemcpyHostToDevice));
+            } else {
+                GPU<DeviceUpdate> list(changes);
+                cu(cudaError_t(dsta_update_values(changes.size(),list.p,dest)));
+            }
+        };
+        vector<DeviceUpdate> loads_changed,edges_changed;
         map<int,array<double,4>> original;
         for(auto [i,values]:next) {
             bool changed=false;
@@ -1179,37 +1448,59 @@ struct Prepared {
                 before[h]=old_caps.count(i)?old_caps.at(i)[h]:v;
                 if(v!=values[h]) {
                     changed=true; v=values[h];
-                    cu(cudaMemcpy(cap.p+h*n+i,&v,sizeof(v),cudaMemcpyHostToDevice));
+                    loads_changed.push_back({h*n+i,v});
                 }
             }
             if(values!=before) original[i]=before;
             if(!changed || g.nets[i].pins.empty()) continue;
             int pin=2*g.nets[i].pins.front();
+            roots.push_back(pin/2);
             electrical.invalidate();
             dirty|=changed && (touches_clock(pin) || touches_clock(pin+1));
         }
+        upload(loads_changed,cap.p);
         old_caps.swap(original);
-        if(g.shift.empty() && !delays.empty()) g.shift.resize(g.arcs.size());
-        for(auto e:old_edges) { dirty|=touches_clock(g.arcs[e].d); g.shift[e]=0.; }
-        old_edges.clear();
-        for(auto [e,d]:delays) {
-            dirty|=touches_clock(g.arcs[e].d);g.shift[e]=d;old_edges.push_back(e);
+        if(g.shift.empty() && !delays.empty()) {
+            g.shift.resize(g.arcs.size());shifts=make_unique<GPU<double>>(g.shift);
         }
-        if(old_edges.empty()) vector<double>().swap(g.shift);
+        map<int,double> changes=delays;
+        for(int e:old_edges) changes.try_emplace(e,0.);
+        old_edges.clear();
+        for(auto [e,d]:changes) {
+            if(d!=0.) old_edges.push_back(e);
+            if(g.shift[e]==d) continue;
+            int pin=g.arcs[e].d;
+            dirty|=touches_clock(pin);
+            roots.push_back(pin/2);g.shift[e]=d;
+            edges_changed.push_back({e,d});
+        }
+        upload(edges_changed,shifts->p);
         if(dirty){clocks.clear();has_falling.clear();}
+        else if(!clocks.empty() && cfg.graph_slew && cfg.electrical=="edge")
+            cone.build(g,s,roots,!electrical.valid);
+        if(!loads_changed.empty() && cfg.share_clock) for(auto& c:clocks) {
+            if(!cone.sparse || any_of(cone.slots.begin(),cone.slots.end(),[&](int k){return c->reachable[s.nodes[2*k]];}))
+                c->ready=false;
+        }
+
     }
     py::dict evaluate(int K,const string& out,double build_seconds) {
     if(K==0) {
-        set<int> launches;
-        for(const auto& a:g.arcs) if(a.launch) launches.insert(a.s);
-        K=int(launches.size())+1;
+        K=int(s.launch_rf.size())+1;
+    }
+    if(K>32) {
+        size_t free=0,total=0;cu(cudaMemGetInfo(&free,&total));
+        size_t labels=size_t(K)*2*g.pins.size();
+        // Both lanes carry a tag and an arrival per retained label.
+        if(labels>free/(2*(sizeof(I)+sizeof(double)))) throw runtime_error("Launch candidates out of memory");
     }
     auto t = Clock::now();
     vector<double> slack[2];
     bool backward=!cfg.objective.empty();
     vector<Choice> choices[2];
     vector<PhaseTape> tapes;
-    if(backward) for(auto& v: choices) v.resize(2*g.pins.size());
+    vector<PackedPhase*> owners;
+    if(backward || diagnostics) for(auto& v: choices) v.resize(2*g.pins.size());
     for (auto &v : slack)
         v.assign(2 * g.pins.size(), INFINITY);
     if(clocks.empty()) {
@@ -1219,7 +1510,7 @@ struct Prepared {
             clocks.emplace_back(make_unique<Clocks>(g,s,root));
             clocks.emplace_back(make_unique<Clocks>(g,s,root+1));
             const auto& fall=*clocks.back();
-            bool launches=any_of(g.arcs.begin(),g.arcs.end(),[&](const Arc& a){return a.launch && fall.reachable[a.s];});
+            bool launches=any_of(s.launch_rf.begin(),s.launch_rf.end(),[&](int v){return fall.reachable[v];});
             bool outputs=any_of(g.ports.begin(),g.ports.end(),[&](const Port& p){
                 return !p.input && p.pin>=0 && (fall.reachable[2*p.pin] || fall.reachable[2*p.pin+1]);
             });
@@ -1230,21 +1521,22 @@ struct Prepared {
     for(size_t domain=0;domain<cfg.domains.size();domain++) {
         const auto& dom=cfg.domains[domain];
         auto& rising=clocks[2*domain]; auto& falling=clocks[2*domain+1];
-        auto phase=[&](int p,const Clocks& clk,const Clocks& opp) {
-            PhaseTape* tape=nullptr;
-            if(backward) {
-                tapes.emplace_back();
-                tape=&tapes.back(); tape->clock=&clk; tape->opposite=&opp;
-            }
+        auto phase=[&](int p,Clocks& clk,Clocks& opp) {
             auto& pack=packed[2*domain+p];
             if(!pack) pack=make_unique<PackedPhase>(g,s,clk);
-            analyze(g,s,dom,p,clk,opp,K,b,xs,ys,zs,sizes,cap,ext,nodes,row,slack,tape,choices,int(tapes.size())-1,*pack,electrical,dst,slot);
+            PhaseTape* tape=nullptr;
+            if(backward || diagnostics) {
+                owners.push_back(pack.get());tapes.push_back(move(pack->host));
+                tape=&tapes.back(); tape->clock=&clk; tape->opposite=&opp;
+            }
+            analyze(g,s,dom,p,clk,opp,K,b,xs,ys,zs,sizes,cap,ext,nodes,row,slack,tape,choices,int(tapes.size())-1,*pack,electrical,dst,endpoints,cone,session,*shifts);
         };
         phase(0,*rising,*falling);
         if(has_falling[domain]) phase(1,*falling,*rising);
     }
     double prop = seconds(t);
     py::dict result, timing;
+    auto export_start=Clock::now();
     ofstream f;
     if (!out.empty()) {
         f.open(out);
@@ -1252,7 +1544,7 @@ struct Prepared {
         f << "check\tendpoint\trf\tslack_ps\n" << setprecision(17);
     }
     int count = 0;
-    for (int i = 0; i < int(g.pins.size()); i++) {
+    for (int i:endpoints.pins) {
         if (isfinite(slack[0][2 * i]) || isfinite(slack[0][2 * i + 1]) || isfinite(slack[1][2 * i]) ||
             isfinite(slack[1][2 * i + 1]))
             count++;
@@ -1261,7 +1553,7 @@ struct Prepared {
         double wns = 0., tns = 0.;
         int rf_count = 0;
         const char *kind = h ? "hold" : "setup";
-        for (int i = 0; i < int(g.pins.size()); i++) {
+        for (int i:endpoints.pins) {
             double worst = min({0., slack[h][2 * i], slack[h][2 * i + 1]});
             wns = min(worst, wns);
             tns += worst;
@@ -1280,6 +1572,8 @@ struct Prepared {
     }
     if (profile.enabled) {
         py::dict phases;
+        if(f.is_open()) f.flush();
+        phases["summary_and_output_s"]=seconds(export_start);
         phases["def_s"] = profile.def;
         phases["rc_s"] = profile.rc;
         phases["h2d_s"] = profile.upload;
@@ -1291,6 +1585,23 @@ struct Prepared {
     }
     if (!cfg.trace_pins.empty()) result["trace"]=cfg.trace;
     result["launch_candidates"]=K;
+    if(session) {
+        result["sparse_update"]=cone.sparse;
+        result["scheduled_rf_pins"]=cone.sparse?cone.slots.size():s.nodes.size()/2;
+    }
+    if(diagnostics) {
+        // Diagnostic-only, bitwise fingerprints of all RF states including unreachable slots.
+        auto hash=[](const auto& v){
+            uint64_t h=14695981039346656037ULL;
+            const unsigned char* bytes=reinterpret_cast<const unsigned char*>(v.data());
+            for(size_t i=0;i<v.size()*sizeof(v[0]);i++) h=(h^bytes[i])*1099511628211ULL;
+            return h;
+        };
+        py::list states;
+        for(auto& t:tapes) for(int h=0;h<2;h++) states.append(py::make_tuple(hash(t.at[h]),hash(t.sl[h]),hash(t.tags[h]),hash(t.extra[h]),hash(*t.slew_parent)));
+        result["phase_states"]=states;
+        result["endpoint_states"]=py::make_tuple(hash(slack[0]),hash(slack[1]),hash(choices[0]),hash(choices[1]));
+    }
     result["timing"] = timing;
     result["pins"] = g.pins.size();
     result["nets"] = g.nets.size();
@@ -1298,11 +1609,12 @@ struct Prepared {
     result["endpoint_pins"] = count;
     if(backward) {
         auto reverse_start=Clock::now();
-        result["gradients"]=reverse_native(g,s,K,tapes,choices,slack,jacobians);
+        result["gradients"]=reverse_native(g,s,K,tapes,choices,slack,jacobians,endpoints.pins);
         double reverse_elapsed=seconds(reverse_start);
         result["backward_seconds"]=reverse_elapsed;
         prop+=reverse_elapsed;
     }
+    if(session) for(size_t i=0;i<owners.size();i++) owners[i]->host=move(tapes[i]);
     result["build_seconds"] = build_seconds;
     result["propagate_and_gradient_seconds"] = prop;
     return result;
@@ -1332,11 +1644,13 @@ PYBIND11_MODULE(_native_design, m) {
         return cudaGetDeviceCount(&n) == cudaSuccess ? n : 0;
     });
     py::class_<Prepared>(m,"Prepared").def("evaluate",[](Prepared& p,int k,const map<string,double>& loads,
-                        const map<int,double>& shifts,const string& objective) {
+                        const map<int,double>& shifts,const string& objective,bool diagnostics,bool full,const string& reverse) {
         require(k>=0 && (objective.empty() || objective=="wns" || objective=="tns"),"Invalid objective or candidates");
         cu(cudaSetDevice(p.device)); omp_set_num_threads(p.workers);
-        profile={}; p.cfg.objective=objective;
+        require(reverse=="auto" || reverse=="cpu" || reverse=="gpu","Invalid reverse backend");
+        profile={}; p.cfg.reverse=reverse; p.cfg.objective=objective; p.session=true; p.diagnostics=diagnostics;
         p.patch(loads,shifts);
+        if(full) {p.cone.sparse=false; p.electrical.invalidate();}
         return p.evaluate(k,"",0.);
     });
     m.def("prepare",&prepare);

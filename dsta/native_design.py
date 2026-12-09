@@ -31,7 +31,7 @@ KERNEL = SRC.with_name('design_forward.cu')
 def binary():
     flute = SRC.with_name('flute')
     sources = b''.join((flute/name).read_bytes() for name in ('flute.cpp','flute.h','tables.S','POWV9.dat','POST9.dat'))
-    version = sha256(sources + SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:16]
+    version = sha256(sources + SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + SRC.with_name('liberty_condition.hpp').read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes() + KERNEL.with_name('native_reverse.hpp').read_bytes()).hexdigest()[:16]
     return ROOT/'cache'/f'_native_design_{version}.so'
 
 
@@ -40,7 +40,7 @@ def build():
     import torch
 
     target = binary()
-    kernel = 'design_cuda_' + sha256(KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes()).hexdigest()[:12] + '.so'
+    kernel = 'design_cuda_' + sha256(KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes() + KERNEL.with_name('native_reverse.hpp').read_bytes()).hexdigest()[:12] + '.so'
     nvcc = shutil.which('nvcc')
     cuda_root = Path(nvcc).resolve().parents[1] if nvcc else Path('/usr/local/cuda')
     with TemporaryDirectory(dir=target.parent) as tmp:
@@ -129,9 +129,9 @@ class NativeSession:
         net,_,rc,tech,cfg,_,_=inputs(Path(design),scene,workers,Path(cache_dir or ROOT/'cache/graphs'))
         self.engine=extension().prepare(str(net),tech,cfg,rc,workers,device)
 
-    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=4):
+    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=8, diagnostics=False, full=False, reverse='auto'):
         """Return native timing and sparse first-order sensitivities when an objective is given."""
-        return self.engine.evaluate(0 if candidates=='all' else candidates,loads or {},edge_delays or {},objective or '')
+        return self.engine.evaluate(0 if candidates=='all' else candidates,loads or {},edge_delays or {},objective or '',diagnostics,full,reverse)
 
 
 def try_main(argv):
@@ -140,7 +140,7 @@ def try_main(argv):
     parser.add_argument('--device', default='auto')
     parser.add_argument('--scene', default='TC')
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
-    parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=4)
+    parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=8)
     parser.add_argument('--endpoints', type=Path)
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument('--physical-gradients', type=Path, metavar='SPARSE.npz')
@@ -151,6 +151,7 @@ def try_main(argv):
     parser.add_argument('--native-edge-delay','--edge-delay',dest='native_edge_delay',action='append',nargs=2,default=[])
     parser.add_argument('--output-load', type=float)
     parser.add_argument('--input-slew', type=float)
+    parser.add_argument('--clock-electrical',choices=('graph','path'),default='graph')
     parser.add_argument('--slew-scope',choices=('graph','path'),default='graph')
     parser.add_argument('--trace-pins', type=Path)
     parser.add_argument('--electrical', choices=('node','edge'), default='edge')
@@ -189,6 +190,7 @@ def try_main(argv):
         if opt is not None:
             if not np.isfinite(opt) or opt<0: parser.error('invalid electrical boundary')
             config[key]=config[key]+opt if key=="output_load" else opt
+    config["share_clock"] = options.clock_electrical=="graph"
     config["graph_slew"] = options.slew_scope=="graph" and options.electrical!="node"
     config["profile"] = options.profile
     if options.trace_pins:

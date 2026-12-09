@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <type_traits>
 #include "rc_waveform.hpp"
+#include "native_reverse.hpp"
 
 // One thread owns a destination RF pin and one early/late lane. Single-owner
 // reductions require no atomics; dependent levels share the same CUDA stream.
@@ -51,14 +52,14 @@ extern "C" int dsta_sample_values(size_t edges,const void* samples,rcmodel::Resu
     return cudaGetLastError();
 }
 __global__ void electrical(int first, int count, int nx, int ny, int budget, int nets,
-                           const int* dst, const Index* arcs,
+                           const int* dst, const Index* subset, const Index* arcs,
                            const double* wires, const double* xs, const double* ys, const double* zs,
                            const Index* sizes, const double* caps, const double* la, const double* ea,
                            const double* ls, const double* es, ArcSample* samples,
                            const rcmodel::Drive* lw, const rcmodel::Drive* ew) {
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i>=2*count) return;
-    int mode=i&1, e=first+i/2, rf=dst[e]&1;
+    int mode=i&1, e=subset ? subset[i/2] : first+i/2, rf=dst[e]&1;
     const Index* arc=arcs+6LL*e;
     int src=arc[0], net=arc[1], cols=(!mode && (budget&1))?3:1;
     const double* at=(mode?ea:la)+cols*src;
@@ -90,16 +91,17 @@ __global__ void electrical(int first, int count, int nx, int ny, int budget, int
     }
 }
 template<int K>
-__global__ void propagate(int count,int nx,int ny,int budget,int nets,const Index* nodes,const Index* row,
+__global__ void propagate(int count,int nx,int ny,int budget,int nets,const Index* nodes,const Index* row,const int* subset,
                           const Index* arcs,const double* wires,const double* xs,const double* ys,
                           const double* zs,const Index* sizes,const double* cap,const double* ext,
                           const double* shift,const double* coeff,double* late_at,double* early_at,
                           double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
-                          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,const ArcSample* samples) {
+                          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,const ArcSample* samples,int* parent) {
     int k=blockIdx.x*blockDim.x+threadIdx.x;
     if(k>=2*count) return;
     bool late=k<count;
     if(!late) k-=count;
+    if(subset) k=subset[k];
     Index* origins=late?late_tags:early_tags;
     Index launch=0;
     const int mode=late?0:1;
@@ -113,6 +115,7 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
     double* extra=late?late_extra:early_extra;
     auto* waves=late?late_wave:early_wave;
     rcmodel::Drive winner{};
+    int slew_edge=-1;
     double times[K];
     Index ids[K];
     if (K>1) {
@@ -191,7 +194,7 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
                 }
             }
         }
-        if(!(budget&8) && (reachable || (budget&4)) && (late?transition>slew:transition<slew)){slew=transition;if(physical)winner=drive;}
+        if(!(budget&8) && (reachable || (budget&4)) && (late?transition>slew:transition<slew)){slew=transition;slew_edge=e;if(physical)winner=drive;}
     }
     if(weights && isfinite(slew)) {
         const double* line=weights+8+2*rf;
@@ -206,6 +209,7 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
         }
     }
     if(physical && !(budget&8))waves[node]=winner;
+    if(parent && !(budget&8)) parent[2*node+mode]=slew_edge;
     if(!(budget&8)) sl[node]=isfinite(slew)?slew:((budget&4)?NAN:0.);
     for(int i=0;i<tags;++i) {
         double t=arrival[i];
@@ -218,25 +222,27 @@ __global__ void propagate(int count,int nx,int ny,int budget,int nets,const Inde
 }
 // Unbounded-by-template launch tags for exact small-design enumeration and
 // larger K studies. Sorted finite entries precede one nonfinite sentinel.
-__global__ void propagate_wide(int count,int width,int budget,const Index* nodes,const Index* row,
+__global__ void propagate_wide(int count,int width,int budget,const Index* nodes,const Index* row,const int* subset,
         const Index* arcs,const ArcSample* samples,const double* shift,double* la,double* ea,double* ls,double* es,
-        Index* lt,Index* et,double* le,double* ee,rcmodel::Drive* lw,rcmodel::Drive* ew) {
+        Index* lt,Index* et,double* le,double* ee,rcmodel::Drive* lw,rcmodel::Drive* ew,int* parent) {
     int thread=blockIdx.x*blockDim.x+threadIdx.x;
     if(thread>=2*count) return;
     bool late=thread<count;
     int k=late?thread:thread-count, mode=!late, cols=late&&(budget&1)?3:1;
+    if(subset) k=subset[k];
     int v=nodes[2*k], used=0;
     double* at=late?la:ea; double* extra=late?le:ee; Index* tags=late?lt:et;
     double identity=late?-INFINITY:INFINITY, slew=identity, pi=identity, reg=identity;
     auto time=[&](int node,int rank)->double& {return rank?extra[size_t(node)*(width-1)+rank-1]:at[size_t(node)*cols];};
     rcmodel::Drive wave{};
+    int slew_edge=-1;
     for(Index j=row[k];j<row[k+1];j++) {
         const auto& sample=samples[2*j+mode];
         if(!isfinite(sample.value.slew)) continue;
         const auto* a=arcs+6*j; int src=a[0];
         double delay=sample.value.delay+(shift?shift[a[5]]:0.);
         if(!(budget&8) && (late?sample.value.slew>slew:sample.value.slew<slew)) {
-            slew=sample.value.slew;
+            slew=sample.value.slew;slew_edge=j;
             if(a[2]>=0) wave=sample.drive;
         }
         if(cols==3) {
@@ -272,22 +278,23 @@ __global__ void propagate_wide(int count,int width,int budget,const Index* nodes
     if(cols==3){at[3*v+1]=pi;at[3*v+2]=reg;}
     if(!(budget&8)) (late?ls:es)[v]=isfinite(slew)?slew:((budget&4)?NAN:0.);
     if(!(budget&8)) (late?lw:ew)[v]=wave;
+    if(parent && !(budget&8)) parent[2*v+mode]=slew_edge;
 }
 extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candidates,const Index* nodes,const Index* row,
          const Index* arcs,const double* wire,const double* xs,const double* ys,const double* zs,
          const Index* sizes,const double* cap,const double* ext,const double* shift,const double* coeff,
          double* late_at,double* early_at,double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,rcmodel::Drive* late_wave,rcmodel::Drive* early_wave,ArcSample* samples,int first,int count,
-         const int* dst,const int* slot,const Index* full_row,bool merge,cudaStream_t stream) {
+         const int* dst,const int* dirty_slots,const Index* dirty_edges,bool sparse,int* parent,cudaStream_t stream) {
     if(samples && !(budget&8)) {
-        electrical<<<(2*count+127)/128,128,0,stream>>>(first,count,nx,ny,budget,nets,dst,arcs,wire,
+        electrical<<<(2*count+127)/128,128,0,stream>>>(first,count,nx,ny,budget,nets,dst,sparse?dirty_edges:nullptr,arcs,wire,
                          xs,ys,zs,sizes,cap,late_at,early_at,late_sl,early_sl,samples,late_wave,early_wave);
         auto status=cudaGetLastError();
         if(status!=cudaSuccess) return status;
     }
     auto run=[&](auto width) {
-        propagate<decltype(width)::value><<<(2*n+127)/128,128,0,stream>>>(n,nx,ny,budget,nets,nodes,row,arcs,wire,xs,ys,zs,sizes,
-                cap,ext,shift,coeff,late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,late_wave,early_wave,samples);
+        propagate<decltype(width)::value><<<(2*n+127)/128,128,0,stream>>>(n,nx,ny,budget,nets,nodes,row,sparse?dirty_slots:nullptr,arcs,wire,xs,ys,zs,sizes,
+                cap,ext,shift,coeff,late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,late_wave,early_wave,samples,parent);
     };
     switch (candidates) {
         case 1: run(std::integral_constant<int,1>{}); break;
@@ -296,8 +303,8 @@ extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candi
         case 8: run(std::integral_constant<int,8>{}); break;
         default:
             if(candidates<1 || !samples) return cudaErrorInvalidValue;
-            propagate_wide<<<(2*n+127)/128,128,0,stream>>>(n,candidates,budget,nodes,row,arcs,samples,shift,
-                      late_at,early_at,late_sl,early_sl,late_tags,early_tags,late_extra,early_extra,late_wave,early_wave);
+            propagate_wide<<<(2*n+127)/128,128,0,stream>>>(n,candidates,budget,nodes,row,sparse?dirty_slots:nullptr,arcs,samples,shift,
+                      late_at,early_at,late_sl,early_sl,late_tags,early_tags,late_extra,early_extra,late_wave,early_wave,parent);
             break;
     }
     return cudaGetLastError();
@@ -309,19 +316,20 @@ extern "C" int dsta_forward(int n,int nx,int ny,int budget,int nets,int candidat
          double* late_at,double* early_at,double* late_sl,double* early_sl,Index* late_tags,Index* early_tags,
          const float* delay_bias,const float* slew_bias,double* late_extra,double* early_extra,cudaStream_t stream) {
     return dsta_forward_rc(n,nx,ny,budget,nets,candidates,nodes,row,arcs,wire,xs,ys,zs,sizes,cap,ext,shift,coeff,
-                           late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,nullptr,nullptr,nullptr,0,0,nullptr,nullptr,nullptr,false,stream);
+                           late_at,early_at,late_sl,early_sl,late_tags,early_tags,delay_bias,slew_bias,late_extra,early_extra,nullptr,nullptr,nullptr,0,0,nullptr,nullptr,nullptr,false,nullptr,stream);
 }
 
 // One endpoint timing check per thread. Keep its clock ancestry and corrected
 // min/max in registers rather than materializing a checks x K x depth tensor.
 __global__ void choose_launch(int n,int width,int depth,int data_cols,int capture_cols,bool late,
         const Index* pins,const Index* capture_ids,const Index* paths,const Index* origins,
-        const double* at,const double* ck,const double* extra,double* result) {
+        const double* at,const double* ck,const double* extra,double* result,int2* winner) {
     const int i=blockIdx.x*blockDim.x+threadIdx.x;
     if (i>=n) return;
     const Index pin=pins[i];
     const Index* capture=paths+capture_ids[i]*depth;
     double best=late?-INFINITY:INFINITY;
+    int2 selected=make_int2(0,-1);
     for (int j=0; j<width; ++j) {
         const double time=j?extra[pin*(width-1)+j-1]:at[pin*data_cols];
         if (!isfinite(time)) break;
@@ -329,15 +337,168 @@ __global__ void choose_launch(int n,int width,int depth,int data_cols,int captur
         Index common=-1;
         for (int k=0; k<depth && launch[k]>=0 && launch[k]==capture[k]; ++k) common=launch[k];
         const double credit=common<0?0.:fabs(at[common*data_cols]-ck[common*capture_cols]);
-        best=extreme(best,late?time-credit:time+credit,late);
+        double candidate=late?time-credit:time+credit;
+        if(late?candidate>best:candidate<best) { best=candidate; selected=make_int2(j,common); }
     }
     result[i]=best;
+    if(winner) winner[i]=selected;
 }
 extern "C" int dsta_choose(int n,int width,int depth,int data_cols,int capture_cols,int late,
         const Index* pins,const Index* capture_ids,const Index* paths,const Index* origins,
         const double* at,const double* ck,const double* extra,double* result,cudaStream_t stream) {
     if (n) choose_launch<<<(n+127)/128,128,0,stream>>>(n,width,depth,data_cols,capture_cols,late,
-        pins,capture_ids,paths,origins,at,ck,extra,result);
+        pins,capture_ids,paths,origins,at,ck,extra,result,nullptr);
+    return cudaGetLastError();
+}
+
+extern "C" int dsta_choose_record(int n,int width,int depth,int data_cols,int capture_cols,int late,
+        const Index* pins,const Index* capture_ids,const Index* paths,const Index* origins,
+        const double* at,const double* ck,const double* extra,double* result,int2* winner) {
+    if(n) choose_launch<<<(n+127)/128,128>>>(n,width,depth,data_cols,capture_cols,late,pins,capture_ids,
+        paths,origins,at,ck,extra,result,winner);
+    return cudaGetLastError();
+}
+
+__global__ void gather_checks(int n,int cols,const int* ids,const double* la,const double* ea,
+                              const double* ls,const double* es,double* out) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=n) return;
+    int v=ids[i]; double* p=out+size_t(i)*(cols+3);
+    for(int j=0;j<cols;j++) p[j]=la[size_t(v)*cols+j];
+    p[cols]=ea[v];p[cols+1]=ls[v];p[cols+2]=es[v];
+}
+extern "C" int dsta_gather_checks(int n,int cols,const int* ids,const double* la,const double* ea,
+                                  const double* ls,const double* es,double* out) {
+    if(n) gather_checks<<<(n+127)/128,128>>>(n,cols,ids,la,ea,ls,es,out);
+    return cudaGetLastError();
+}
+
+// Sparse downloads are used only by the host pullback/diagnostics. Tags fit
+// exactly in FP64 because the graph indexes (and launch ids) are 32 bit.
+__global__ void gather_state(int count,int cols,int width,const int* slots,const Index* nodes,
+                             const double* la,const double* ea,const double* ls,const double* es,
+                             const Index* lt,const Index* et,const double* le,const double* ee,
+                             const int* parent,double* out) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;if(i>=count) return;
+    int v=nodes[2*slots[i]];
+    double* p=out+size_t(i)*(cols+3+4*width);
+    for(int j=0;j<cols;j++) *p++=la[size_t(v)*cols+j];
+    *p++=ea[v];*p++=ls[v];*p++=es[v];
+    for(int h=0;h<2;h++) {
+        *p++=parent[2*v+h];
+        for(int j=0;j<width;j++) *p++=(h?et:lt)[size_t(v)*width+j];
+        for(int j=1;j<width;j++) *p++=(h?ee:le)[size_t(v)*(width-1)+j-1];
+    }
+}
+extern "C" int dsta_gather_state(int n,int cols,int width,const int* slots,const Index* nodes,
+                                 const double* la,const double* ea,const double* ls,const double* es,
+                                 const Index* lt,const Index* et,const double* le,const double* ee,
+                                 const int* parent,double* out) {
+    if(n) gather_state<<<(n+127)/128,128>>>(n,cols,width,slots,nodes,la,ea,ls,es,lt,et,le,ee,parent,out);
+    return cudaGetLastError();
+}
+__global__ void gather_samples(int count,const Index* ids,const ArcSample* samples,rcmodel::Result* out) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;if(i<count*2) out[i]=samples[2*ids[i/2]+i%2].value;
+}
+extern "C" int dsta_gather_samples(int n,const Index* ids,const void* samples,rcmodel::Result* out) {
+    if(n) gather_samples<<<(2*n+127)/128,128>>>(n,ids,static_cast<const ArcSample*>(samples),out);
+    return cudaGetLastError();
+}
+
+__global__ void reverse_seed(int n,const ReverseSeed* seeds,int lanes,double* adj,double* slew_adj) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=n) return;
+    auto s=seeds[i];
+    if(s.rank==-3) atomicAdd(slew_adj+s.pin,s.weight);
+    else atomicAdd(adj+size_t(s.pin)*lanes+(s.rank>=0?s.rank:lanes-3-s.rank),s.weight);
+}
+extern "C" int dsta_seed(int n,const ReverseSeed* seeds,int lanes,double* adj,double* slew_adj) {
+    if(n) reverse_seed<<<(n+127)/128,128>>>(n,seeds,lanes,adj,slew_adj);
+    return cudaGetLastError();
+}
+
+__device__ double retained(const ReverseView& v,int node,int r) {
+    return r<=0 ? v.at[size_t(node)*v.cols-r] : v.extra[size_t(node)*(v.width-1)+r-1];
+}
+// Differentiate the same finite solver, inequalities and fallbacks used in forward.
+__device__ void reverse_local(const ReverseView& v,int edge,int dest,double wd,double ws,
+                              double* slew_adj,double* loads) {
+    const Index* a=v.edges+6LL*edge;
+    int gate=a[2]>=0?edge:v.slew_parent[2*a[0]+v.mode];
+    if(gate<0) return;
+    const Index* driver=v.edges+6LL*gate;
+    int src=driver[0],rf=(a[2]>=0?dest:a[0])&1,net=driver[1],n=v.nets;
+    int lane=(2*v.mode+rf)*n+net;
+    double base=v.caps[lane],far=v.caps[4*n+lane],tr=v.slew[src];
+    const double* th=v.caps+(12+4*rf)*n+net;
+    auto evaluate=[&](double x,double c) {
+        auto lut=[&](double y){return rcmodel::Result{
+            lookup(driver[2],x,y,v.xs,v.ys,v.zs,v.sizes,v.nx,v.ny,true),
+            lookup(driver[3],x,y,v.xs,v.ys,v.zs,v.sizes,v.nx,v.ny)};};
+        rcmodel::Drive wave{};
+        auto value=rcmodel::cell(lut,base+c,far,v.caps[8*n+lane],th[0],th[n],th[2*n],th[3*n],wave);
+        if(gate!=edge) {
+            const double* wire=v.wire+4LL*edge;
+            value=rcmodel::wire(value.slew,wire[v.mode],th[0],th[n],th[2*n],th[3*n],false,wave);
+            value.delay+=wire[3]*value.slew;value.slew*=wire[2];
+        }
+        return value;
+    };
+    auto* cached=v.partial?v.partial+2LL*edge+v.mode:nullptr;
+    if(cached && cached->gate==gate && cached->slew==tr && cached->cap==base) {
+        atomicAdd(slew_adj+src,wd*cached->dx_delay+ws*cached->dx_slew);
+        atomicAdd(loads+net,wd*cached->dy_delay+ws*cached->dy_slew);
+        return;
+    }
+    double dx=1.e-5*fmax(1.,fabs(tr)),xm=fmin(dx,fmax(0.,tr));
+    double dy=1.e-5*fmax(1.,base),ym=fmin(dy,fmax(0.,base-far));
+    auto xp=evaluate(tr+dx,0.), x0=evaluate(tr-xm,0.);
+    auto yp=evaluate(tr,dy), y0=evaluate(tr,-ym);
+    if(cached) *cached={tr,base,(xp.delay-x0.delay)/(dx+xm),(xp.slew-x0.slew)/(dx+xm),
+                         (yp.delay-y0.delay)/(dy+ym),(yp.slew-y0.slew)/(dy+ym),gate};
+    atomicAdd(slew_adj+src,(wd*(xp.delay-x0.delay)+ws*(xp.slew-x0.slew))/(dx+xm));
+    atomicAdd(loads+net,(wd*(yp.delay-y0.delay)+ws*(yp.slew-y0.slew))/(dy+ym));
+}
+__global__ void reverse_level(ReverseView v,int first,int count,double* adj,double* slew_adj,
+                              double* loads,double* delays) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=count) return;
+    int slot=first+i,node=v.nodes[2*slot],lanes=v.width+2;
+    auto* weights=adj+size_t(node)*lanes;
+    const auto* samples=static_cast<const ArcSample*>(v.samples);
+    int st=v.slew_parent[2*node+v.mode];double sw=slew_adj[node];
+    for(int lane=0;lane<v.width+v.cols-1;lane++) {
+        double w=weights[lane];if(w==0.) continue;
+        int rank=lane<v.width?lane:v.width-1-lane, parent=0,win=-1;
+        Index tag=rank<0?0:v.tags[size_t(node)*v.width+rank];
+        double best=v.mode?INFINITY:-INFINITY;
+        for(Index j=v.row[slot];j<v.row[slot+1];j++) {
+            auto value=samples[2*j+v.mode].value;
+            if(!isfinite(value.slew)) continue;
+            const Index* a=v.edges+j*6;
+            int src=a[0],width=(rank<0 || a[4])?1:v.width;
+            double delay=value.delay+(v.shift?v.shift[a[5]]:0.);
+            for(int k=0;k<width;k++) {
+                int r=rank<0?rank:k;
+                double time=retained(v,src,r);if(!isfinite(time)) break;
+                Index label=a[4]<0?0:a[4]?a[4]:v.tags[size_t(src)*v.width+k];
+                if(rank>=0 && label!=tag) continue;
+                double x=(r==-2 && a[4] && a[4]!=-2?0.:time)+delay;
+                if(v.mode?x<best:x>best){best=x;win=j;parent=r;}
+            }
+        }
+        if(win<0) continue;
+        const auto* a=v.edges+6LL*win;
+        atomicAdd(delays+a[5],w);
+        if(rank!=-2 || !a[4] || a[4]==-2)
+            atomicAdd(adj+size_t(a[0])*lanes+(parent>=0?parent:v.width-1-parent),w);
+        reverse_local(v,win,node,w,0.,slew_adj,loads);
+    }
+    if(sw && st>=0) reverse_local(v,st,node,0.,sw,slew_adj,loads);
+}
+extern "C" int dsta_reverse_level(ReverseView v,int first,int count,double* adj,double* slew_adj,
+                                  double* loads,double* delays) {
+    if(count) reverse_level<<<(count+127)/128,128>>>(v,first,count,adj,slew_adj,loads,delays);
     return cudaGetLastError();
 }
 
@@ -392,4 +553,11 @@ extern "C" int dsta_rc(int n,const Index* offsets,const Index* pins,const double
        double* cap,Index* ports,Index* tree,double* work,double* loads,double* edges,cudaStream_t stream) {
     net_rc<<<(n+127)/128,128,0,stream>>>(n,offsets,pins,xy,rc,cap,ports,tree,work,loads,edges);
     return cudaGetLastError();
+}
+
+__global__ void update_values(int n,const DeviceUpdate* updates,double* values) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;if(i<n) values[updates[i].index]=updates[i].value;
+}
+extern "C" int dsta_update_values(int n,const DeviceUpdate* updates,double* values) {
+    if(n) update_values<<<(n+127)/128,128>>>(n,updates,values);return cudaGetLastError();
 }

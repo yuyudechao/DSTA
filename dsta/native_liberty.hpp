@@ -247,6 +247,7 @@ static py::tuple parse(const std::string &raw, py::dict geometry) {
                 for (auto x : geometry[key])
                     pt.append(x);
                 pt.append(gate_level(tree.attr(p, "function")));
+                V fn=tree.attr(p,"function");pt.append(fn=="1"?1:fn=="0"?0:-1);
                 pins[py::str(pn)] = pt;
                 physical.push_back(pn);
             }
@@ -269,7 +270,7 @@ static py::tuple parse(const std::string &raw, py::dict geometry) {
                     typ != "combinational_fall")
                     continue;
                 V cond = tree.attr(t, "when"), sense = tree.attr(t, "timing_sense", "non_unate");
-                int enable = cond == "SE" ? 1 : (cond == "!SE" || cond == "SE'" ? 0 : -1);
+
                 for (int rf = 0; rf < 2; rf++) {
                     std::string edge = rf ? "fall" : "rise";
                     int tab = tree.find(t, check ? edge + "_constraint" : "cell_" + edge);
@@ -280,7 +281,7 @@ static py::tuple parse(const std::string &raw, py::dict geometry) {
                         for (const auto &pn : names)
                             checks.append(py::make_tuple(py::str(related), pn,
                                                          int(typ.find("falling") != V::npos), rf, int(hold),
-                                                         dt, enable));
+                                                         dt, py::str(cond)));
                     } else {
                         int st = tree.find(t, edge + "_transition");
                         require(st >= 0, "Missing output transition");
@@ -293,7 +294,7 @@ static py::tuple parse(const std::string &raw, py::dict geometry) {
                                 continue;
                             for (const auto &pn : names)
                                 arcs.append(py::make_tuple(py::str(related), pn, fr, rf, dt, slew,
-                                                           int(launch), enable));
+                                                           int(launch), py::str(cond)));
                         }
                     }
                 }

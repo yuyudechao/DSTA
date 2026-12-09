@@ -77,7 +77,7 @@ def read_rc(path,platform=None,scene='TC', *, technology_lefs=()):
     scale = 1.
     if 'set rc_cap_scale' in script and 'source $rc_platform_file' in script:
         factors = re.search(r'^set rc_cap_scale \{([^}]+)\}',script,re.M)[1].split()
-        scale = float(dict(zip(factors[::2],factors[1::2]))[scene])
+        scale = float(dict(zip(factors[::2],factors[1::2]))[scene.removesuffix('_test')])
         script = (platform/'util/setRC.tcl').read_text()
     rows = re.findall(r'^set_wire_rc -(signal|clock) -resistance (\S+) -capacitance (\S+)', script, re.M)
     result = {name:(float(r),float(c)*scale) for name,r,c in rows}
@@ -164,6 +164,7 @@ class Constraints:
     output_load: float = 0.
     gating_edges: tuple = ()
     waveforms: dict = field(default_factory=dict)
+    output_overrides: tuple = ()
 
 
 def read_sdc(path, platform=None):
@@ -174,18 +175,28 @@ def read_sdc(path, platform=None):
     def register(name, callback):
         tcl.createcommand('dsta_' + name, callback)
         tcl.call('interp', 'alias', 'sdc', name, '', 'dsta_' + name)
+    # SDC scripts may print collection counts in a safe interpreter without stdout.
+    register('puts',lambda message: '')
     def selection(*args):
-        return args[-1]
+        if len(args)==1 or (len(args)==2 and args[0]=='-quiet'):
+            return args[-1]
+        raise ValueError(f'Unsupported SDC selector {args}')
     for name in ('get_ports','get_clocks'):
         register(name,selection)
-    register('all_inputs',lambda *args:'DATA_INPUTS' if args==('-no_clocks',) else 'ALL_INPUTS')
+    def select(options):
+        def callback(*args):
+            if args not in options: raise ValueError(f'Unsupported SDC selector {args}')
+            return options[args]
+        return callback
+    register('all_inputs',select({(): 'ALL_INPUTS', ('-no_clocks',): 'DATA_INPUTS'}))
     register('all_outputs',lambda:'OUTPUTS')
     register('all_clocks',lambda:'CLOCKS')
-    register('all_registers',lambda *args:'REGISTERS')
-    register('get_cells',lambda *args:('MACROS' if args[-1]=='ref_name =~ ht_asap7_*' else 'CELLS'))
+    register('all_registers',select({(): 'REGISTERS', ('-cells',): 'REG_CELLS'}))
+    register('get_cells',select({('-hier','*'): 'CELLS', ('-quiet','-hier','-filter','ref_name =~ ht_asap7_*'): 'MACROS'}))
     def get_pins(*args):
         if args[-1]=='direction == input' and 'MACROS' in args: return '@macro_inputs'
-        if args[-1].startswith('lib_pin_name == '): return '@pin/'+args[-1].split()[-1]
+        if args[:-1] in (('-quiet','-of_objects','REG_CELLS','-filter'),('-quiet','-of_objects','CELLS','-filter')) and args[-1].startswith('lib_pin_name == '):
+            return ('@regpin/' if 'REG_CELLS' in args else '@pin/')+args[-1].split()[-1]
         raise ValueError(f'Unsupported pin selector {args}')
     register('get_pins',get_pins)
     register('current_design',lambda *args:args[0] if args else 'DESIGN')
@@ -201,6 +212,18 @@ def read_sdc(path, platform=None):
         tcl.call('interp', 'eval', 'sdc', script)
     except tkinter.TclError as exc:
         raise ValueError(f'Unsupported or invalid SDC in {path}: {exc}') from exc
+    # Native timing uses ps, fF and kOhm. OpenSTA set_units checks the library units.
+    units={'-time':'ps','-capacitance':'fF','-resistance':'kOhm','-voltage':'V','-current':'mA','-power':'pW'}
+    for args in events['set_units']:
+        if len(args)%2 or any(units.get(k)!=v for k,v in zip(args[::2],args[1::2])):
+            raise ValueError(f'Unsupported SDC units {args}, expected {units}')
+    for args in events['set_clock_gating_check']:
+        i=0
+        while i<len(args):
+            if args[i] in ('-rise','-fall'): i+=1
+            elif args[i] in ('-setup','-hold') and i+1<len(args): float(args[i+1]); i+=2
+            else: raise ValueError(f'Unsupported clock gating selector {args}')
+        if not any(x in args for x in ('-setup','-hold')): raise ValueError(f'Missing gating margin {args}')
     clocks, real, falls = {}, [], {}
     for args in events['create_clock']:
         options = list(args)
@@ -220,6 +243,7 @@ def read_sdc(path, platform=None):
             raise ValueError(f'Unsupported clock definition: {args}')
         clocks[name] = period
         if options:
+            real=[c for c in real if c[0]!=name and c[1]!=options[0]]
             real.append((name,options[0],period))
             falls[options[0]]=falling
     if not real:
@@ -233,16 +257,19 @@ def read_sdc(path, platform=None):
     if any(not asynchronous(a,b) for i,(a,_,_) in enumerate(real) for b,_,_ in real[:i]):
         raise ValueError('Distinct physical clocks must be declared asynchronous')
     latency = {clock:float(v) for v,clock in events['set_clock_latency']}
-    overrides = []
+    overrides,output_overrides = [],[]
     def io_delay(name,target):
         rows = events[name]
         base = [r for r in rows if r[-1]==target]
         if len(base)!=1 or base[0][1]!='-clock': raise ValueError(f'Unsupported {name}: {rows}')
         v,_,clock,_ = base[0]
+        if clock not in clocks: raise ValueError(f'Unknown IO clock {clock}')
         for value,flag,clk,ports in rows:
             if ports!=target:
-                if name!='set_input_delay' or flag!='-clock': raise ValueError(f'Unsupported IO selector {ports}')
-                overrides.append((ports,float(value)+latency.get(clk,0.)))
+                if flag!='-clock' or clk not in clocks or asynchronous(clk,clock):
+                    raise ValueError(f'Unsupported IO clock association {clk} on {ports}')
+                if name=='set_input_delay': overrides.append((ports,float(value)+latency.get(clk,0.)))
+                else: output_overrides.append((ports,latency.get(clk,0.)-float(value)))
         return float(v),latency.get(clock,0.)
     max_delays = {}
     for args in events['set_max_delay']:
@@ -251,7 +278,7 @@ def read_sdc(path, platform=None):
         key = (source, sink)
         supported = {('DATA_INPUTS','REGISTERS'):True, ('REGISTERS','OUTPUTS'):True,
                      ('DATA_INPUTS','OUTPUTS'):False}
-        if fr!='-from' or to!='-to' or supported.get(key)!=ignore or key in max_delays:
+        if fr!='-from' or to!='-to' or supported.get(key)!=ignore:
             raise ValueError(f'Unsupported path constraint: {args}')
         max_delays[key] = float(value)
     if max_delays:
@@ -263,7 +290,7 @@ def read_sdc(path, platform=None):
         out, olat = io_delay('set_output_delay','OUTPUTS')
     unc = {'setup':0.,'hold':0.}
     for check, value, group in events['set_clock_uncertainty']:
-        if group!='CLOCKS' or check not in ('-setup','-hold'):
+        if (group!='CLOCKS' and (len(real)!=1 or group!=real[0][0])) or check not in ('-setup','-hold'):
             raise ValueError('Unsupported clock uncertainty selector')
         unc[check[1:]] = float(value)
     false_from,false_to,case_ports,case_pins=[],[],[],[]
@@ -272,12 +299,20 @@ def read_sdc(path, platform=None):
         if args==('-hold','-from','DATA_INPUTS'): no_input_hold=True
         elif args==('-hold','-to','@macro_inputs'): no_macro_hold=True
         elif len(args)==2 and args[0] in ('-to','-from'):
+            target=args[1]
+            if (target.startswith('@') and (args[0]!='-to' or not target.startswith(('@pin/','@regpin/')))) or any(x in target for x in ('*','?',' ')):
+                raise ValueError(f'Unsupported exception scope {args}')
             (false_from if args[0]=='-from' else false_to).append(args[1])
         else: raise ValueError(f'Unsupported exception {args}')
     for value,sel in events['set_case_analysis']:
         if value not in ('0','1'): raise ValueError(f'Unsupported case value {value}')
+        if sel.startswith('@') and not sel.startswith('@pin/') or any(c in sel for c in '*? '):
+            raise ValueError(f'Unsupported case selector {sel}')
         (case_pins if sel.startswith('@pin/') else case_ports).append((sel.split('/')[-1],int(value)))
     io_clock = events['set_input_delay'][0][2] if events['set_input_delay'] else real[0][0]
+    io_clocks=[r[2] for cmd in ('set_input_delay','set_output_delay') for r in events[cmd]]
+    if any(asynchronous(clk,io_clock) for clk in io_clocks):
+        raise ValueError('Independent IO clocks require per-domain input/output budgets')
     domains = [(port,period,not asynchronous(name,io_clock)) for name,port,period in real]
     def boundary(name,selector):
         if not events[name]:return 0.
@@ -287,4 +322,4 @@ def read_sdc(path, platform=None):
     return Constraints(real[0][1],real[0][2],inp+ilat,olat,out,unc,max_delays,domains,
                        tuple(false_from),tuple(false_to),no_input_hold,no_macro_hold,tuple(case_pins),tuple(case_ports),
                        tuple(overrides),boundary('set_input_transition','ALL_INPUTS'),boundary('set_load','OUTPUTS'),
-                       tuple(events['set_clock_gating_check']), falls)
+                       tuple(events['set_clock_gating_check']), falls,tuple(output_overrides))

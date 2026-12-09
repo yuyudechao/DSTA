@@ -23,9 +23,10 @@ def files(design,scene):
         return root/spec['def'],root/corner['sdc'],rc,expand(spec['lef']),expand(corner['liberty']),root/spec.get('platform','.')
     spec = json.loads((design/'benchmark.json').read_text())
     platform = design/spec['platform']
-    speed = {'TC':'TT','BC':'FF','WC':'SS'}[scene]
-    if scene not in spec['corners']:
+    corner=scene.removesuffix('_test')
+    if corner not in spec['corners'] or not (design/'sdc'/f'{scene}.sdc').is_file():
         raise ValueError(f'Unknown timing scene {scene}')
+    speed={'TC':'TT','BC':'FF','WC':'SS'}[corner]
     libs = sorted((platform/'lib/NLDM').glob(f'*_{speed}_*.lib*'))
     rc = design/'rc.tcl' if (design/'rc.tcl').is_file() else platform/'util/setRC.tcl'
     return (design/spec['input_def'],design/'sdc'/f'{scene}.sdc',rc,

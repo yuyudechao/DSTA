@@ -3,12 +3,14 @@
 #pragma once
 enum Expression { CheckClock, CheckInput, LatchOpen, Constant, PortData, PortReg, PortInput };
 struct Choice {
-    int phase = -1, check = -1, expression = Constant;
+    int phase = -1, check = -1, expression = Constant, rank=0, common=-1;
 };
 struct PhaseTape {
     const Clocks *clock = nullptr, *opposite = nullptr;
     vector<double> at[2], sl[2], extra[2];
     vector<I> tags[2];
+    ReverseView device[2]{};
+    shared_ptr<vector<int>> slew_parent;
     shared_ptr<vector<rcmodel::Result>> samples; // ordered arc x early/late
 };
 
@@ -34,26 +36,16 @@ struct PhysicalPullback {
     };
     map<int, Seed, greater<int>> pending; // destination slots in reverse topological order
 
-    double slew(int v) const { return clock ? clock->time(v).slew[h] : tape.sl[h][v]; }
+    double slew(int v) const { return clock && !clock->shared ? clock->time(v).slew[h] : tape.sl[h][v]; }
     void slew_seed(int v, double w) {
         if (w && s.slot[v] >= 0)
             pending[s.slot[v]].slew += w;
     }
     int slew_parent(int v) const {
-        if (clock)
+        if (clock && !clock->shared)
             return clock->time(v).slew_parent[h];
-        int slot = s.slot[v], best = -1;
-        if (slot < 0)
-            return -1;
-        double extremum = h ? INFINITY : -INFINITY;
-        for (I j = s.row[slot]; j < s.row[slot + 1]; j++) {
-            double t = (*tape.samples)[2 * j + h].slew;
-            if (h ? t < extremum : t > extremum) {
-                best = s.order[j];
-                extremum = t;
-            }
-        }
-        return best;
+        int j=(*tape.slew_parent)[2*v+h];
+        return j<0?-1:s.order[j];
     }
     void clock_arrival(int v, double weight) {
         if (weight && s.slot[v] >= 0)
@@ -159,6 +151,25 @@ struct PhysicalPullback {
         slew_seed(driver.s, wd * j.dx.delay + ws * j.dx.slew);
         dload[driver.net] += wd * j.dy.delay + ws * j.dy.slew;
     }
+    void finish_device() {
+        if(pending.empty()) return;
+        vector<ReverseSeed> seeds;
+        for(auto& [slot,seed]:pending) {
+            int pin=s.nodes[2*slot];
+            for(auto [rank,w]:seed.arrival) if(w) seeds.push_back({pin,rank,w});
+            if(seed.slew) seeds.push_back({pin,-3,seed.slew});
+        }
+        const size_t n=2*g.pins.size();
+        GPU<double> adj(n*(K+2)),sa(n),dc(dload.size()),dd(ddelay.size());
+        adj.zero();sa.zero();dc.zero();dd.zero();
+        GPU<ReverseSeed> ds(seeds);
+        cu(cudaError_t(dsta_seed(seeds.size(),ds.p,K+2,adj.p,sa.p)));
+        for(int l=int(s.levels.size())-2;l>=0;l--)
+            cu(cudaError_t(dsta_reverse_level(tape.device[h],s.levels[l],s.levels[l+1]-s.levels[l],adj.p,sa.p,dc.p,dd.p)));
+        auto loads=dc.get(),delays=dd.get();
+        for(size_t i=0;i<loads.size();i++) dload[i]+=loads[i];
+        for(size_t i=0;i<delays.size();i++) ddelay[i]+=delays[i];
+    }
     void finish() {
         while (!pending.empty()) {
             auto entry = pending.extract(pending.begin());
@@ -187,14 +198,14 @@ struct PhysicalPullback {
 
 py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<PhaseTape> &phases,
                         const vector<Choice> (&choices)[2], const vector<double> (&slack)[2],
-                        Jacobians &jacobians) {
+                        Jacobians &jacobians,const vector<int>& endpoint_pins) {
     vector<double> dc[2], dd[2];
     for (int check = 0; check < 2; check++) {
         dc[check].resize(g.nets.size());
         dd[check].resize(g.arcs.size());
         vector<vector<int>> active(phases.size());
         int worst = -1;
-        for (int pin = 0; pin < int(g.pins.size()); pin++) {
+        for (int pin:endpoint_pins) {
             int v = 2 * pin + (slack[check][2 * pin + 1] < slack[check][2 * pin]);
             if (slack[check][v] >= 0.)
                 continue;
@@ -247,29 +258,8 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                     continue;
                 }
                 clock.clock_arrival(ck, -sign);
-                int best_rank = 0, common = -1;
-                double best = h ? INFINITY : -INFINITY;
-                for (int rank = 0; rank < K; rank++) {
-                    double at = data.arrival(v, rank);
-                    if (!isfinite(at))
-                        break;
-                    int a = p.tags[h][size_t(K) * v + rank], b = p.clock->id[c.ck], last = -1;
-                    for (int j = 0; j < p.clock->depth; j++) {
-                        int node = p.clock->paths[a * p.clock->depth + j];
-                        if (node < 0 || node != p.clock->paths[b * p.clock->depth + j])
-                            break;
-                        last = node;
-                    }
-                    double credit =
-                        last < 0 ? 0. : abs(data.arrival(last, 0) - capture_data.arrival(last, 0));
-                    double corrected = at + sign * credit;
-                    if (h ? corrected < best : corrected > best) {
-                        best = corrected;
-                        best_rank = rank;
-                        common = last;
-                    }
-                }
-                data.path(v, best_rank, sign);
+                int common=choice.common;
+                data.path(v,choice.rank,sign);
                 if (common >= 0) {
                     double diff = data.arrival(common, 0) - capture_data.arrival(common, 0);
                     double w = (diff > 0.) - (diff < 0.);
@@ -279,8 +269,10 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                     }
                 }
             }
-            data.finish();
-            capture_data.finish();
+            bool use_gpu=g.cfg.graph_slew && (g.cfg.reverse=="gpu" ||
+                         (g.cfg.reverse=="auto" && active[i].size()>=512 && s.order.size()>2000000 && g.cfg.objective=="tns"));
+            if(use_gpu) data.finish_device(); else data.finish();
+            if(g.cfg.reverse=="gpu" && use_gpu) capture_data.finish_device(); else capture_data.finish();
             same.finish();
             opp.finish();
         }
