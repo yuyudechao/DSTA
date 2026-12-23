@@ -1001,6 +1001,18 @@ struct Schedule {
     }
     vector<I> nodes, row;
     vector<int> levels, order, slot, dst,launch_rf,clock_leaf;
+    // A wire has no slew table. Use its field for the [begin,end) range
+    // of source waveforms. Never read deferred latch arcs before their pass.
+    I wave_range(const Arc& a) const {
+        if(a.t>=0) return a.st;
+        int k=slot[a.s];
+        if(k<0 || row[k+1]-row[k]<2 || !graph.cfg.graph_slew || graph.cfg.electrical!="edge") return -1;
+        for(I j=row[k];j<row[k+1];j++) {
+            const auto& gate=graph.arcs[order[j]];
+            if(gate.t<0 || gate.latch_data) return -1;
+        }
+        return (row[k]<<32)|row[k+1];
+    }
     explicit Schedule(const Graph &g):graph(g) {
         int n = 2 * g.pins.size();
         vector<int> degree(n);
@@ -1423,7 +1435,7 @@ struct PackedPhase {
         p[0] = a.s;
         p[1] = a.net;
         p[2] = a.t;
-        p[3] = a.st;
+        p[3] = s.wave_range(a);
         p[4] = a.launch ? (clock.id[a.s] ? clock.id[a.s] : -1) : (g.pins[a.s / 2].inst < 0 ? -2 : 0);
         if(a.electrical_only || a.constant_mask) p[4]=INT64_MIN;
         p[5] = s.order[j];
@@ -1442,7 +1454,6 @@ struct PackedPhase {
     vector<double>().swap(wires);
     }
 };
-struct ArcSample {rcmodel::Result value; rcmodel::Drive drive;};
 struct ElectricalCache {
     unique_ptr<ElectricOrder> order;
     unique_ptr<GPU<ArcSample>> samples;
@@ -2183,7 +2194,7 @@ struct Prepared {
         auto update_arc=[&](int j,const Arc& a) {
             if(preview) return;
             int e=s.order[j];
-            ArcUpdate change{j,a.t,a.st,a.wire,a.early_wire};
+            ArcUpdate change{j,a.t,s.wave_range(a),a.wire,a.early_wire};
             if (topology && (a.t<0 || a.d/2>=g.base_pins)) {
                 change.source=a.s;
                 change.net=a.net;
@@ -2405,8 +2416,8 @@ struct Prepared {
         if(K==0) {
             K=int(s.launch_rf.size())+1;
         }
-        if(cfg.record) require((K==1 || K==2 || K==4 || K==8) && s.order.size()<=size_t(INT_MAX)/(K+2),
-                                "Forward predecessor recording requires K=1/2/4/8 and 32-bit packed arc indices");
+        if(cfg.record) require((K==1 || K==2 || K==4 || K==8 || K==16) && s.order.size()<=size_t(INT_MAX)/(K+2),
+                                "Forward predecessor recording requires K=1/2/4/8/16 and 32-bit packed arc indices");
 
         if(K>32 && (packed.empty() || !packed.front() || !packed.front()->saved || packed.front()->saved->width!=K)) {
             size_t free=0,total=0;cu(cudaMemGetInfo(&free,&total));
@@ -2417,7 +2428,7 @@ struct Prepared {
         return K;
     }
     py::dict evaluate(int K,const string& out,double build_seconds) {
-    if(K>8 && electrical.partial) {
+    if(K>16 && electrical.partial) {
         electrical.partial.reset();electrical.partial_slots.reset();electrical.partial_used.reset();
     }
     auto t = Clock::now();

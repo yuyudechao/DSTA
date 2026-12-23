@@ -63,6 +63,15 @@ struct BatchGraph {
             return it->second;
         };
         for(int v:changes.roots) if(!(v%2)) drivers.push_back(rf(v)/2);
+        // Translate contiguous source rows to local indices even when
+        // electrical and timing levels use different orders. Boundary
+        // wires keep their nominal samples and use the base pullback.
+        unordered_map<int,int> wave_start;
+        int start=dst.size();
+        for(int k:cone.slots) {
+            if(s.row[k+1]-s.row[k]>1) wave_start.emplace(s.nodes[2*k],start);
+            start+=s.row[k+1]-s.row[k];
+        }
         int first=endpoints.size();
         for(int k:cone.slots) {
             int v=s.nodes[2*k],dest=rf(v),slot=nodes.size()/2;
@@ -81,7 +90,17 @@ struct BatchGraph {
                     patched_arcs.push_back(e);
                     patches.push_back(coefficients(g,a));
                 }
-                mapping.push_back({rf(a.s),net(a.net),patch});
+                I range=-1;
+                if(a.t<0 && s.wave_range(a)>0) {
+                    range=-2; // retain the gathered sample if the source lies outside the cone
+                    auto wave=wave_start.find(a.s);
+                    if(wave!=wave_start.end()) {
+                        int k=s.slot[a.s];
+                        I begin=wave->second;
+                        range=(begin<<32)|(begin+s.row[k+1]-s.row[k]);
+                    }
+                }
+                mapping.push_back({rf(a.s),net(a.net),patch,range});
                 dst.push_back(dest);original.push_back(j);
                 skip.push_back(a.latch_data);
                 if(delays.count(e) && delays.at(e)!=0.) shifts.push_back({trial,e,id});
@@ -303,7 +322,7 @@ struct BatchGraph {
                               a.lt.p,a.et.p,ec.wave[0]->p,ec.wave[1]->p};
             if(phase) source.wave=nullptr;
             cu(cudaError_t(dsta_batch_gather(n,K,cols,ids.p,state,source)));
-            bool graph=gradients && p.cfg.cuda_graph && (K==1 || K==2 || K==4 || K==8);
+            bool graph=gradients && p.cfg.cuda_graph && (K==1 || K==2 || K==4 || K==8 || K==16);
             int budget=6+int(p.cfg.budget)+(!phase && electric.empty()?0:8);
             ElectricView ev{arcs.p,w.p,p.xs.p,p.ys.p,p.zs.p,p.sizes.p,cap.p,nd.p,r.p,dest.p,ls.p,es.p,
                 lw.p,ew.p,samples.p,parent.p,mask.p,p.b.nx,p.b.ny,int(nets),changed.p};

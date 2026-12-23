@@ -1,5 +1,7 @@
 # DSTA
 
+[外部 post-CTS 对照报告](docs/postcts.md)覆盖 47 个新设计、48 份布局、144 个工艺角场景。报告给出 DSTA 与 OpenSTA 的[逐项误差](docs/experiments/postcts/accuracy.csv)、[运行时间](docs/experiments/postcts/wall_tc.csv)、大误差原因和复现步骤。
+
 ## 使用方法
 
 在 Linux 上准备 Python、Tcl/Tk、支持 CUDA 的 PyTorch、C++17 编译器和 NVCC。以下命令编译引擎并使用默认设置分析 AES。
@@ -14,7 +16,7 @@ python -m dsta.design_cuda
 python -m dsta design benchmarks/aes
 ```
 
-分析其他设计时替换设计目录。默认 TC 场景使用设计 SDC、布局寄生参数、4 个 CPU worker 和 8 条 GPU launch 候选，直接输出未校准的时序。用同一个原生物理模型导出 hard WNS 或 TNS 梯度。负载单位为 fF，弧延迟单位为 ps。
+分析其他设计时替换设计目录。默认 TC 场景使用设计 SDC、布局寄生参数、4 个 CPU worker 和 16 条 GPU launch 候选，直接输出未校准的时序。用同一个原生物理模型导出 hard WNS 或 TNS 梯度。负载单位为 fF，弧延迟单位为 ps。
 
 ```bash
 python -m dsta design benchmarks/aes --objective wns --physical-gradients sparse.npz

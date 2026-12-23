@@ -11,6 +11,20 @@ namespace rcmodel {
 struct Result {
     double delay, slew;
 };
+// A receiver's wire delay and transition can come from different
+// inputs to the driver. Keep the first arc on a tie in both sweeps.
+struct WireEnvelope {
+    int delay=-1, transition=-1;
+    Result value{};
+    RC_INLINE void offer(int id, Result v, bool early) {
+        if(delay<0 || (early?v.delay<value.delay:v.delay>value.delay)) {
+            value.delay=v.delay;delay=id;
+        }
+        if(transition<0 || (early?v.slew<value.slew:v.slew>value.slew)) {
+            value.slew=v.slew;transition=id;
+        }
+    }
+};
 struct Poles {
     double slow, fast, slow_weight;
 };

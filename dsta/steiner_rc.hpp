@@ -1,5 +1,6 @@
-// Placement RC trees. The octant search and Prim-Dijkstra cost follow
-// OpenROAD stt (8443f6ff39), BSD-3-Clause. See licenses/OpenROAD.txt.
+// Placement RC trees. Prim-Dijkstra and rectilinear neighbors follow
+// OpenROAD stt (98c6045c72), BSD-3-Clause. See licenses/OpenROAD.txt.
+// Copyright (c) 2018-2026, The OpenROAD Authors.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -23,6 +24,69 @@ inline Point fork_point(Point o, Point a, Point b) {
     return {std::clamp(o.x, std::min(a.x, b.x), std::max(a.x, b.x)),
             std::clamp(o.y, std::min(a.y, b.y), std::max(a.y, b.y))};
 }
+// Sweep by x. Link terminals whose closed bounding rectangle contains
+// no other distinct terminal. A segment maximum prunes rows hidden by
+// a closer column. Equal-x pins must be queried before inserting the column.
+inline std::vector<std::vector<int>> neighbors_of(const std::vector<Point>& points,
+                                                  const std::vector<int>& sorted) {
+    const int n = points.size();
+    std::vector<std::vector<int>> neighbors(n);
+    auto link = [&](int i, int j) {
+        neighbors[i].push_back(j);
+        neighbors[j].push_back(i);
+    };
+    std::vector<int> pins, ys;
+    for (int i : sorted) {
+        if (!pins.empty() && points[pins.back()] == points[i]) {
+            link(pins.back(), i);
+        } else {
+            pins.push_back(i);
+            ys.push_back(points[i].y);
+        }
+    }
+    std::sort(ys.begin(), ys.end());
+    ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+    std::vector<int> rows;
+    for (int i : pins)
+        rows.push_back(std::lower_bound(ys.begin(), ys.end(), points[i].y) - ys.begin());
+    int width = 1;
+    while (width < int(ys.size())) width *= 2;
+    // Use column indices as keys so even INT_MIN is a valid x coordinate.
+    std::vector<int> last(ys.size(), -1), peak(2 * width, -1);
+    for (int first = 0, end; first < int(pins.size()); first = end) {
+        end = first + 1;
+        while (end < int(pins.size()) && points[pins[first]].x == points[pins[end]].x)
+            ++end;
+        for (int i = first; i < end; ++i) {
+            const int row = rows[i];
+            if (i > first) link(pins[i-1], pins[i]);
+            auto visit = [&](int lo, int hi, bool ascending, int bound) {
+                auto scan = [&](auto&& self, int node, int l, int r) -> void {
+                    if (hi <= l || lo >= r || peak[node] <= bound) return;
+                    if (r-l == 1) {
+                        link(pins[i], last[l]);
+                        bound = peak[node];
+                        return;
+                    }
+                    int mid = (l+r)/2;
+                    if (ascending) self(self, 2*node, l, mid);
+                    self(self, 2*node+1, mid, r);
+                    if (!ascending) self(self, 2*node, l, mid);
+                };
+                if (lo < hi) scan(scan, 1, 0, width);
+            };
+            visit(row, i+1 < end ? rows[i+1] : int(ys.size()), true, -1);
+            visit(i > first ? rows[i-1]+1 : 0, row, false, peak[width+row]);
+        }
+        for (int i = first; i < end; ++i) {
+            last[rows[i]] = pins[i];
+            // The newest column is the maximum at all ancestors.
+            for (int j = width+rows[i]; j; j /= 2) peak[j] = first;
+        }
+    }
+    return neighbors;
+}
+
 struct Tree {
     std::vector<Point> points;
     std::vector<std::vector<int>> adjacent;
@@ -109,34 +173,7 @@ struct Tree {
         });
         for (int i = 0; i < n; i++)
             rank[sorted[i]] = i;
-        std::stable_sort(sorted.begin(), sorted.end(),
-                         [&](int a, int b) { return points[a].y < points[b].y; });
-        std::vector<std::vector<int>> neighbors(n);
-        std::vector<int> upper_right(n, INT_MAX), upper_left(n, INT_MIN);
-        for (int i = 0; i < n; i++) {
-            int a = sorted[i], x = points[a].x;
-            for (int j = 0; j < i; j++) {
-                int b = sorted[j], bx = points[b].x;
-                if (bx <= x && x < upper_right[b]) {
-                    neighbors[b].push_back(a);
-                    upper_right[b] = x;
-                } else if (x < bx && x > upper_left[b]) {
-                    neighbors[b].push_back(a);
-                    upper_left[b] = x;
-                }
-            }
-            int right = INT_MAX, left = INT_MIN;
-            for (int j = i - 1; j >= 0; j--) {
-                int b = sorted[j], bx = points[b].x;
-                if (x <= bx && bx < right) {
-                    neighbors[a].push_back(b);
-                    right = bx;
-                } else if (bx < x && bx > left) {
-                    neighbors[a].push_back(b);
-                    left = bx;
-                }
-            }
-        }
+        auto neighbors = neighbors_of(points, sorted);
         using Edge = std::tuple<float, int, int, int, int, int>;
         std::priority_queue<Edge, std::vector<Edge>, std::greater<Edge>> heap;
         std::vector<float> best(n, INFINITY);

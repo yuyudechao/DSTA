@@ -39,11 +39,6 @@ __device__ void offer(double (&times)[K], Index (&ids)[K], double t, Index id, b
         if (old_id==inserted || old_id<0) break;
     }
 }
-// Retain one waveform per physical RF arc for the destination-slew reduction.
-struct ArcSample {
-    rcmodel::Result value;
-    rcmodel::Drive drive;
-};
 __global__ void sample_values(size_t n,const ArcSample* samples,rcmodel::Result* values) {
     size_t e=size_t(blockIdx.x)*blockDim.x+threadIdx.x;
     if(e<n) values[e]=samples[e].value;
@@ -93,7 +88,10 @@ __device__ __forceinline__ void electrical_step(int first, int count, int nx, in
     int mode=i&1, e=subset ? subset[i/2] : first+i/2, rf=dst[e]&1;
     const Index* arc=arcs+6LL*e;
     int src=arc[0], net=arc[1], cols=(!mode && (budget&1))?3:1;
-    if (changed && !changed[2*src+mode] && !changed[2*dst[e]+mode]) return;
+    // A change on a non-slew-winning input can still alter a wire delay.
+    if(arc[2]<0 && arc[3]==-2) return; // nominal boundary in a packed batch
+    bool multi=arc[2]<0 && arc[3]>0;
+    if (!multi && changed && !changed[2*src+mode] && !changed[2*dst[e]+mode]) return;
     const double* at=(mode?ea:la)+cols*src;
     ArcSample& sample=samples[2LL*e+mode];
     const double source_slew=(mode?es:ls)[src];
@@ -119,7 +117,21 @@ __device__ __forceinline__ void electrical_step(int first, int count, int nx, in
             v.slew*=wire[2];
             return v;
         };
-        sample.value=load(slew,(mode?ew:lw)[src]);
+        if(!multi) {
+            sample.value=load(slew,(mode?ew:lw)[src]);
+            return;
+        }
+        // OpenSTA reduces both quantities independently over the driver's
+        // input arcs. Equal values use the first arc in schedule order.
+        rcmodel::WireEnvelope best;
+        for(int j=arc[3]>>32;j<int(arc[3]);++j) {
+            const auto& gate=samples[2LL*j+mode];
+            if(!isfinite(gate.value.slew)) continue;
+            best.offer(j,load(gate.value.slew,gate.drive),mode);
+        }
+        sample.value=best.delay<0?rcmodel::Result{0.,NAN}:best.value;
+        sample.winners[0]=best.delay;
+        sample.winners[1]=best.transition;
     }
 }
 __global__ void electrical(int first, int count, int nx, int ny, int budget, int nets,
@@ -370,6 +382,7 @@ extern "C" int dsta_forward_rc(int n,int nx,int ny,int budget,int nets,int candi
         case 2: run(std::integral_constant<int,2>{}); break;
         case 4: run(std::integral_constant<int,4>{}); break;
         case 8: run(std::integral_constant<int,8>{}); break;
+        case 16: run(std::integral_constant<int,16>{}); break;
         default:
             if(candidates<1 || !samples) return cudaErrorInvalidValue;
             propagate_wide<<<(2*n+127)/128,128,0,stream>>>(n,candidates,budget,nodes,row,sparse?dirty_slots:nullptr,arcs,samples,shift,
@@ -529,11 +542,16 @@ extern "C" int dsta_seed(int n,const ReverseSeed* seeds,int lanes,double* adj,do
 __device__ double retained(const ReverseView& v,int node,int r) {
     return r<=0 ? v.at[size_t(node)*v.cols-r] : v.extra[size_t(node)*(v.width-1)+r-1];
 }
+__device__ int waveform_gate(const ReverseView& v,int edge,bool slew) {
+    const Index* a=v.edges+6LL*edge;
+    if(a[2]>=0) return edge;
+    if(a[3]>0) return static_cast<const ArcSample*>(v.samples)[2LL*edge+v.mode].winners[slew];
+    return v.slew_parent[2*a[0]+v.mode];
+}
 // Differentiate the same finite solver, inequalities and fallbacks used in forward.
 template<bool cooperative=false>
-__device__ LocalPartial reverse_partial(const ReverseView& v,int edge,int dest) {
+__device__ LocalPartial reverse_partial(const ReverseView& v,int edge,int dest,int gate) {
     const Index* a=v.edges+6LL*edge;
-    int gate=a[2]>=0?edge:v.slew_parent[2*a[0]+v.mode];
     if(gate<0) return {0.,0.,0.,0.,0.,0.,-1};
     const Index* driver=v.edges+6LL*gate;
     int src=driver[0],rf=(a[2]>=0?dest:a[0])&1,net=driver[1],n=v.nets;
@@ -570,6 +588,10 @@ __device__ LocalPartial reverse_partial(const ReverseView& v,int edge,int dest) 
     }
     if(cached && cached->gate==gate && cached->slew==tr && cached->cap==base) return *cached;
     auto nominal=static_cast<const ArcSample*>(v.samples)[2LL*edge+v.mode].value;
+    // For split winners the nominal pair must belong to the same wave
+    // as both perturbations, or the kink detection would reject the step.
+    if(a[2]<0 && a[3]>0 && waveform_gate(v,edge,false)!=waveform_gate(v,edge,true))
+        nominal=evaluate(tr,0.);
     rcmodel::Result dx{},dy{};
     if(cooperative) {
         // Each pair solves positive and negative perturbations together.
@@ -598,7 +620,7 @@ __device__ LocalPartial reverse_partial(const ReverseView& v,int edge,int dest) 
 }
 __device__ void reverse_local(const ReverseView& v,int edge,int dest,double wd,double ws,
                               double* slew_adj,double* loads) {
-    auto p=reverse_partial(v,edge,dest);
+    auto p=reverse_partial(v,edge,dest,waveform_gate(v,edge,ws!=0.));
     if(p.gate<0) return;
     auto* driver=v.edges+6LL*p.gate;
     atomicAdd(slew_adj+driver[0],wd*p.dx_delay+ws*p.dx_slew);
@@ -1027,6 +1049,7 @@ extern "C" int dsta_batch_schedule(const BatchPlan* plan,int n,const int* grids,
         case 2: batch_time<2><<<blocks,128,0,s>>>(plan,i);break;
         case 4: batch_time<4><<<blocks,128,0,s>>>(plan,i);break;
         case 8: batch_time<8><<<blocks,128,0,s>>>(plan,i);break;
+        case 16: batch_time<16><<<blocks,128,0,s>>>(plan,i);break;
         default: return cudaErrorInvalidValue;
         }
     }
@@ -1079,7 +1102,7 @@ __global__ void candidate_arcs(int n,const int* original,const CandidateArc* map
     dest[0]=a.source;dest[1]=a.net;dest[5]=i;
     auto* edit=a.patch<0?nullptr:patch+a.patch;
     dest[2]=edit?edit->delay:src[2];
-    dest[3]=edit?edit->slew:src[3];
+    dest[3]=dest[2]<0?a.wave_range:(edit?edit->slew:src[3]);
     // A launch can share a table edit but retains its phase-specific tag.
     dest[4]=edit && edit->tag!=INT64_MAX?edit->tag:src[4];
     if(waves) for(int k=0;k<4;k++)

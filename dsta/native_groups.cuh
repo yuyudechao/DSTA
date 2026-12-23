@@ -78,13 +78,11 @@ __global__ void group_trace(const PullPlan* plan,int phase) {
     }
 }
 
-// Claim each electrical arc once across all endpoint groups and phases.
-__global__ void group_discover(const PullPlan* plan) {
-    const auto& p=*plan;
-    int i=blockIdx.x*blockDim.x+threadIdx.x;
-    if(i>=p.control[0] || p.control[0]>p.max_tasks) return;
-    int lane=p.tasks[i].lane,mode=lane&1;
-    for(;;) {
+// Each claimed arc discovers the rest of its slew chain. A delay seed
+// may start a second chain when its wire selects a different gate.
+__device__ void discover_slew(const PullPlan& p,int lane) {
+    int mode=lane&1;
+    while(lane>=0) {
         if(atomicCAS(p.index+lane,0,-1)) return;
         int pos=atomicAdd(p.control+1,1);
         p.list[pos]=lane;
@@ -92,13 +90,26 @@ __global__ void group_discover(const PullPlan* plan) {
         bool local=lane/2>=p.arcs;
         int j=lane/2-(local?p.arcs:0);
         const auto& v=local?p.phases[0].local[mode]:p.phases[0].base[mode];
-        auto* a=v.edges+6LL*j;
-        int gate=a[2]>=0?j:v.slew_parent[2*a[0]+mode];
+        int gate=waveform_gate(v,j,true);
         if(gate<0) return;
         int next=slew_arc(p,v.edges[6LL*gate],local,mode);
-        if(next<0) return;
-        lane=2*next+mode;
+        lane=next<0?-1:2*next+mode;
     }
+}
+__global__ void group_discover(const PullPlan* plan) {
+    const auto& p=*plan;
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=p.control[0] || p.control[0]>p.max_tasks) return;
+    int lane=p.tasks[i].lane,mode=lane&1;
+    discover_slew(p,lane);
+    if(p.tasks[i].op<0) return;
+    bool local=lane/2>=p.arcs;
+    int j=lane/2-(local?p.arcs:0);
+    const auto& v=local?p.phases[0].local[mode]:p.phases[0].base[mode];
+    int gate=waveform_gate(v,j,false);
+    if(gate<0 || gate==waveform_gate(v,j,true)) return;
+    int next=slew_arc(p,v.edges[6LL*gate],local,mode);
+    if(next>=0) discover_slew(p,2*next+mode);
 }
 __global__ void group_partials(const PullPlan* plan) {
     const auto& p=*plan;
@@ -108,13 +119,24 @@ __global__ void group_partials(const PullPlan* plan) {
     bool local=lane/2>=p.arcs;
     int j=lane/2-(local?p.arcs:0);
     const auto& v=local?p.phases[0].local[mode]:p.phases[0].base[mode];
-    auto jac=reverse_partial<true>(v,j,(local?p.overlay.dst:p.dst)[j]);
+    int dg=waveform_gate(v,j,false),sg=waveform_gate(v,j,true);
+    int dest=(local?p.overlay.dst:p.dst)[j];
+    auto d=reverse_partial<true>(v,j,dest,dg);
+    auto s=d;
+    if(sg!=dg) {
+        // The two evaluations share one Jacobian cache slot.
+        __syncwarp(15u<<(threadIdx.x&28));
+        s=reverse_partial<true>(v,j,dest,sg);
+    }
     if(threadIdx.x%4) return;
-    if(jac.gate<0) {p.partials[i]={-1,-1,0.,0.,0.,0.};return;}
-    auto* driver=v.edges+6LL*jac.gate;
-    int next=slew_arc(p,driver[0],local,mode);
-    int net=local?p.overlay.nets[driver[1]]:driver[1];
-    p.partials[i]={next<0?-1:2*next+mode,net,jac.dx_delay,jac.dx_slew,jac.dy_delay,jac.dy_slew};
+    if(dg<0) {p.partials[i]={-1,-1,-1,0.,0.,0.,0.};return;}
+    auto parent=[&](int gate) {
+        int next=slew_arc(p,v.edges[6LL*gate],local,mode);
+        return next<0?-1:2*next+mode;
+    };
+    int net=v.edges[6LL*dg+1];
+    if(local) net=p.overlay.nets[net];
+    p.partials[i]={parent(dg),parent(sg),net,d.dx_delay,s.dx_slew,d.dy_delay,s.dy_slew};
 }
 __global__ void group_clear(const PullPlan* plan) {
     for(int i=blockIdx.x*blockDim.x+threadIdx.x;i<plan->control[1];i+=blockDim.x*gridDim.x)
@@ -155,7 +177,7 @@ __global__ void group_reduce(const PullPlan* plan) {
         if(d.net<0) break;
         group_add(rows,p.stride,d.net,h,t.weight*(slew?d.dy_slew:d.dy_delay),p.control+2);
         t.weight*=slew?d.dx_slew:d.dx_delay;
-        t.lane=d.parent;slew=true;
+        t.lane=slew?d.slew_parent:d.delay_parent;slew=true;
     }
 }
 __device__ bool group_nonzero(const GradientRow& r) {return r.id && (r.setup || r.hold);}

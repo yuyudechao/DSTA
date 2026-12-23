@@ -22,6 +22,7 @@ from .liberty_prune import compact
 from .liberty_syntax import read_liberty
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CANDIDATES = 16
 SRC = Path(__file__).with_name('native_design.cpp')
 HEADER = SRC.with_name('native_liberty.hpp')
 KERNEL = SRC.with_name('design_forward.cu')
@@ -109,14 +110,19 @@ def inputs(design,scene,workers,cache_dir,no_cache=False):
     net, sdc, rc, lefs, libs, platform = files(design, scene)
     tech_lefs = lefs
     manifest = design/'benchmark.json'
+    # OpenDB 72927a6802 raised the default minimum routing layer to M2.
+    # Standalone manifests retain the original M1 convention.
+    min_layer = 1
     if manifest.is_file():
-        tech_name = json.loads(manifest.read_text()).get('tech_lef')
+        spec = json.loads(manifest.read_text())
+        min_layer = spec.get('min_routing_layer', 2)
+        tech_name = spec.get('tech_lef')
         if tech_name:
             tech_lefs = [platform/tech_name]
         elif (platform/'lef/asap7_tech_1x_201209.lef').is_file():
             # Earlier bundled manifests inherit their platform technology LEF.
             tech_lefs = [platform/'lef/asap7_tech_1x_201209.lef']
-    wire_rc = read_rc(rc, platform, scene, technology_lefs=tech_lefs)
+    wire_rc = read_rc(rc, platform, scene, technology_lefs=tech_lefs, min_routing_layer=min_layer)
     constraints = read_sdc(sdc, platform)
     cache = TemporaryDirectory() if no_cache else nullcontext(cache_dir/'technology')
     tech_start = perf_counter()
@@ -210,7 +216,7 @@ class NativeSession:
         cfg["buffer_capacity"] = buffer_capacity
         self.engine = extension().prepare(str(net if def_path is None else def_path), tech, cfg, rc, workers, device)
 
-    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=8, diagnostics=False,
+    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=DEFAULT_CANDIDATES, diagnostics=False,
                  full=False, reverse='auto', resizes=None, placements=None,
                  insert_buffers=(), delete_buffers=(), gradient_format='named'):
         """Evaluate an absolute trial and optionally return sparse sensitivities.
@@ -241,7 +247,7 @@ class NativeSession:
                                     objective or '', diagnostics, full, reverse, resizes or {}, placements or {},
                                     list(insert_buffers), list(delete_buffers), gradient_format)
 
-    def evaluate_batch(self, trials, *, candidates=8, batch_size=32, diagnostics=False,
+    def evaluate_batch(self, trials, *, candidates=DEFAULT_CANDIDATES, batch_size=32, diagnostics=False,
                        objective=None, gradient_format='indexed'):
         """Screen independent absolute edits, in input order, against the original DEF.
 
@@ -273,7 +279,7 @@ class NativeSession:
             return SparseBatch(rows, chunks, self.device)
         return rows
 
-    def evaluate_sparse_batch(self, trials, *, candidates=8, batch_size=32, diagnostics=False):
+    def evaluate_sparse_batch(self, trials, *, candidates=DEFAULT_CANDIDATES, batch_size=32, diagnostics=False):
         """Evaluate TNS gradients and return a SparseBatch without a host gradient transfer.
 
         Repeated submissions with the same trial structure reuse resident GPU
@@ -292,7 +298,7 @@ def try_main(argv):
     parser.add_argument('--device', default='auto')
     parser.add_argument('--scene', default='TC')
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
-    parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=8)
+    parser.add_argument('--candidates', type=lambda v: 0 if v=='all' else int(v), default=DEFAULT_CANDIDATES)
     parser.add_argument('--endpoints', type=Path)
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument('--physical-gradients', type=Path, metavar='SPARSE.npz')

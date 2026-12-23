@@ -17,6 +17,7 @@ source [file join $design mcmm.tcl]
 set lib_corner [expr {[info exists scenario_corner($scene)] ? $scenario_corner($scene) : $scene}]
 set scene_libs [concat $corner_libs($lib_corner) $macro_libs]
 foreach lib $scene_libs {read_liberty $lib}
+set dsta_design_start [clock microseconds]
 read_def [file join $design input.def]
 set mode $scenario_mode($scene)
 # Bind the Liberty scene before applying scene-dependent port capacitances.
@@ -63,6 +64,7 @@ foreach mm {max min} {
     lappend sums [expr {1e12*[sta::worst_slack_scene $sc $mm]}] \
         [expr {1e12*[sta::total_negative_slack_scene_cmd $sc $mm]}]
 }
+puts "DSTA_DESIGN_SECONDS [expr {([clock microseconds]-$dsta_design_start)*1e-6}]"
 puts "DSTA_NATIVE [expr {([clock microseconds]-$t0)*1e-6}] [join $sums { }]"
 if {![info exists ::env(DSTA_LAYER_REF)] && ![info exists ::env(DSTA_ENDPOINT_REF)]} {return}
 if {[info exists ::env(DSTA_LAYER_REF)] && $trial ne "baseline"} {error "Local calibration requires the nominal trial"}

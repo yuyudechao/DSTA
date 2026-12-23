@@ -1,6 +1,14 @@
 // Device views for the physical data-path pullback. All indices refer to one packed phase.
 #pragma once
 #include <cstdint>
+#include "rc_waveform.hpp"
+// Retain one waveform per physical RF arc for the destination-slew reduction.
+struct ArcSample {
+    rcmodel::Result value;
+    // Wire samples use the same storage to retain the independent
+    // winners for delay and receiver transition.
+    union { rcmodel::Drive drive; int winners[2]; };
+};
 struct LocalPartial { double slew,cap,dx_delay,dx_slew,dy_delay,dy_slew; int gate; };
 struct ReverseView {
     const int64_t *nodes,*row,*edges,*sizes,*tags;
@@ -36,7 +44,7 @@ struct PullOverlay {
     int arcs=0;
 };
 struct GroupTask { int lane,op; double weight; };
-struct GroupPartial { int parent,net; double dx_delay,dx_slew,dy_delay,dy_slew; };
+struct GroupPartial { int delay_parent,slew_parent,net; double dx_delay,dx_slew,dy_delay,dy_slew; };
 struct GroupUpdate { GradientRow* old_rows; GradientRow* new_rows; int old_count; };
 struct GroupTotals {
     double *loads,*delays,*high,*low;
@@ -143,7 +151,8 @@ extern "C" int dsta_batch_schedule(const BatchPlan*,int,const int*,int,void*);
 
 // Only local electrical parameters change during compatible cell swaps.
 struct ArcUpdate {
-    int index, delay_table, slew_table;
+    int index, delay_table;
+    int64_t slew_table;
     double late, early;
     int source=-1, net=-1;
     int64_t tag=0;
@@ -153,7 +162,7 @@ extern "C" int dsta_update_arcs(int,const ArcUpdate*,int64_t*,double*,LocalParti
 
 // Candidate connectivity uses local RF and net indices. All unchanged
 // coefficients and phase tags are gathered from the resident nominal graph.
-struct CandidateArc { int source,net,patch; };
+struct CandidateArc { int source,net,patch; int64_t wave_range; };
 struct CandidatePatch { int delay,slew;int64_t tag;double wire[4]; };
 struct CandidateNet { int id;double caps[20]; };
 extern "C" int dsta_candidate_arcs(int,const int*,const CandidateArc*,const CandidatePatch*,

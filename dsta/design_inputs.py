@@ -72,7 +72,7 @@ def read_lefs(paths, *, average_centers=False):
     return geometry
 
 
-def read_rc(path,platform=None,scene='TC', *, technology_lefs=()):
+def read_rc(path,platform=None,scene='TC', *, technology_lefs=(), min_routing_layer=1):
     script = path.read_text()
     scale = 1.
     if 'set rc_cap_scale' in script and 'source $rc_platform_file' in script:
@@ -90,7 +90,10 @@ def read_rc(path,platform=None,scene='TC', *, technology_lefs=()):
             routes = [i for i, (_, kind) in enumerate(layers) if kind=='ROUTING']
             if len(routes)<2:
                 continue
-            cuts = [float(via.get(name, 0.)) for name,kind in layers[routes[0]:routes[len(routes)//2-1]]
+            if not 1 <= min_routing_layer <= len(routes):
+                raise ValueError(f'Invalid minimum routing layer {min_routing_layer}')
+            first, last = routes[min_routing_layer-1], routes[len(routes)//2-1]
+            cuts = [float(via.get(name, 0.)) for name,kind in layers[first:last]
                     if kind=='CUT']
             result['pin_access'] = max(sum(cuts)/len(cuts) if cuts else 0.,1.e-6)
             break

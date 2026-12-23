@@ -153,8 +153,8 @@ END NETS
                    dict(insert_buffers=[a, b], loads={'b': .2}), dict(delete_buffers=['W']),
                    dict(insert_buffers=[a], delete_buffers=['W'], resizes={'V': 'LARGE'}),
                    dict(edge_delays={edge: 1.25}), dict(loads={'output': .15}), {}]
-        for graph, width, chunk in [(True, 1, 3), (True, 8, 32), (False, 3, 2)]:
-            timer = self.session(buffer_capacity=2, cuda_graph=graph, record_predecessors=width == 8)
+        for graph, width, chunk in [(True, 1, 3), (True, 8, 32), (True, 16, 32), (False, 3, 2)]:
+            timer = self.session(buffer_capacity=2, cuda_graph=graph, record_predecessors=width in (8, 16))
             opts = dict(objective='tns', candidates=width)
             expected = [ref.evaluate(**edit, **opts, reverse='cpu', full=True, diagnostics=True,
                                      gradient_format='indexed') for edit in changes]
@@ -336,6 +336,43 @@ END NETS
         timer.evaluate(**edits[2], objective='wns', reverse='resident')
         self.assertEqual(timer.evaluate(**edits[3], objective='tns')['gradients'],
                          ref.evaluate(**edits[3], objective='tns', full=True)['gradients'])
+
+    def test_wire_delay_and_transition_from_distinct_arcs(self):
+        from dsta.native_design import inputs
+        from examples.benchmark_resident_batch import gradient_error
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for f in self.root.iterdir():
+                if f.is_file():
+                    shutil.copyfile(f, root/f.name)
+            # At high R the fixed 7 ps arc gives Elmore delay, while the
+            # other arc has a faster crossing and a slower receiver slew.
+            rcfile = root/'rc.tcl'
+            rcfile.write_text(rcfile.read_text().replace('0.05', '5.0'))
+            net, _, rc, tech, cfg, _, _ = inputs(root, 'TC', 1, root/'cache')
+            cfg.update(trace_pins={'U/Y', 'V/A'}, electrical='edge', graph_slew=True)
+            trace = extension().run(str(net), tech, cfg, rc, 1, 16, 0, '')['trace']
+            wire = next(r for r in trace if r.get('src') == 'U/Y')
+            self.assertAlmostEqual(wire['late_delay'], 15.)
+            self.assertGreater(wire['late_slew'], 21.)
+            self.assertLess(wire['early_delay'], 11.)
+            self.assertAlmostEqual(wire['early_slew'], 7.)
+            timer = NativeSession(root, cache_dir=root/'cache', workers=1)
+            base = timer.evaluate(objective='tns', reverse='cpu', full=True)['gradients']
+            analytic = base['setup_dload'][base['net_names'].index('branch')]
+            def tns(step):
+                return timer.evaluate(loads={'branch': step})['timing']['setup']['tns_ps']
+            self.assertAlmostEqual(analytic, (tns(1.e-5)-tns(-1.e-5))/2.e-5, places=4)
+            edits = [dict(loads={'branch': .01}), dict(edge_delays={wire['arc']: .25}), {}]
+            opts = dict(objective='tns', gradient_format='indexed')
+            batch = timer.evaluate_batch(edits, **opts)
+            for edit, row in zip(edits, batch):
+                ref = timer.evaluate(**edit, **opts, full=True, reverse='cpu')
+                for trial in (row, timer.evaluate(**edit, **opts, reverse='resident'),
+                              timer.evaluate(**edit, **opts, reverse='gpu_incremental')):
+                    self.assertEqual(trial['timing'], ref['timing'])
+                    gradient_error(trial['gradients'], ref['gradients'])
 
     def test_disabled_when_is_electrical_only(self):
         from dsta.native_design import inputs

@@ -140,6 +140,36 @@ struct PhysicalPullback {
         int gate = a.t >= 0 ? e : slew_parent(a.s);
         if (gate < 0)
             return; // primary-input waveform is a fixed boundary
+        if(a.t<0 && (!clock || clock->shared) && s.wave_range(a)>0) {
+            // The host tape holds values only. Replay the local waveforms
+            // in RF row order, retaining the same split winners as CUDA.
+            int k=s.slot[a.s];
+            rcmodel::WireEnvelope best;
+            const double* th=g.thresholds(a.s/2).data()+5*(a.d%2);
+            auto [scale,shift]=g.receiver_scale(a.s,a.d);
+            for(I j=s.row[k];j<s.row[k+1];j++) {
+                int id=s.order[j];
+                double tr=slew(g.arcs[id].s);
+                if(!isfinite(tr)) continue;
+                rcmodel::Drive wave{};
+                auto source=evaluate_gate(id,tr,0.,wave);
+                if(!isfinite(source.slew)) continue;
+                auto v=rcmodel::wire(source.slew,h?a.early_wire:a.wire,th[0],th[1],th[2],th[3],false,wave);
+                v.delay+=shift*v.slew;v.slew*=scale;
+                best.offer(id,v,h);
+            }
+            int dg=best.delay,sg=best.transition;
+            if(dg>=0 && dg!=sg) {
+                if(wd) local_gate(e,dg,wd,0.);
+                if(ws) local_gate(e,sg,0.,ws);
+                return;
+            }
+            if(dg>=0) gate=dg;
+        }
+        local_gate(e,gate,wd,ws);
+    }
+    void local_gate(int e,int gate,double wd,double ws) {
+        const auto& a=g.arcs[e];
         const auto &driver = g.arcs[gate];
         int n = g.nets.size(), lane = (2 * h + driver.d % 2) * n + driver.net;
         double tr = slew(driver.s);
