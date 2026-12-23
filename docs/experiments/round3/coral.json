@@ -1,0 +1,218 @@
+{
+  "0": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": false,
+      "scheduled_rf_pins": 9447034,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023636.010565761,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 8.200062097
+    },
+    "elapsed": 8.205182672012597,
+    "kw": {}
+  },
+  "1": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": true,
+      "scheduled_rf_pins": 0,
+      "downloaded_rf_pins": 9486364,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023636.010565761,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "backward_seconds": 0.010335819,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 7.220836998
+    },
+    "elapsed": 7.223609731998295,
+    "kw": {
+      "objective": "wns"
+    }
+  },
+  "2": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": true,
+      "scheduled_rf_pins": 0,
+      "downloaded_rf_pins": 0,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023636.010565761,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "backward_seconds": 3.63092776,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 3.795690295
+    },
+    "elapsed": 3.7971744961105287,
+    "kw": {
+      "objective": "tns"
+    }
+  },
+  "3": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": true,
+      "scheduled_rf_pins": 334,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023625.505178733,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 0.007172121
+    },
+    "elapsed": 0.014466365100815892,
+    "kw": {
+      "resizes": {
+        "_1879988_": "INVx2_ASAP7_75t_R"
+      }
+    }
+  },
+  "4": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": true,
+      "scheduled_rf_pins": 0,
+      "downloaded_rf_pins": 334,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023625.505178733,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "backward_seconds": 1.489564179,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 1.626102733
+    },
+    "elapsed": 1.627586557995528,
+    "kw": {
+      "resizes": {
+        "_1879988_": "INVx2_ASAP7_75t_R"
+      },
+      "objective": "tns"
+    }
+  },
+  "5": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": false,
+      "scheduled_rf_pins": 9447034,
+      "downloaded_rf_pins": 9486364,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023625.505178733,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "backward_seconds": 1.702672264,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 4.728658069
+    },
+    "elapsed": 4.735845756018534,
+    "kw": {
+      "resizes": {
+        "_1879988_": "INVx2_ASAP7_75t_R"
+      },
+      "objective": "tns",
+      "full": true
+    }
+  },
+  "6": {
+    "result": {
+      "launch_candidates": 8,
+      "sparse_update": true,
+      "scheduled_rf_pins": 334,
+      "timing": {
+        "setup": {
+          "wns_ps": -1573.3414970052154,
+          "tns_ps": -10023636.010565761,
+          "endpoint_edges": 260101
+        },
+        "hold": {
+          "wns_ps": -25.893695563852777,
+          "tns_ps": -345553.17162970576,
+          "endpoint_edges": 258858
+        }
+      },
+      "pins": 4743182,
+      "nets": 1330103,
+      "rf_arcs": 21887712,
+      "endpoint_pins": 139678,
+      "build_seconds": 0.0,
+      "propagate_and_gradient_seconds": 0.177171414
+    },
+    "elapsed": 0.18320394190959632,
+    "kw": {}
+  }
+}

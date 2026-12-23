@@ -16,7 +16,7 @@ struct Poles {
 };
 struct Drive {
     Poles poles;
-    double width, midpoint, upper;
+    double width, midpoint, upper, start;
 };
 // A symmetric step can straddle a DMP convergence/fallback boundary. Compare
 // the two local slopes and contract the stencil before differentiating that jump.
@@ -38,92 +38,12 @@ RC_INLINE Result local_partial(Evaluate eval,Result nominal,double step,double r
     // At an unresolved kink use the increasing-coordinate one-sided derivative.
     return right;
 }
-RC_INLINE double decay(double x) { return x > 36. ? 0. : exp(-x); }
-RC_INLINE double step(double x) { return x < 1e-4 ? x * (1. - .5 * x + x * x / 6.) : 1. - decay(x); }
-// Integral of the step response. Use the series near the origin.
-RC_INLINE double integrated(double t, double tau) {
-    if (t <= 0.)
-        return 0.;
-    if (tau <= 1e-12)
-        return t;
-    double x = t / tau;
-    return x < 1e-3 ? t * x * (.5 - x / 6. + x * x / 24.) : t - tau * step(x);
-}
-// Return voltage and dV/dt for a unit ramp of width w and one real pole.
-RC_INLINE Result voltage(double t, double w, double tau) {
-    if (t <= 0.)
-        return {0., 0.};
-    if (tau < 1e-10)
-        return {fmin(t / w, 1.), t < w ? 1. / w : 0.};
-    if (t < w)
-        return {integrated(t, tau) / w, step(t / tau) / w};
-    double slope = step(w / tau) * decay((t - w) / tau) / w;
-    return {1. - tau * slope, slope};
-}
-RC_INLINE double single_cross(double v, double w, double tau) {
-    if (tau <= 1e-10)
-        return w * v;
-    double end = tau * step(w / tau) / w;
-    if (v >= 1. - end)
-        return w + tau * log(end / (1. - v));
-    double t = fmin(w, v * w + fmin(tau, sqrt(2. * v * w * tau)));
-    for (int i = 0; i < 4; i++) {
-        Result a = voltage(t, w, tau);
-        t -= (a.delay - v) / fmax(a.slew, 1e-16);
-    }
-    return t;
-}
-RC_INLINE double slope_w(double v, double w, double t, double tau) {
-    if (tau < 1e-10)
-        return v;
-    if (t < w)
-        return v / fmax(step(t / tau), 1e-12);
-    double x = w / tau;
-    return x < 1e-3 ? .5 + x / 12. : 1. / step(x) - 1. / x;
-}
-RC_INLINE bool match_ramp(double slew, double tau, double lo, double mid, double hi, double &w) {
-    double target = slew * (mid - lo) / (hi - lo);
-    if (target <= tau * log((1. - lo) / (1. - mid)) || slew <= 0.)
-        return false;
-    w = slew / (hi - lo);
-    for (int i = 0; i < 6; i++) {
-        double a = single_cross(lo, w, tau), b = single_cross(mid, w, tau);
-        double error = b - a - target;
-        if (fabs(error) < 1e-4 * fmax(slew, .01))
-            return true;
-        double derivative = slope_w(mid, w, b, tau) - slope_w(lo, w, a, tau);
-        if (derivative <= 1e-6) {
-            w *= 1.4;
-            continue;
-        }
-        w = fmax(w * .5, w - error / derivative);
-    }
-    return fabs(single_cross(mid, w, tau) - single_cross(lo, w, tau) - target) < .01 * fmax(slew, .01);
-}
-RC_INLINE double pi_cross(const Poles &p, double v, double w) {
-    double lower = 0., upper = w + 6. * p.slow;
-    double t = single_cross(v, w, p.fast + p.slow_weight * (p.slow - p.fast));
-    for (int i = 0; i < 10; i++) {
-        Result a = voltage(t, w, p.slow), b = voltage(t, w, p.fast);
-        double residual = b.delay + p.slow_weight * (a.delay - b.delay) - v;
-        if (fabs(residual) < 3e-6)
-            break;
-        if (residual > 0.)
-            upper = t;
-        else
-            lower = t;
-        double slope = b.slew + p.slow_weight * (a.slew - b.slew);
-        double next = t - residual / fmax(slope, 1e-15);
-        t = (next > lower && next < upper) ? next : .5 * (lower + upper);
-    }
-    return t;
-}
 // Solve simultaneously for ramp onset, width and effective capacitance.
 // Two crossing equations constrain the ramp; the third matches the charge
 // drawn from the RC pi network over the characterized transition.
 struct CrossingEquation { double error, onset, width, cap; };
 RC_INLINE double model_exp(double x) {
-    if (x >= 12.) return 0.;
+    if (x > 12.) return 0.;
     double y=1.-x/4096.;
     for (int i=0;i<12;++i) y*=y;
     return y;
@@ -173,13 +93,84 @@ RC_INLINE bool fit_pi(Gate gate, double total,double rd,double slow,double fast,
     }
     return false;
 }
+// Use the same exponential approximation in the charge fit and the
+// waveform. It is not multiplicative, so evaluate the two ends of the
+// ramp separately, including in the tail after the ramp has ended.
+RC_INLINE Result ramp(double t, double w, double tau) {
+    if (tau <= 1e-12)
+        return {fmin(t / w, 1.), t < w ? 1. / w : 0.};
+    double e = model_exp(t / tau);
+    double f = t > w ? model_exp((t - w) / tau) : 1.;
+    double slope = (f - e) / w;
+    return {fmin(t / w, 1.) - tau * slope, slope};
+}
+
+// Cascading a receiver pole gives a divided difference. At coincident
+// poles use the derivative of tau * ramp(t,w,tau), not a perturbed pole.
+RC_INLINE Result cascade(Result a, Result b, double tau, double sink, double t, double w) {
+    double gap = tau - sink;
+    if (fabs(gap) < 1e-7 * sink) {
+        double x = t / sink, y = fmax(0., (t - w) / sink);
+        double de = x <= 12. ? x * model_exp(x) / (1. - x / 4096.) : 0.;
+        double df = y <= 12. ? y * model_exp(y) / (1. - y / 4096.) : 0.;
+        double slope = b.slew + (df - de) / w;
+        return {b.delay - sink * slope, slope};
+    }
+    double k = tau / gap;
+    return {b.delay + k * (a.delay - b.delay), b.slew + k * (a.slew - b.slew)};
+}
+
+template<bool Receiver>
+RC_INLINE Result waveform(const Drive &d, double t, double sink) {
+    auto a = ramp(t, d.width, d.poles.slow);
+    auto b = ramp(t, d.width, d.poles.fast);
+    if (Receiver) {
+        auto load = ramp(t, d.width, sink);
+        a = cascade(a, load, d.poles.slow, sink, t, d.width);
+        b = cascade(b, load, d.poles.fast, sink, t, d.width);
+    }
+    return {b.delay + d.poles.slow_weight * (a.delay - b.delay),
+            b.slew + d.poles.slow_weight * (a.slew - b.slew)};
+}
+
+// Bracketed Newton search. The DMP stopping test uses time from the input
+// reference crossing, even though the waveform is evaluated from ramp onset.
+template<bool Receiver>
+RC_INLINE double crossing(const Drive &d, double sink, double target, double lo, double hi) {
+    double t = .5 * (lo + hi), step = hi - lo, previous = step;
+    auto v = waveform<Receiver>(d, t, sink);
+    for (int i = 0; i < 20; ++i) {
+        double residual = v.delay - target;
+        bool bisect = v.slew <= 0. || fabs(2. * residual) > fabs(previous * v.slew)
+                   || residual < (t - hi) * v.slew || residual > (t - lo) * v.slew;
+        previous = step;
+        step = bisect ? .5 * (hi - lo) : residual / v.slew;
+        t = bisect ? lo + step : t - step;
+        if (fabs(step) <= .01 * fabs(t + d.start)) return t;
+        v = waveform<Receiver>(d, t, sink);
+        if (v.delay < target) lo = t;
+        else hi = t;
+    }
+    return NAN;
+}
+
+template<bool Receiver>
+RC_INLINE Result crossings(const Drive &d, double sink, double lo, double mid, double hi, double derate) {
+    double end = d.upper + 2. * sink;
+    if (waveform<Receiver>(d, end, sink).delay < hi) return {NAN, NAN};
+    double center = crossing<Receiver>(d, sink, mid, 0., end);
+    double low = crossing<Receiver>(d, sink, lo, 0., center);
+    double high = crossing<Receiver>(d, sink, hi, center, end);
+    return {center, (high - low) / derate};
+}
+
 // Gate provides independent delay/slew table lookups at the specified load.
 template <class Gate>
 RC_INLINE Result cell(Gate gate, double total, double remote, double resistance, double lo, double mid,
                       double hi, double derate, Drive &drive) {
     drive.width = 0.;
     Result nominal = gate(total);
-    if (total <= 0. || remote < .001 * total || resistance <= 0. || nominal.slew <= 0.)
+    if (total <= 0. || remote < .001 * (total - remote) || resistance <= 0. || nominal.slew <= 0.)
         return nominal;
     double rd = -log(mid) * fabs(gate(total + 1.).delay - nominal.delay);
     if (rd < 1e-5 || resistance < .001 * rd)
@@ -199,58 +190,48 @@ RC_INLINE Result cell(Gate gate, double total, double remote, double resistance,
             cap=near;
             if(!fit_pi(gate,total,rd,slow,fast,qslow,lo,mid,hi,derate,cap,w,start)) return nominal;
         }
-    } else if(!match_ramp(nominal.slew*derate,rd*total,lo,mid,hi,w)) return nominal;
-    Result g=gate(cap);
-    // A ramp outside the DMP driver search interval uses its table slew at
-    // Ceff. A failed load crossing separately falls back at that receiver.
-    double upper=w+2.*total*(rd+resistance);
-    double high=pi_cross(poles, hi, w);
-    if (high>upper) return g;
-    double slew = (high - pi_cross(poles, lo, w)) / derate;
-    drive = {poles, w, pi_cross(poles, mid, w), upper};
-    return {g.delay, slew};
-}
-// At a receiver the driver waveform is filtered by a pole with time
-// constant equal to that sink's Elmore delay. Use divided differences of
-// the single-pole response (with its continuous limit for coincident poles).
-RC_INLINE Result cascaded(double t, double w, double tau, double e, Result ve) {
-    if (fabs(tau - e) < 1e-5 * e)
-        tau = e * (1. + 1e-5);
-    Result a = voltage(t, w, tau);
-    double factor = tau / (tau - e);
-    return {ve.delay + factor * (a.delay - ve.delay), ve.slew + factor * (a.slew - ve.slew)};
-}
-RC_INLINE double sink_cross(const Drive &d, double v, double e) {
-    const auto &p = d.poles;
-    double w = d.width, lower = 0., upper = w + 10. * (p.slow + e);
-    double t = single_cross(v, w, e + p.fast + p.slow_weight * (p.slow - p.fast));
-    for (int i = 0; i < 10; i++) {
-        Result ve = voltage(t, w, e);
-        Result a = cascaded(t, w, p.slow, e, ve), b = cascaded(t, w, p.fast, e, ve);
-        double residual = b.delay + p.slow_weight * (a.delay - b.delay) - v;
-        if (fabs(residual) < 2e-7)
-            break;
-        if (residual > 0.)
-            upper = t;
-        else
-            lower = t;
-        double slope = b.slew + p.slow_weight * (a.slew - b.slew);
-        double next = t - residual / fmax(slope, 1e-15);
-        t = (next > lower && next < upper) ? next : .5 * (lower + upper);
+    } else {
+        // With negligible near capacitance, only onset and width are unknown.
+        cap = remote;
+        auto g = gate(cap);
+        double tau = rd * cap, span = g.slew * derate / (hi - lo);
+        w = span;
+        start = g.delay + log(1. - mid) * tau - mid * w;
+        for (int i = 0; i < 100; ++i) {
+            auto a = crossing_eq(g.delay - start - (mid - lo) * span, w, tau, rd, lo);
+            auto b = crossing_eq(g.delay - start, w, tau, rd, mid);
+            double det = a.onset * b.width - b.onset * a.width;
+            if (det == 0.) return g;
+            double ds = (b.error * a.width - a.error * b.width) / det;
+            double dw = (a.error * b.onset - b.error * a.onset) / det;
+            bool done = fabs(ds) <= .01 * fabs(start) && fabs(dw) <= .01 * w;
+            start += ds;
+            w += dw;
+            if (!(w > 0.)) return g;
+            if (done) break;
+            if (i == 99) return g;
+        }
+        poles = {cap * (rd + resistance), 0., rd / (rd + resistance)};
     }
-    return t;
+    Result g=gate(cap);
+    Drive candidate{poles, w, 0., w + 2. * total * (rd + resistance), start};
+    auto vo = crossings<false>(candidate, 0., lo, mid, hi, derate);
+    if (!std::isfinite(vo.slew) || !std::isfinite(vo.delay)) return g;
+    candidate.midpoint = vo.delay;
+    drive = candidate;
+    return {near < .001 * remote ? start + vo.delay : g.delay, vo.slew};
 }
+
 RC_INLINE Result wire(double slew, double elmore, double lo, double mid, double hi, double derate, bool port,
                       const Drive &drive) {
     if (port)
         return {-log(1. - mid) * elmore, slew + elmore * log((1. - lo) / (1. - hi)) / derate};
     if (drive.width == 0. || elmore <= .001 * slew || elmore <= 0.)
         return {elmore, slew};
-    double high=sink_cross(drive,hi,elmore);
-    if (high>drive.upper+2.*elmore) return {elmore,slew};
-    double delay = sink_cross(drive, mid, elmore) - drive.midpoint;
-    return {delay < 0. ? elmore : delay,
-            fmax(slew, (high - sink_cross(drive, lo, elmore)) / derate)};
+    auto vl = crossings<true>(drive, elmore, lo, mid, hi, derate);
+    if (!std::isfinite(vl.slew) || !std::isfinite(vl.delay)) return {elmore, slew};
+    double delay = vl.delay - drive.midpoint;
+    return {delay < 0. ? elmore : delay, fmax(slew, vl.slew)};
 }
 } // namespace rcmodel
 #undef RC_INLINE

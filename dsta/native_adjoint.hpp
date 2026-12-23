@@ -12,6 +12,7 @@ struct PhaseTape {
     ReverseView device[2]{};
     vector<int> pred;
     const vector<int>* electric_levels=nullptr;
+    const vector<int>* timing_levels=nullptr;
     shared_ptr<vector<int>> slew_parent;
     shared_ptr<vector<rcmodel::Result>> samples; // ordered arc x early/late
 };
@@ -23,20 +24,35 @@ struct ElectricalJacobian {
 };
 using Jacobians = unordered_map<size_t, ElectricalJacobian>;
 
+// Sparse WNS visits only the two winning paths and their electrical cones.
+// Dense export and GPU/TNS sweeps retain contiguous accumulator arrays.
+struct Gradient {
+    vector<double> values;
+    unordered_map<int,double> sparse;
+    double& operator[](int i) { return values.empty() ? sparse[i] : values[i]; }
+    size_t size() const { return values.size(); }
+};
 struct PhysicalPullback {
     const Graph &g;
     const Schedule &s;
     const PhaseTape &tape;
     int h, K;
     const Clocks *clock; // CPU capture/CRPR clock cone or GPU data sweep
-    vector<double> &dload;
-    vector<double> &ddelay;
+    Gradient &dload, &ddelay;
     Jacobians &jacobians;
     struct Seed {
         double slew = 0., clock_at = 0.;
         map<int, double> delay, arrival;
     };
-    map<int, Seed, greater<int>> pending; // destination slots in reverse topological order
+    struct Later {
+        const Schedule* schedule;
+        bool operator()(int a,int b) const {
+            if(!schedule->graph.interleaved) return a>b;
+            auto x=schedule->priority(a),y=schedule->priority(b);
+            return x==y?a>b:x>y;
+        }
+    };
+    map<int, Seed, Later> pending{Later{&s}}; // destination slots in reverse topological order
 
     double slew(int v) const { return clock && !clock->shared ? clock->time(v).slew[h] : tape.sl[h][v]; }
     void slew_seed(int v, double w) {
@@ -167,8 +183,9 @@ struct PhysicalPullback {
         adj.zero();sa.zero();dc.zero();dd.zero();
         GPU<ReverseSeed> ds(seeds);
         cu(cudaError_t(dsta_seed(seeds.size(),ds.p,K+2,adj.p,sa.p)));
-        for(int l=int(s.levels.size())-2;l>=0;l--)
-            cu(cudaError_t(dsta_reverse_level(tape.device[h],s.levels[l],s.levels[l+1]-s.levels[l],tape.electric_levels?1:0,adj.p,sa.p,dc.p,dd.p)));
+        auto& levels=tape.timing_levels?*tape.timing_levels:s.levels;
+        for(int l=int(levels.size())-2;l>=0;l--)
+            cu(cudaError_t(dsta_reverse_level(tape.device[h],levels[l],levels[l+1]-levels[l],tape.electric_levels?1:0,adj.p,sa.p,dc.p,dd.p)));
         if(tape.electric_levels) {
             const auto& levels=*tape.electric_levels;
             for(int l=int(levels.size())-2;l>=0;l--)
@@ -204,26 +221,29 @@ struct PhysicalPullback {
     }
 };
 
-py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<PhaseTape> &phases,
-                        const vector<Choice> (&choices)[2], const vector<double> (&slack)[2],
-                        Jacobians &jacobians,const vector<int>& endpoint_pins) {
-    vector<double> dc[2], dd[2];
+// One sweep can be seeded by any contiguous set of endpoint pins. Keep
+// both RF choices of a pin together: at most one contributes to each TNS.
+void accumulate_native(const Graph &g, const Schedule &s, int K, const vector<PhaseTape> &phases,
+                       const vector<Choice> (&choices)[2], const vector<double> (&slack)[2],
+                       Jacobians &jacobians,const vector<int>& endpoint_pins,
+                       const vector<int>& score_index, int first, int last,
+                       Gradient (&dc)[2], Gradient (&dd)[2],bool grouped) {
+    auto slot=[&](int v){return 2*score_index[v/2]+v%2;};
     for (int check = 0; check < 2; check++) {
-        dc[check].resize(g.nets.size());
-        dd[check].resize(g.arcs.size());
         vector<vector<int>> active(phases.size());
         int worst = -1;
-        for (int pin:endpoint_pins) {
-            int v = 2 * pin + (slack[check][2 * pin + 1] < slack[check][2 * pin]);
-            if (slack[check][v] >= 0.)
+        for (int i=first;i<last;++i) {
+            int j=2*i+(slack[check][2*i+1]<slack[check][2*i]);
+            int v=2*endpoint_pins[i]+j%2;
+            if (slack[check][j] >= 0.)
                 continue;
             if (g.cfg.objective == "tns")
-                active[choices[check][v].phase].push_back(v);
-            else if (worst < 0 || slack[check][v] < slack[check][worst])
-                worst = v;
+                active[choices[check][j].phase].push_back(v);
+            else if (worst < 0 || slack[check][j] < slack[check][worst])
+                worst = j;
         }
         if (worst >= 0)
-            active[choices[check][worst].phase].push_back(worst);
+            active[choices[check][worst].phase].push_back(2*endpoint_pins[worst/2]+worst%2);
         for (size_t i = 0; i < phases.size(); i++) {
             if (active[i].empty())
                 continue;
@@ -237,7 +257,7 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                              opposite_clock{g,s,p,h,K,p.opposite,dc[h],dd[h],jacobians};
             double sign = h ? 1. : -1.;
             for (int v : active[i]) {
-                const Choice &choice = choices[h][v];
+                const Choice &choice = choices[h][slot(v)];
                 int expr = choice.expression;
                 if (expr == Constant)
                     continue;
@@ -286,7 +306,7 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
                     }
                 }
             }
-            bool use_gpu=g.cfg.graph_slew && (g.cfg.reverse=="gpu" ||
+            bool use_gpu=!grouped && g.cfg.graph_slew && (g.cfg.reverse=="gpu" ||
                          (g.cfg.reverse=="auto" && active[i].size()>=512 && s.order.size()>2000000 && g.cfg.objective=="tns"));
             if(use_gpu) data.finish_device(); else data.finish();
             if(g.cfg.reverse=="gpu" && use_gpu) capture_data.finish_device(); else capture_data.finish();
@@ -294,6 +314,213 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
             same.finish();
             opp.finish();
         }
+    }
+}
+
+// Cache the contribution of each endpoint group at the last evaluated trial.
+// Overlapping launch, clock, and slew cones add linearly once winners are fixed.
+// Replace the entire old contribution even when the new group has no violations.
+struct TnsCache {
+    static constexpr int width=16;
+    using Terms=vector<pair<int,double>>;
+    struct Group {
+        Terms loads[2],delays[2];
+        bool dirty=false;
+        void collect(const Gradient (&dc)[2],const Gradient (&dd)[2]) {
+            for(int h=0;h<2;h++) {
+                loads[h].reserve(dc[h].sparse.size());
+                delays[h].reserve(dd[h].sparse.size());
+                for(auto [i,x]:dc[h].sparse) if(x) loads[h].emplace_back(i,x);
+                for(auto [i,x]:dd[h].sparse) if(x) delays[h].emplace_back(i,x);
+            }
+        }
+    };
+    vector<Group> groups;
+    vector<int> pending;
+    Gradient dc[2],dd[2];
+    vector<long double> sum[2];
+    vector<int> support[2];
+    bool ready=false;
+    void invalidate() { ready=false; }
+    bool broad() const {
+        return ready && groups.size()>1 && pending.size()*2>groups.size();
+    }
+    void touch(int endpoint) {
+        if(!ready || endpoint<0) return;
+        int i=endpoint/width;
+        if(!groups[i].dirty) {
+            groups[i].dirty=true;
+            pending.push_back(i);
+        }
+    }
+    void prepare(const Graph& g,size_t count) {
+        if(ready) {
+            sort(pending.begin(),pending.end());
+            return;
+        }
+        groups.clear();
+        groups.resize((count+width-1)/width);
+        pending.resize(groups.size());
+        iota(pending.begin(),pending.end(),0);
+        for(int h=0;h<2;h++) {
+            dc[h].values.assign(g.nets.size(),0.);
+            dd[h].values.assign(g.arcs.size(),0.);
+            sum[h].assign(g.nets.size(),0.);
+            support[h].assign(g.nets.size(),0);
+        }
+    }
+    void apply(const Group& group,int sign) {
+        for(int h=0;h<2;h++) {
+            // Delay weights are integral. Clear a continuous coordinate
+            // exactly when its final contributing group disappears.
+            for(auto [i,x]:group.loads[h]) {
+                support[h][i]+=sign;
+                sum[h][i]+=sign*x;
+                if(!support[h][i]) sum[h][i]=0.;
+                dc[h].values[i]=double(sum[h][i]);
+            }
+            for(auto [i,x]:group.delays[h]) dd[h].values[i]+=sign*x;
+        }
+    }
+};
+
+// A delta contains replacement values, including explicit zero pairs. The
+// candidate set is the union of old and new coordinates of the dirty groups.
+struct ChangedCoordinates {
+    vector<int> ids;
+    vector<array<double,2>> prior;
+    void include(const TnsCache::Terms (&terms)[2]) {
+        for(const auto& lane:terms) for(const auto& x:lane) ids.push_back(x.first);
+    }
+    void snapshot(const Gradient (&grad)[2]) {
+        sort(ids.begin(),ids.end());
+        ids.erase(unique(ids.begin(),ids.end()),ids.end());
+        prior.reserve(ids.size());
+        for(int i:ids) prior.push_back({grad[0].values[i],grad[1].values[i]});
+    }
+    template<class Emit> void emit_changes(const Gradient (&grad)[2],Emit emit) const {
+        for(size_t k=0;k<ids.size();k++) {
+            int i=ids[k];
+            if(prior[k][0]!=grad[0].values[i] || prior[k][1]!=grad[1].values[i]) emit(i);
+        }
+    }
+};
+
+template<class Loads,class Delays>
+py::dict sparse_export(const Graph& g,Loads loads,Delays delays) {
+    py::dict out;
+    vector<string> nets, src, dst;
+    vector<int> net_ids, edge_ids, src_rf, dst_rf;
+    vector<double> load[2], delay[2];
+    loads([&](int i,double setup,double hold) {
+        net_ids.push_back(i);
+        if(!g.cfg.indexed) nets.emplace_back(g.nets[i].name);
+        load[0].push_back(setup);load[1].push_back(hold);
+    });
+    delays([&](int i,double setup,double hold) {
+        auto &a = g.arcs[i];
+        edge_ids.push_back(i);
+        if(!g.cfg.indexed) {
+            src.emplace_back(g.name(a.s / 2));
+            dst.emplace_back(g.name(a.d / 2));
+            src_rf.push_back(a.s % 2);
+            dst_rf.push_back(a.d % 2);
+        }
+        delay[0].push_back(setup);delay[1].push_back(hold);
+    });
+    if(g.cfg.indexed) {
+        // Return snapshots, never writable views into the persistent cache.
+        out["net_ids"]=py::array_t<int>(net_ids.size(),net_ids.data());
+        out["edge_ids"]=py::array_t<int>(edge_ids.size(),edge_ids.data());
+        for(int h=0;h<2;h++) {
+            out[h?"hold_dload":"setup_dload"]=py::array_t<double>(load[h].size(),load[h].data());
+            out[h?"hold_ddelay":"setup_ddelay"]=py::array_t<double>(delay[h].size(),delay[h].data());
+        }
+        return out;
+    }
+    out["net_names"] = nets;
+    out["net_ids"] = net_ids;
+    out["edge_ids"] = edge_ids;
+    out["src_pin"] = src;
+    out["dst_pin"] = dst;
+    out["src_rf"] = src_rf;
+    out["dst_rf"] = dst_rf;
+    out["setup_dload"] = load[0];
+    out["hold_dload"] = load[1];
+    out["setup_ddelay"] = delay[0];
+    out["hold_ddelay"] = delay[1];
+    return out;
+}
+
+py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<PhaseTape> &phases,
+                        const vector<Choice> (&choices)[2], const vector<double> (&slack)[2],
+                        vector<Jacobians>& workers,const vector<int>& endpoint_pins,
+                        const vector<int>& score_index,TnsCache* cache,py::dict& stats,bool delta) {
+    bool sparse=!g.cfg.dense && g.cfg.objective=="wns" && g.cfg.reverse!="gpu";
+    Gradient local_dc[2],local_dd[2];
+    auto& dc=cache?cache->dc:local_dc;
+    auto& dd=cache?cache->dd:local_dd;
+    ChangedCoordinates loads,delays;
+    int count=endpoint_pins.size(),visited=0;
+    auto start=Clock::now();
+    if(cache) {
+        stats["tns_cache_initialized"]=!cache->ready;
+        cache->prepare(g,count);
+        const auto& pending=cache->pending;
+        int n=pending.size();
+        vector<TnsCache::Group> updates(n);
+        // Assign each group a stable owner, so the same worker-local
+        // Jacobian cache is reused after parallel initialization.
+        int owners=workers.size();
+        vector<vector<int>> jobs(owners);
+        for(int j=0;j<n;++j) jobs[pending[j]%owners].push_back(j);
+        vector<exception_ptr> failures(owners);
+#pragma omp parallel for schedule(static,1) if(n>1 && owners>1) num_threads(owners)
+        for(int w=0;w<owners;w++) {
+            try {
+                for(int j:jobs[w]) {
+                    int begin=pending[j]*TnsCache::width;
+                    Gradient l[2],d[2];
+                    accumulate_native(g,s,K,phases,choices,slack,workers[w],endpoint_pins,score_index,
+                                      begin,min(count,begin+TnsCache::width),l,d,true);
+                    updates[j].collect(l,d);
+                }
+            } catch(...) {failures[w]=current_exception();}
+        }
+        for(auto& error:failures) if(error) rethrow_exception(error);
+        if(delta) {
+            for(int j=0;j<n;++j) {
+                const auto& old=cache->groups[pending[j]];
+                loads.include(old.loads);loads.include(updates[j].loads);
+                delays.include(old.delays);delays.include(updates[j].delays);
+            }
+            loads.snapshot(dc);delays.snapshot(dd);
+        }
+        // Keep the same serial group reduction order for every worker count.
+        for(int j=0;j<n;++j) {
+            int i=pending[j];
+            auto& group=cache->groups[i];
+            if(cache->ready) cache->apply(group,-1);
+            group=move(updates[j]);
+            cache->apply(group,1);
+            visited+=min(TnsCache::width,count-i*TnsCache::width);
+        }
+        cache->pending.clear();
+        cache->ready=true;
+    } else {
+        if(!sparse) for(int h=0;h<2;h++) {
+            dc[h].values.resize(g.nets.size());
+            dd[h].values.resize(g.arcs.size());
+        }
+        accumulate_native(g,s,K,phases,choices,slack,workers.front(),endpoint_pins,score_index,
+                          0,count,dc,dd,false);
+        visited=count;
+    }
+    if(g.cfg.objective=="tns") {
+        stats["reverse_sweep_seconds"]=seconds(start);
+        stats["incremental_reverse"]=cache && visited<count;
+        stats["reverse_endpoint_pins"]=visited;
+        stats["reverse_total_pins"]=count;
     }
     py::dict out;
     if (g.cfg.dense) {
@@ -315,42 +542,26 @@ py::dict reverse_native(const Graph &g, const Schedule &s, int K, const vector<P
         out["edge_delay_table"] = dt;
         for (int h = 0; h < 2; h++) {
             py::array_t<double> loads(dc[h].size()), delays(dd[h].size());
-            copy(dc[h].begin(), dc[h].end(), loads.mutable_data());
-            copy(dd[h].begin(), dd[h].end(), delays.mutable_data());
+            copy(dc[h].values.begin(), dc[h].values.end(), loads.mutable_data());
+            copy(dd[h].values.begin(), dd[h].values.end(), delays.mutable_data());
             out[h ? "hold_dload" : "setup_dload"] = loads;
             out[h ? "hold_ddelay" : "setup_ddelay"] = delays;
         }
         return out;
     }
-    vector<string> nets, src, dst;
-    vector<int> edge_ids, src_rf, dst_rf;
-    vector<double> load[2], delay[2];
-    for (size_t i = 0; i < g.nets.size(); i++)
-        if (dc[0][i] || dc[1][i]) {
-            nets.emplace_back(g.nets[i].name);
-            for (int h = 0; h < 2; h++)
-                load[h].push_back(dc[h][i]);
+    auto nonzero=[&](Gradient (&grad)[2],const ChangedCoordinates& changes,auto emit) {
+        if(delta) changes.emit_changes(grad,emit);
+        else if (sparse) {
+            set<int> ids;
+            for (const auto& lane:grad)
+                for (auto [id,w]:lane.sparse) if (w) ids.insert(id);
+            for (int i:ids) emit(i);
+        } else {
+            for (int i=0;i<int(grad[0].size());++i)
+                if (grad[0].values[i] || grad[1].values[i]) emit(i);
         }
-    for (size_t i = 0; i < g.arcs.size(); i++)
-        if (dd[0][i] || dd[1][i]) {
-            auto &a = g.arcs[i];
-            edge_ids.push_back(i);
-            src.emplace_back(g.name(a.s / 2));
-            dst.emplace_back(g.name(a.d / 2));
-            src_rf.push_back(a.s % 2);
-            dst_rf.push_back(a.d % 2);
-            for (int h = 0; h < 2; h++)
-                delay[h].push_back(dd[h][i]);
-        }
-    out["net_names"] = nets;
-    out["edge_ids"] = edge_ids;
-    out["src_pin"] = src;
-    out["dst_pin"] = dst;
-    out["src_rf"] = src_rf;
-    out["dst_rf"] = dst_rf;
-    out["setup_dload"] = load[0];
-    out["hold_dload"] = load[1];
-    out["setup_ddelay"] = delay[0];
-    out["hold_ddelay"] = delay[1];
-    return out;
+    };
+    return sparse_export(g,
+        [&](auto emit){nonzero(dc,loads,[&](int i){emit(i,dc[0][i],dc[1][i]);});},
+        [&](auto emit){nonzero(dd,delays,[&](int i){emit(i,dd[0][i],dd[1][i]);});});
 }

@@ -1,0 +1,55 @@
+{
+  "coralnpu": {
+    "build": "_native_design_b31667ad0a3d98cb.so",
+    "indexed": {
+      "warmup": {
+        "wall_ms": 69.80033894069493,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 22.92604224930983,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 23.313411744311452,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 23.436644944013096,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 23.313411744311452
+    },
+    "delta": {
+      "warmup": {
+        "wall_ms": 17.595117882592604,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 17.03870944038499,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.475902186357416,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.211303503951058,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 16.475902186357416
+    }
+  }
+}

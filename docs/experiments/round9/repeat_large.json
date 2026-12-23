@@ -1,0 +1,354 @@
+{
+  "coralnpu": {
+    "build": "_native_design_3ad77dea7fb8de82.so",
+    "edits": [
+      {
+        "resizes": {
+          "_1879988_": "INVx2_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx4_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx8_ASAP7_75t_R"
+        }
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240462,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240462,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240678,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240678,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240894,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240894,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              241110,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              241110,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "delete_buffers": [
+          "place122446"
+        ]
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240462,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place122446"
+        ]
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx4_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240462,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place122446"
+        ]
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx8_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240678,
+              105300
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place122446"
+        ]
+      },
+      {
+        "resizes": {
+          "_1879988_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_0144692_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_1879988_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              240678,
+              105570
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place122446"
+        ]
+      }
+    ],
+    "cold": [
+      {
+        "wall_ms": 790.1417990215123,
+        "forward_ms": 10330.90054593049,
+        "total_ms": 11121.042344952002,
+        "endpoint_seconds": 460.98808,
+        "backward_seconds": 323.535062,
+        "reverse_sweep_seconds": 317.37060099999997,
+        "groups": 9943,
+        "cached_rows": 2961635
+      },
+      {
+        "wall_ms": 687.5678771175444,
+        "forward_ms": 11500.7409369573,
+        "total_ms": 12188.308814074844,
+        "endpoint_seconds": 367.451894,
+        "backward_seconds": 315.764681,
+        "reverse_sweep_seconds": 310.343745,
+        "groups": 9943,
+        "cached_rows": 2961636
+      },
+      {
+        "wall_ms": 553.0537671875209,
+        "forward_ms": 7681.659200927243,
+        "total_ms": 8234.712968114763,
+        "endpoint_seconds": 254.774995,
+        "backward_seconds": 294.708745,
+        "reverse_sweep_seconds": 290.16324399999996,
+        "groups": 9943,
+        "cached_rows": 2961634
+      }
+    ],
+    "indexed": {
+      "first_ms": 46.151552436640486,
+      "samples_ms": [
+        4.5813954347977415,
+        4.544514114968479,
+        4.777694994118065,
+        4.497031433857046,
+        4.516504239290953
+      ],
+      "median_ms": 4.544514114968479
+    },
+    "delta": {
+      "first_ms": 1.963468239409849,
+      "samples_ms": [
+        2.068062691250816,
+        1.9289835036033764,
+        1.990961070987396,
+        1.837649499066174,
+        1.8163969361921772
+      ],
+      "median_ms": 1.9289835036033764
+    },
+    "varied": {
+      "first_ms": 1.761971871019341,
+      "samples_ms": [
+        1.689697863184847,
+        1.9508317491272464,
+        1.96091974794399,
+        1.9962428050348535,
+        1.7401992517989129
+      ],
+      "median_ms": 1.9508317491272464
+    },
+    "resized": {
+      "first_ms": 1.7869725706987083,
+      "samples_ms": [
+        1.7090339970309287,
+        1.702235618722625,
+        2.007631745073013,
+        1.9083365623373538,
+        1.926057564560324
+      ],
+      "median_ms": 1.9083365623373538
+    },
+    "consume": {
+      "first_ms": 1.9358821300556883,
+      "samples_ms": [
+        1.9651455077109858,
+        2.0578923140419647,
+        1.9419424934312701,
+        1.946849501109682,
+        1.9083420629613101
+      ],
+      "median_ms": 1.946849501109682
+    }
+  }
+}

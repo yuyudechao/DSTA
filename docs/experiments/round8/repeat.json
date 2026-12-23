@@ -1,0 +1,221 @@
+{
+  "aes": {
+    "build": "_native_design_b31667ad0a3d98cb.so",
+    "indexed": {
+      "warmup": {
+        "wall_ms": 10.43085238779895,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 8.19444986700546,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 9.413345440407284,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 9.239832259481773,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 10.076588121592067,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 9.305793806561269,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 9.305793806561269
+    },
+    "delta": {
+      "warmup": {
+        "wall_ms": 8.711317059351131,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 8.993239302071743,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 9.057902003405616,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 7.915323178167455,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.750770255574025,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.934491823310964,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 8.934491823310964
+    }
+  },
+  "jpeg": {
+    "build": "_native_design_b31667ad0a3d98cb.so",
+    "indexed": {
+      "warmup": {
+        "wall_ms": 17.261768618482165,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 17.04320713179186,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.954274629824795,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.993941375403665,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 17.576836500666104,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.96507487213239,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 16.993941375403665
+    },
+    "delta": {
+      "warmup": {
+        "wall_ms": 16.529752130736597,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 17.18128562788479,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.14670800336171,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.51130367827136,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.32384056574665,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 16.715894307708368,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 16.51130367827136
+    }
+  },
+  "nyuzi": {
+    "build": "_native_design_b31667ad0a3d98cb.so",
+    "indexed": {
+      "warmup": {
+        "wall_ms": 26.85051699518226,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 20.06994330440648,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 18.93036019464489,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 15.908005443634465,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 12.187700878712349,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 12.311370315728709,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 15.908005443634465
+    },
+    "delta": {
+      "warmup": {
+        "wall_ms": 8.578000997658819,
+        "captures": 0,
+        "replays": 0
+      },
+      "samples": [
+        {
+          "wall_ms": 8.471788562019356,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.458462310954928,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.438820877927355,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.441004320047796,
+          "captures": 0,
+          "replays": 0
+        },
+        {
+          "wall_ms": 8.426990563748404,
+          "captures": 0,
+          "replays": 0
+        }
+      ],
+      "wall_ms": 8.441004320047796
+    }
+  }
+}

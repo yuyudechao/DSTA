@@ -1,0 +1,5495 @@
+{
+  "aes": {
+    "build": "_native_design_8f72d5b21d142735.so",
+    "edits": [
+      {
+        "resizes": {
+          "_25505_": "INVx2_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx4_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx8_ASAP7_75t_R"
+        }
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28458,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28458,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28674,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28674,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28890,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28890,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              29106,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              29106,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "delete_buffers": [
+          "place3932"
+        ]
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28458,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place3932"
+        ]
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx4_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28458,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place3932"
+        ]
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx8_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28674,
+              23490
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place3932"
+        ]
+      },
+      {
+        "resizes": {
+          "_25505_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_01254_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_25505_/A",
+              "_25469_/A1"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              28674,
+              23760
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place3932"
+        ]
+      },
+      {}
+    ],
+    "cpu": {
+      "cold": {
+        "wall_ms": 33.59665907919407,
+        "backward_ms": 14.900793,
+        "sweep_ms": 14.461568,
+        "endpoint_pins": 691,
+        "downloaded_rf_pins": 104666
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 5.771724681835622,
+          "backward_ms": 0.8555037500000001,
+          "sweep_ms": 0.49121225
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 6.705586099997163,
+              "backward_ms": 0.910138,
+              "sweep_ms": 0.544252,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 4.83078183606267,
+              "backward_ms": 0.933998,
+              "sweep_ms": 0.557607,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 6.521988194435835,
+              "backward_ms": 0.833502,
+              "sweep_ms": 0.477804,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 5.427085096016526,
+              "backward_ms": 0.860194,
+              "sweep_ms": 0.49797,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 6.458887131884694,
+              "backward_ms": 0.852239,
+              "sweep_ms": 0.49508699999999994,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 4.773788852617145,
+              "backward_ms": 0.902366,
+              "sweep_ms": 0.547532,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 6.5289749763906,
+              "backward_ms": 0.86179,
+              "sweep_ms": 0.509622,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 5.394886014983058,
+              "backward_ms": 0.84177,
+              "sweep_ms": 0.484649,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 6.4749279990792274,
+              "backward_ms": 0.833684,
+              "sweep_ms": 0.476157,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 4.791673040017486,
+              "backward_ms": 0.884028,
+              "sweep_ms": 0.530189,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 6.476361071690917,
+              "backward_ms": 0.817122,
+              "sweep_ms": 0.452549,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 5.332832923159003,
+              "backward_ms": 0.822664,
+              "sweep_ms": 0.473222,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 6.4265187829732895,
+              "backward_ms": 0.821708,
+              "sweep_ms": 0.466276,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 4.786438075825572,
+              "backward_ms": 0.902084,
+              "sweep_ms": 0.543422,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 6.482783937826753,
+              "backward_ms": 0.823062,
+              "sweep_ms": 0.457084,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 5.329831037670374,
+              "backward_ms": 0.821288,
+              "sweep_ms": 0.47197500000000003,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 6.490958854556084,
+              "backward_ms": 0.8729560000000001,
+              "sweep_ms": 0.48976,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 4.774167900905013,
+              "backward_ms": 0.886653,
+              "sweep_ms": 0.530834,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 6.483385106548667,
+              "backward_ms": 0.830188,
+              "sweep_ms": 0.46056899999999995,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 5.338386865332723,
+              "backward_ms": 0.832218,
+              "sweep_ms": 0.483686,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ]
+        ]
+      },
+      "delta": {
+        "median": {
+          "wall_ms": 4.8801699304021895,
+          "backward_ms": 0.58524225,
+          "sweep_ms": 0.565689
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 5.506827030330896,
+              "backward_ms": 0.59884,
+              "sweep_ms": 0.577921,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 3.9758291095495224,
+              "backward_ms": 0.601009,
+              "sweep_ms": 0.587802,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 5.474938079714775,
+              "backward_ms": 0.563024,
+              "sweep_ms": 0.5426650000000001,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 4.622624022886157,
+              "backward_ms": 0.5787420000000001,
+              "sweep_ms": 0.5638880000000001,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 5.488950060680509,
+              "backward_ms": 0.5846659999999999,
+              "sweep_ms": 0.563734,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 3.9696989115327597,
+              "backward_ms": 0.5807950000000001,
+              "sweep_ms": 0.567855,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 5.528715904802084,
+              "backward_ms": 0.592685,
+              "sweep_ms": 0.5720369999999999,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 4.564773058518767,
+              "backward_ms": 0.582823,
+              "sweep_ms": 0.558717,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 5.495866062119603,
+              "backward_ms": 0.604596,
+              "sweep_ms": 0.583812,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 3.9592317771166563,
+              "backward_ms": 0.586484,
+              "sweep_ms": 0.5732619999999999,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 5.471523152664304,
+              "backward_ms": 0.567949,
+              "sweep_ms": 0.547512,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 4.55575087107718,
+              "backward_ms": 0.573319,
+              "sweep_ms": 0.5581699999999999,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 5.4513688664883375,
+              "backward_ms": 0.581533,
+              "sweep_ms": 0.561015,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 3.9492850191891193,
+              "backward_ms": 0.567235,
+              "sweep_ms": 0.554234,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 5.476963939145207,
+              "backward_ms": 0.567693,
+              "sweep_ms": 0.546886,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 4.534076899290085,
+              "backward_ms": 0.574438,
+              "sweep_ms": 0.559303,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ],
+          [
+            {
+              "wall_ms": 5.479324841871858,
+              "backward_ms": 0.596063,
+              "sweep_ms": 0.574898,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            },
+            {
+              "wall_ms": 3.955588908866048,
+              "backward_ms": 0.5861500000000001,
+              "sweep_ms": 0.5733170000000001,
+              "endpoint_pins": 16,
+              "downloaded_rf_pins": 948
+            },
+            {
+              "wall_ms": 5.50655578263104,
+              "backward_ms": 0.594323,
+              "sweep_ms": 0.573782,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1916
+            },
+            {
+              "wall_ms": 4.579210188239813,
+              "backward_ms": 0.59225,
+              "sweep_ms": 0.577691,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 1918
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -39228.28747122098,
+            -268.95115204398104,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 5.74509403668344,
+            "backward_ms": 0.86311,
+            "sweep_ms": 0.455408,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        },
+        {
+          "timing": [
+            -39402.768720459404,
+            -292.4578686728566,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.0802909061312675,
+            "backward_ms": 0.934093,
+            "sweep_ms": 0.529281,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 944
+          }
+        },
+        {
+          "timing": [
+            -39756.12642491013,
+            -339.0161219293929,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.440376069396734,
+            "backward_ms": 1.264062,
+            "sweep_ms": 0.8901749999999999,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 944
+          }
+        },
+        {
+          "timing": [
+            -38982.96338169756,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.312677076086402,
+            "backward_ms": 0.8668830000000001,
+            "sweep_ms": 0.49728700000000003,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38983.444203378844,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.220756934955716,
+            "backward_ms": 0.848014,
+            "sweep_ms": 0.49806199999999995,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38977.847250856365,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.230521852150559,
+            "backward_ms": 0.862873,
+            "sweep_ms": 0.504683,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38978.32496293387,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.2346930131316185,
+            "backward_ms": 0.86328,
+            "sweep_ms": 0.509232,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38972.72955747221,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.215957131236792,
+            "backward_ms": 0.857611,
+            "sweep_ms": 0.49587800000000004,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38973.20423077606,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.2490188498049974,
+            "backward_ms": 0.8541850000000001,
+            "sweep_ms": 0.48907,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38967.61052085524,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.2282291688025,
+            "backward_ms": 0.855703,
+            "sweep_ms": 0.501407,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -38968.08194899287,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.232481122016907,
+            "backward_ms": 0.87484,
+            "sweep_ms": 0.525936,
+            "endpoint_pins": 16,
+            "downloaded_rf_pins": 948
+          }
+        },
+        {
+          "timing": [
+            -39445.106171978805,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 5.887962179258466,
+            "backward_ms": 0.853267,
+            "sweep_ms": 0.49762500000000004,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1916
+          }
+        },
+        {
+          "timing": [
+            -39278.1287134129,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.932308103889227,
+            "backward_ms": 0.828862,
+            "sweep_ms": 0.480468,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        },
+        {
+          "timing": [
+            -39278.60953509418,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.931105999276042,
+            "backward_ms": 0.8152119999999999,
+            "sweep_ms": 0.459677,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        },
+        {
+          "timing": [
+            -39273.012582571704,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.816742148250341,
+            "backward_ms": 0.8357800000000001,
+            "sweep_ms": 0.463342,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        },
+        {
+          "timing": [
+            -39273.490294649215,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 4.893400007858872,
+            "backward_ms": 0.8245439999999999,
+            "sweep_ms": 0.468638,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        },
+        {
+          "timing": [
+            -39149.94084026346,
+            -257.18864954830593,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 5.735797109082341,
+            "backward_ms": 0.836831,
+            "sweep_ms": 0.48079500000000003,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 1918
+          }
+        }
+      ]
+    },
+    "resident": {
+      "cold": {
+        "wall_ms": 79.52845189720392,
+        "backward_ms": 79.128055,
+        "sweep_ms": 78.33759599999999,
+        "endpoint_pins": 691,
+        "downloaded_gradient_rows": 6871,
+        "downloaded_rf_pins": 0
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 13.040396734140813,
+          "backward_ms": 8.88830175,
+          "sweep_ms": 8.47558475
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 13.626785017549992,
+              "backward_ms": 8.956358,
+              "sweep_ms": 8.565356999999999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.032351922243834,
+              "backward_ms": 8.622689,
+              "sweep_ms": 8.193052,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.935213908553123,
+              "backward_ms": 9.188444,
+              "sweep_ms": 8.761235,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.61487789452076,
+              "backward_ms": 8.803416,
+              "sweep_ms": 8.382695,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.694671913981438,
+              "backward_ms": 8.986445,
+              "sweep_ms": 8.570950000000002,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.00608885847032,
+              "backward_ms": 8.618031,
+              "sweep_ms": 8.191901999999999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.892737915739417,
+              "backward_ms": 9.172267,
+              "sweep_ms": 8.761088,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.601418886333704,
+              "backward_ms": 8.804159,
+              "sweep_ms": 8.384411,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.676999835297465,
+              "backward_ms": 8.983597,
+              "sweep_ms": 8.569995,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.003039941191673,
+              "backward_ms": 8.612703,
+              "sweep_ms": 8.191604,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.895458076149225,
+              "backward_ms": 9.167914,
+              "sweep_ms": 8.76046,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.58608908392489,
+              "backward_ms": 8.788993,
+              "sweep_ms": 8.394852,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.558526057749987,
+              "backward_ms": 8.89959,
+              "sweep_ms": 8.563413,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 11.929458938539028,
+              "backward_ms": 8.553787,
+              "sweep_ms": 8.174185000000001,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.76143004745245,
+              "backward_ms": 9.121073,
+              "sweep_ms": 8.759032999999999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.512679910287261,
+              "backward_ms": 8.753314999999999,
+              "sweep_ms": 8.378722999999999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.596571050584316,
+              "backward_ms": 8.922345,
+              "sweep_ms": 8.564943,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 11.859089834615588,
+              "backward_ms": 8.557110999999999,
+              "sweep_ms": 8.179491,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6871,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.83968791924417,
+              "backward_ms": 9.174308000000002,
+              "sweep_ms": 8.763209,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.538279173895717,
+              "backward_ms": 8.742712,
+              "sweep_ms": 8.373758,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 6818,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "device": {
+        "median": {
+          "wall_ms": 13.495143037289381,
+          "backward_ms": 9.003533000000001,
+          "sweep_ms": 8.83123475
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 15.570812858641148,
+              "backward_ms": 10.095088,
+              "sweep_ms": 9.97311,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.567452784627676,
+              "backward_ms": 9.637958000000001,
+              "sweep_ms": 9.515272,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 15.796980122104287,
+              "backward_ms": 10.305058,
+              "sweep_ms": 10.190334,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 14.244004851207137,
+              "backward_ms": 9.874112,
+              "sweep_ms": 9.744997999999999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 15.513071790337563,
+              "backward_ms": 10.108056000000001,
+              "sweep_ms": 9.96955,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.646103907376528,
+              "backward_ms": 9.644499000000001,
+              "sweep_ms": 9.514791,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 15.750518068671227,
+              "backward_ms": 10.309169,
+              "sweep_ms": 10.192348,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 14.221640070900321,
+              "backward_ms": 9.878503,
+              "sweep_ms": 9.743443,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 15.485609881579876,
+              "backward_ms": 10.117170999999999,
+              "sweep_ms": 9.962549,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.24628509953618,
+              "backward_ms": 8.383647,
+              "sweep_ms": 8.19498,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.77679011784494,
+              "backward_ms": 8.927561,
+              "sweep_ms": 8.771887000000001,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.471887050196528,
+              "backward_ms": 8.585753,
+              "sweep_ms": 8.395523,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.630833011120558,
+              "backward_ms": 8.761948,
+              "sweep_ms": 8.588021,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 11.778444051742554,
+              "backward_ms": 8.350701,
+              "sweep_ms": 8.193007,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 14.502044999971986,
+              "backward_ms": 9.088471,
+              "sweep_ms": 8.816667,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.26750498265028,
+              "backward_ms": 8.544661999999999,
+              "sweep_ms": 8.409145,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 13.499255990609527,
+              "backward_ms": 8.704875000000001,
+              "sweep_ms": 8.577999,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 11.737735010683537,
+              "backward_ms": 8.32758,
+              "sweep_ms": 8.205540000000001,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 13.704393059015274,
+              "backward_ms": 8.905698,
+              "sweep_ms": 8.767472,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 12.431129114702344,
+              "backward_ms": 8.524136,
+              "sweep_ms": 8.397299,
+              "endpoint_pins": 691,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -39228.28747122098,
+            -268.95115204398104,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 13.894706033170223,
+            "backward_ms": 9.114989,
+            "sweep_ms": 8.586897,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39402.768720459404,
+            -292.4578686728566,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.097986182197928,
+            "backward_ms": 8.868941,
+            "sweep_ms": 8.478134,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6866,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39756.12642491013,
+            -339.0161219293929,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 22.23884197883308,
+            "backward_ms": 19.007092,
+            "sweep_ms": 18.646749,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6827,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38982.96338169756,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.087804963812232,
+            "backward_ms": 8.60182,
+            "sweep_ms": 8.197779,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38983.444203378844,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.064171023666859,
+            "backward_ms": 8.603524,
+            "sweep_ms": 8.219539999999999,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38977.847250856365,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.070418102666736,
+            "backward_ms": 8.651435000000001,
+            "sweep_ms": 8.238652,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38978.32496293387,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.17863499186933,
+            "backward_ms": 8.688877,
+            "sweep_ms": 8.264717,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38972.72955747221,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.194410897791386,
+            "backward_ms": 8.635073,
+            "sweep_ms": 8.268853,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38973.20423077606,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 11.953409062698483,
+            "backward_ms": 8.552762,
+            "sweep_ms": 8.199676,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38967.61052085524,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 11.922600213438272,
+            "backward_ms": 8.543258999999999,
+            "sweep_ms": 8.200801,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -38968.08194899287,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 11.899178149178624,
+            "backward_ms": 8.548665,
+            "sweep_ms": 8.200937,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39445.106171978805,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 13.834405923262239,
+            "backward_ms": 9.091033,
+            "sweep_ms": 8.771916,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6818,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39278.1287134129,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.570963939651847,
+            "backward_ms": 8.742053,
+            "sweep_ms": 8.404340999999999,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6818,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39278.60953509418,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.542009120807052,
+            "backward_ms": 8.716629,
+            "sweep_ms": 8.392971000000001,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6818,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39273.012582571704,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.439881917089224,
+            "backward_ms": 8.737426,
+            "sweep_ms": 8.396405,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6818,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39273.490294649215,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 12.576842913404107,
+            "backward_ms": 8.801174,
+            "sweep_ms": 8.403475,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6818,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -39149.94084026346,
+            -257.18864954830593,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 13.54331593029201,
+            "backward_ms": 8.911099,
+            "sweep_ms": 8.573834000000002,
+            "endpoint_pins": 691,
+            "downloaded_gradient_rows": 6871,
+            "downloaded_rf_pins": 0
+          }
+        }
+      ]
+    },
+    "full": {
+      "cold": {
+        "wall_ms": 88.86356302537024,
+        "backward_ms": 50.809021,
+        "sweep_ms": 50.255478,
+        "endpoint_pins": 691,
+        "downloaded_rf_pins": 104666
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 34.02145981090143,
+          "backward_ms": 7.624696999999999,
+          "sweep_ms": 7.167055375
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 33.16067811101675,
+              "backward_ms": 7.961206,
+              "sweep_ms": 7.454797,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 36.357761127874255,
+              "backward_ms": 8.513523000000001,
+              "sweep_ms": 7.990532999999999,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 32.67088299617171,
+              "backward_ms": 7.259347,
+              "sweep_ms": 6.817894,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 34.80526199564338,
+              "backward_ms": 7.581619000000001,
+              "sweep_ms": 7.165396,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            }
+          ],
+          [
+            {
+              "wall_ms": 32.29961101897061,
+              "backward_ms": 7.087458,
+              "sweep_ms": 6.62237,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 34.79943820275366,
+              "backward_ms": 7.692145,
+              "sweep_ms": 7.267205,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 33.15446898341179,
+              "backward_ms": 7.656119,
+              "sweep_ms": 7.201855,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            },
+            {
+              "wall_ms": 34.92357605136931,
+              "backward_ms": 7.2461590000000005,
+              "sweep_ms": 6.816393,
+              "endpoint_pins": 691,
+              "downloaded_rf_pins": 104666
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -39228.28747122098,
+            -268.95115204398104,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 32.71431918255985,
+            "backward_ms": 7.2303690000000005,
+            "sweep_ms": 6.820063,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39402.768720459404,
+            -292.4578686728566,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 34.48096802458167,
+            "backward_ms": 9.2492,
+            "sweep_ms": 8.685545,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39756.12642491013,
+            -339.0161219293929,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 34.148515900596976,
+            "backward_ms": 8.375608999999999,
+            "sweep_ms": 7.863089,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38982.96338169756,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 35.02971492707729,
+            "backward_ms": 7.346209,
+            "sweep_ms": 6.912618,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38983.444203378844,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 34.63045717217028,
+            "backward_ms": 7.4000699999999995,
+            "sweep_ms": 6.965891,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38977.847250856365,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 35.22821795195341,
+            "backward_ms": 7.810117,
+            "sweep_ms": 7.372598999999999,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38978.32496293387,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 37.97143395058811,
+            "backward_ms": 7.042718,
+            "sweep_ms": 6.632826,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38972.72955747221,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.93791988492012,
+            "backward_ms": 7.090562,
+            "sweep_ms": 6.615851,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38973.20423077606,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 36.670951172709465,
+            "backward_ms": 7.200372,
+            "sweep_ms": 6.774748,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38967.61052085524,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 34.382143057882786,
+            "backward_ms": 7.3704529999999995,
+            "sweep_ms": 6.947916,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -38968.08194899287,
+            -254.6959860288335,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.50014705210924,
+            "backward_ms": 6.706201,
+            "sweep_ms": 6.30488,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39445.106171978805,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 30.92537890188396,
+            "backward_ms": 6.225363000000001,
+            "sweep_ms": 5.8238650000000005,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39278.1287134129,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.82422006689012,
+            "backward_ms": 6.9257729999999995,
+            "sweep_ms": 6.505115,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39278.60953509418,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.93819904886186,
+            "backward_ms": 7.011914,
+            "sweep_ms": 6.604192,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39273.012582571704,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.6974048987031,
+            "backward_ms": 6.858620999999999,
+            "sweep_ms": 6.428654,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39273.490294649215,
+            -269.8080980632184,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 33.938925014808774,
+            "backward_ms": 7.1322,
+            "sweep_ms": 6.6994489999999995,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        },
+        {
+          "timing": [
+            -39149.94084026346,
+            -257.18864954830593,
+            -88.9864178142263,
+            -6.629519395166639
+          ],
+          "stats": {
+            "wall_ms": 31.03136201389134,
+            "backward_ms": 6.292753,
+            "sweep_ms": 5.889499000000001,
+            "endpoint_pins": 691,
+            "downloaded_rf_pins": 104666
+          }
+        }
+      ]
+    }
+  },
+  "jpeg": {
+    "build": "_native_design_8f72d5b21d142735.so",
+    "edits": [
+      {
+        "resizes": {
+          "_068785_": "INVx2_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx4_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx8_ASAP7_75t_R"
+        }
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92718,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92718,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92934,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92934,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              93150,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              93150,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              93366,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              93366,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "delete_buffers": [
+          "place4453"
+        ]
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92718,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place4453"
+        ]
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx4_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92718,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place4453"
+        ]
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx8_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92934,
+              41040
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place4453"
+        ]
+      },
+      {
+        "resizes": {
+          "_068785_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_013167_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_107255_/B"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              92934,
+              41310
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place4453"
+        ]
+      },
+      {}
+    ],
+    "cpu": {
+      "cold": {
+        "wall_ms": 177.31618997640908,
+        "backward_ms": 82.681674,
+        "sweep_ms": 80.827487,
+        "endpoint_pins": 4547,
+        "downloaded_rf_pins": 366670
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 11.732240207493305,
+          "backward_ms": 2.6046982499999998,
+          "sweep_ms": 0.94815925
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 12.023501098155975,
+              "backward_ms": 2.72785,
+              "sweep_ms": 1.035355,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 10.781991062685847,
+              "backward_ms": 2.1640800000000002,
+              "sweep_ms": 0.5024419999999999,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 11.951921973377466,
+              "backward_ms": 2.7877829999999997,
+              "sweep_ms": 1.13862,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 12.222850928083062,
+              "backward_ms": 2.787954,
+              "sweep_ms": 1.11622,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 11.936834082007408,
+              "backward_ms": 2.677612,
+              "sweep_ms": 1.02114,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 10.741247097030282,
+              "backward_ms": 2.124459,
+              "sweep_ms": 0.508665,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 12.044612085446715,
+              "backward_ms": 2.8455049999999997,
+              "sweep_ms": 1.1616689999999998,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 12.240999843925238,
+              "backward_ms": 2.775644,
+              "sweep_ms": 1.1197970000000002,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 11.958952061831951,
+              "backward_ms": 2.689164,
+              "sweep_ms": 1.021984,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 10.767146944999695,
+              "backward_ms": 2.1464309999999998,
+              "sweep_ms": 0.5045499999999999,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 11.93290390074253,
+              "backward_ms": 2.779114,
+              "sweep_ms": 1.129864,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 12.183397775515914,
+              "backward_ms": 2.748154,
+              "sweep_ms": 1.09887,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 11.92991598509252,
+              "backward_ms": 2.66153,
+              "sweep_ms": 1.007252,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 10.781824821606278,
+              "backward_ms": 2.1715649999999997,
+              "sweep_ms": 0.535042,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 11.977351969107985,
+              "backward_ms": 2.80834,
+              "sweep_ms": 1.1494199999999999,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 12.239868054166436,
+              "backward_ms": 2.777358,
+              "sweep_ms": 1.113785,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 11.952030938118696,
+              "backward_ms": 2.680712,
+              "sweep_ms": 1.0200859999999998,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 10.733012109994888,
+              "backward_ms": 2.114703,
+              "sweep_ms": 0.494132,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 11.970275081694126,
+              "backward_ms": 2.8048309999999996,
+              "sweep_ms": 1.14924,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 12.220896081998944,
+              "backward_ms": 2.762235,
+              "sweep_ms": 1.101261,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ]
+        ]
+      },
+      "delta": {
+        "median": {
+          "wall_ms": 10.23185276426375,
+          "backward_ms": 1.1657250000000001,
+          "sweep_ms": 1.14025175
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 10.518495924770832,
+              "backward_ms": 1.3008469999999999,
+              "sweep_ms": 1.276383,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 9.148146957159042,
+              "backward_ms": 0.5354300000000001,
+              "sweep_ms": 0.517262,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 10.49878797493875,
+              "backward_ms": 1.415959,
+              "sweep_ms": 1.387289,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 10.761980200186372,
+              "backward_ms": 1.4106640000000001,
+              "sweep_ms": 1.380073,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 10.524810058996081,
+              "backward_ms": 1.3009650000000001,
+              "sweep_ms": 1.274474,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 9.156469022855163,
+              "backward_ms": 0.5555140000000001,
+              "sweep_ms": 0.5360919999999999,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 10.689545189961791,
+              "backward_ms": 1.545798,
+              "sweep_ms": 1.514914,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 11.112909065559506,
+              "backward_ms": 1.613649,
+              "sweep_ms": 1.581722,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 10.821772972121835,
+              "backward_ms": 1.4903659999999999,
+              "sweep_ms": 1.459992,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 9.278231067582965,
+              "backward_ms": 0.6139,
+              "sweep_ms": 0.59214,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 10.684845969080925,
+              "backward_ms": 1.536551,
+              "sweep_ms": 1.50518,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 10.782170109450817,
+              "backward_ms": 1.392922,
+              "sweep_ms": 1.365689,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 10.504504200071096,
+              "backward_ms": 1.292616,
+              "sweep_ms": 1.2680390000000001,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 9.130980120971799,
+              "backward_ms": 0.539026,
+              "sweep_ms": 0.520984,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 10.441027814522386,
+              "backward_ms": 1.375504,
+              "sweep_ms": 1.348029,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 10.670966003090143,
+              "backward_ms": 1.328797,
+              "sweep_ms": 1.301723,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ],
+          [
+            {
+              "wall_ms": 10.478151962161064,
+              "backward_ms": 1.264134,
+              "sweep_ms": 1.240251,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            },
+            {
+              "wall_ms": 9.089683881029487,
+              "backward_ms": 0.531443,
+              "sweep_ms": 0.513322,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 914
+            },
+            {
+              "wall_ms": 10.361933149397373,
+              "backward_ms": 1.326557,
+              "sweep_ms": 1.2999800000000001,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1092
+            },
+            {
+              "wall_ms": 10.682148858904839,
+              "backward_ms": 1.328956,
+              "sweep_ms": 1.3017910000000001,
+              "endpoint_pins": 224,
+              "downloaded_rf_pins": 1094
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -234471.23773401036,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.909405933693051,
+            "backward_ms": 2.72731,
+            "sweep_ms": 0.89383,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        },
+        {
+          "timing": [
+            -234656.19579067544,
+            -432.3387145460991,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.826658923178911,
+            "backward_ms": 2.254275,
+            "sweep_ms": 0.527782,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 910
+          }
+        },
+        {
+          "timing": [
+            -235184.71768129384,
+            -461.9347291727325,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.369158117100596,
+            "backward_ms": 2.129175,
+            "sweep_ms": 0.416005,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 910
+          }
+        },
+        {
+          "timing": [
+            -234196.71056103997,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.102492921054363,
+            "backward_ms": 2.238284,
+            "sweep_ms": 0.5226350000000001,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234196.66629287158,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.509531944990158,
+            "backward_ms": 2.2270749999999997,
+            "sweep_ms": 0.5263279999999999,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234187.62574464225,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.377441067248583,
+            "backward_ms": 2.149663,
+            "sweep_ms": 0.49265400000000004,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234187.5850196738,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.345781920477748,
+            "backward_ms": 2.140178,
+            "sweep_ms": 0.487156,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234178.51475262168,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.343901114538312,
+            "backward_ms": 2.109771,
+            "sweep_ms": 0.49605299999999997,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234178.47745279368,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.340526001527905,
+            "backward_ms": 2.107547,
+            "sweep_ms": 0.487682,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234181.09071606744,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.282449889928102,
+            "backward_ms": 2.092132,
+            "sweep_ms": 0.461029,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234181.05235429324,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 10.28517889790237,
+            "backward_ms": 2.0876279999999996,
+            "sweep_ms": 0.471086,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 914
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 12.258086120709777,
+            "backward_ms": 3.05395,
+            "sweep_ms": 1.404619,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1092
+          }
+        },
+        {
+          "timing": [
+            -234114.83510900685,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 12.27398100309074,
+            "backward_ms": 3.083939,
+            "sweep_ms": 1.423025,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        },
+        {
+          "timing": [
+            -234285.0078606192,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.950918938964605,
+            "backward_ms": 2.878289,
+            "sweep_ms": 1.16483,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        },
+        {
+          "timing": [
+            -234802.43853783314,
+            -434.0356727805777,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.35543710552156,
+            "backward_ms": 2.736381,
+            "sweep_ms": 1.063574,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        },
+        {
+          "timing": [
+            -234106.75248263325,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.747829848900437,
+            "backward_ms": 2.664291,
+            "sweep_ms": 0.985206,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 11.900671990588307,
+            "backward_ms": 2.777966,
+            "sweep_ms": 1.090871,
+            "endpoint_pins": 224,
+            "downloaded_rf_pins": 1094
+          }
+        }
+      ]
+    },
+    "resident": {
+      "cold": {
+        "wall_ms": 152.66469703055918,
+        "backward_ms": 150.965569,
+        "sweep_ms": 148.850966,
+        "endpoint_pins": 4547,
+        "downloaded_gradient_rows": 32149,
+        "downloaded_rf_pins": 0
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 38.592846249230206,
+          "backward_ms": 29.26401025,
+          "sweep_ms": 27.766689749999998
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 37.05518413335085,
+              "backward_ms": 27.659795000000003,
+              "sweep_ms": 26.227041999999997,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32151,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 36.601786967366934,
+              "backward_ms": 27.820739,
+              "sweep_ms": 26.396663,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32120,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.61794497445226,
+              "backward_ms": 30.388708,
+              "sweep_ms": 28.915372,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32149,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 40.65838805399835,
+              "backward_ms": 31.074303,
+              "sweep_ms": 29.426691,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32155,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 37.20019990578294,
+              "backward_ms": 27.706637,
+              "sweep_ms": 26.249755999999998,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32151,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 36.75620094873011,
+              "backward_ms": 27.927919999999997,
+              "sweep_ms": 26.424864,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32120,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.84060185030103,
+              "backward_ms": 30.49819,
+              "sweep_ms": 28.986231,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32149,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 40.678521152585745,
+              "backward_ms": 30.923294000000002,
+              "sweep_ms": 29.405908,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32155,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 37.1319679543376,
+              "backward_ms": 27.705114,
+              "sweep_ms": 26.239302,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32151,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 36.8005339987576,
+              "backward_ms": 27.929234,
+              "sweep_ms": 26.422159,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32120,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.668114855885506,
+              "backward_ms": 30.384701,
+              "sweep_ms": 28.923510999999998,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32149,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 40.56743299588561,
+              "backward_ms": 30.937495,
+              "sweep_ms": 29.420298000000003,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32155,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 37.15708386152983,
+              "backward_ms": 27.726257,
+              "sweep_ms": 26.265608999999998,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32151,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 36.85947204940021,
+              "backward_ms": 27.984894999999998,
+              "sweep_ms": 26.432891,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32120,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.75510713644326,
+              "backward_ms": 30.44953,
+              "sweep_ms": 28.932776,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32149,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 40.59972194954753,
+              "backward_ms": 30.962619,
+              "sweep_ms": 29.448684,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32155,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 37.220660829916596,
+              "backward_ms": 27.759516,
+              "sweep_ms": 26.270725000000002,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32151,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 36.85024194419384,
+              "backward_ms": 27.968880000000002,
+              "sweep_ms": 26.445719,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32120,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.7134548984468,
+              "backward_ms": 30.399187,
+              "sweep_ms": 28.938701000000002,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32149,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 40.63240485265851,
+              "backward_ms": 30.939584,
+              "sweep_ms": 29.419055,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 32155,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "device": {
+        "median": {
+          "wall_ms": 37.29686903534457,
+          "backward_ms": 28.000300499999994,
+          "sweep_ms": 27.75602175
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 35.93483800068498,
+              "backward_ms": 26.504559,
+              "sweep_ms": 26.279705,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 35.536373034119606,
+              "backward_ms": 26.696734,
+              "sweep_ms": 26.441335,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 38.497776025906205,
+              "backward_ms": 29.180393,
+              "sweep_ms": 28.949849,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.28349586203694,
+              "backward_ms": 29.638487,
+              "sweep_ms": 29.406258,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 35.79567396081984,
+              "backward_ms": 26.43123,
+              "sweep_ms": 26.233449999999998,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 35.42596404440701,
+              "backward_ms": 26.656249,
+              "sweep_ms": 26.410233,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 38.35217095911503,
+              "backward_ms": 29.11398,
+              "sweep_ms": 28.907933,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.23468803986907,
+              "backward_ms": 29.654526,
+              "sweep_ms": 29.40484,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 35.83340998739004,
+              "backward_ms": 26.421689,
+              "sweep_ms": 26.228882,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 35.410356940701604,
+              "backward_ms": 26.637882,
+              "sweep_ms": 26.414433000000002,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 38.37154805660248,
+              "backward_ms": 29.136132,
+              "sweep_ms": 28.915326,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.207140915095806,
+              "backward_ms": 29.667443000000002,
+              "sweep_ms": 29.410522,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 35.87008803151548,
+              "backward_ms": 26.454947,
+              "sweep_ms": 26.240323,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 35.56009894236922,
+              "backward_ms": 26.746261,
+              "sweep_ms": 26.437327,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 38.59226917847991,
+              "backward_ms": 29.155429,
+              "sweep_ms": 28.951135,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.233237970620394,
+              "backward_ms": 29.692272,
+              "sweep_ms": 29.424354,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 35.886564990505576,
+              "backward_ms": 26.472206,
+              "sweep_ms": 26.246150999999998,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 35.532988142222166,
+              "backward_ms": 26.694166,
+              "sweep_ms": 26.432876,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 38.440437987446785,
+              "backward_ms": 29.148733999999997,
+              "sweep_ms": 28.921233,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 39.327485021203756,
+              "backward_ms": 29.686096,
+              "sweep_ms": 29.423827,
+              "endpoint_pins": 4547,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -234471.23773401036,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 37.19031112268567,
+            "backward_ms": 27.761441,
+            "sweep_ms": 26.248303,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32151,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234656.19579067544,
+            -432.3387145460991,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 35.732092102989554,
+            "backward_ms": 26.903091,
+            "sweep_ms": 25.446899,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32133,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -235184.71768129384,
+            -461.9347291727325,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 32.002893975004554,
+            "backward_ms": 23.505983,
+            "sweep_ms": 22.017494,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32133,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234196.71056103997,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 37.05170191824436,
+            "backward_ms": 27.93624,
+            "sweep_ms": 26.412077,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32120,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234196.66629287158,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 36.58568812534213,
+            "backward_ms": 28.084874,
+            "sweep_ms": 26.575541,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32120,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234187.62574464225,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 36.42851719632745,
+            "backward_ms": 27.918236999999998,
+            "sweep_ms": 26.411567,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32120,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234187.5850196738,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 36.286584101617336,
+            "backward_ms": 27.862917,
+            "sweep_ms": 26.369151,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32120,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234178.51475262168,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 36.456149071455,
+            "backward_ms": 27.936138,
+            "sweep_ms": 26.436754,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32122,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234178.47745279368,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 34.342495957389474,
+            "backward_ms": 25.859969,
+            "sweep_ms": 24.349668,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32122,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234181.09071606744,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 34.1471650172025,
+            "backward_ms": 25.687443000000002,
+            "sweep_ms": 24.182307,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32122,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234181.05235429324,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 34.299538005143404,
+            "backward_ms": 25.871534,
+            "sweep_ms": 24.329787,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32122,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 39.77421997115016,
+            "backward_ms": 30.429354,
+            "sweep_ms": 28.950082,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32149,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234114.83510900685,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 41.864790953695774,
+            "backward_ms": 32.449916,
+            "sweep_ms": 30.914485,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32164,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234285.0078606192,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 36.027798894792795,
+            "backward_ms": 26.813676,
+            "sweep_ms": 25.317408999999998,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32155,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234802.43853783314,
+            -434.0356727805777,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 30.97674692980945,
+            "backward_ms": 22.238376000000002,
+            "sweep_ms": 20.497722,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32137,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234106.75248263325,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 33.30964013002813,
+            "backward_ms": 23.964676,
+            "sweep_ms": 22.491187,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32139,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 39.29420793429017,
+            "backward_ms": 30.076110999999997,
+            "sweep_ms": 28.59217,
+            "endpoint_pins": 4547,
+            "downloaded_gradient_rows": 32149,
+            "downloaded_rf_pins": 0
+          }
+        }
+      ]
+    },
+    "full": {
+      "cold": {
+        "wall_ms": 360.8619528822601,
+        "backward_ms": 219.002836,
+        "sweep_ms": 217.080782,
+        "endpoint_pins": 4547,
+        "downloaded_rf_pins": 366670
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 122.93853829032741,
+          "backward_ms": 41.01696700000001,
+          "sweep_ms": 39.040737875
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 129.5823729597032,
+              "backward_ms": 48.688328000000006,
+              "sweep_ms": 45.853159,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 131.037306971848,
+              "backward_ms": 41.607374,
+              "sweep_ms": 39.730119,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 115.56475120596588,
+              "backward_ms": 38.477923999999994,
+              "sweep_ms": 36.607462,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 125.62321708537638,
+              "backward_ms": 40.974589,
+              "sweep_ms": 39.131273,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            }
+          ],
+          [
+            {
+              "wall_ms": 113.79922204650939,
+              "backward_ms": 36.812767,
+              "sweep_ms": 35.009693,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 125.08966401219368,
+              "backward_ms": 40.608328,
+              "sweep_ms": 38.7481,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 116.34550103917718,
+              "backward_ms": 38.961358000000004,
+              "sweep_ms": 37.104763,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            },
+            {
+              "wall_ms": 126.4662710018456,
+              "backward_ms": 42.005068,
+              "sweep_ms": 40.141334,
+              "endpoint_pins": 4547,
+              "downloaded_rf_pins": 366670
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -234471.23773401036,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 117.7827320061624,
+            "backward_ms": 40.450424999999996,
+            "sweep_ms": 38.595667999999996,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234656.19579067544,
+            -432.3387145460991,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 116.0703431814909,
+            "backward_ms": 36.590827,
+            "sweep_ms": 34.756882000000004,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -235184.71768129384,
+            -461.9347291727325,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 114.768804050982,
+            "backward_ms": 37.532192,
+            "sweep_ms": 35.687556,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234196.71056103997,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 126.69606786221266,
+            "backward_ms": 41.491131,
+            "sweep_ms": 39.580940000000005,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234196.66629287158,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.91902289912105,
+            "backward_ms": 40.835253,
+            "sweep_ms": 39.018925,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234187.62574464225,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 123.89768310822546,
+            "backward_ms": 40.02763,
+            "sweep_ms": 38.201277,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234187.5850196738,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 125.0521840993315,
+            "backward_ms": 40.46376,
+            "sweep_ms": 38.641766000000004,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234178.51475262168,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.90142206661403,
+            "backward_ms": 40.483948999999996,
+            "sweep_ms": 38.624739,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234178.47745279368,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.79387293569744,
+            "backward_ms": 40.761464,
+            "sweep_ms": 38.884237,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234181.09071606744,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.56931616179645,
+            "backward_ms": 40.421068999999996,
+            "sweep_ms": 38.593676,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234181.05235429324,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 125.45849988237023,
+            "backward_ms": 41.221492,
+            "sweep_ms": 39.39141,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 114.85150898806751,
+            "backward_ms": 37.705205,
+            "sweep_ms": 35.85398,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234114.83510900685,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 125.06318395026028,
+            "backward_ms": 40.822118999999994,
+            "sweep_ms": 39.00925,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234285.0078606192,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.56913199275732,
+            "backward_ms": 40.586881,
+            "sweep_ms": 38.748057,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234802.43853783314,
+            -434.0356727805777,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.12971490994096,
+            "backward_ms": 40.130814,
+            "sweep_ms": 38.297705,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234106.75248263325,
+            -427.6021909735742,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 124.60513692349195,
+            "backward_ms": 40.299904,
+            "sweep_ms": 38.45538,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        },
+        {
+          "timing": [
+            -234554.9750248609,
+            -442.73997315142907,
+            -110.9295015751828,
+            -4.981898495616438
+          ],
+          "stats": {
+            "wall_ms": 114.12945995107293,
+            "backward_ms": 37.292507,
+            "sweep_ms": 35.462664,
+            "endpoint_pins": 4547,
+            "downloaded_rf_pins": 366670
+          }
+        }
+      ]
+    }
+  },
+  "nyuzi": {
+    "build": "_native_design_8f72d5b21d142735.so",
+    "edits": [
+      {
+        "resizes": {
+          "_423923_": "INVx2_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx4_ASAP7_75t_R"
+        }
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx8_ASAP7_75t_R"
+        }
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36072,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36072,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36288,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36288,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36504,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36504,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36720,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36720,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ]
+      },
+      {
+        "delete_buffers": [
+          "place34727"
+        ]
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36072,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place34727"
+        ]
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx4_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36072,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place34727"
+        ]
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx8_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36288,
+              319140
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place34727"
+        ]
+      },
+      {
+        "resizes": {
+          "_423923_": "INVx2_ASAP7_75t_R"
+        },
+        "insert_buffers": [
+          {
+            "instance": "dsta_buf",
+            "net": "_102088_",
+            "new_net": "dsta_branch",
+            "sinks": [
+              "_423923_/A"
+            ],
+            "master": "BUFx2_ASAP7_75t_L",
+            "position": [
+              36288,
+              319410
+            ],
+            "orientation": "FN"
+          }
+        ],
+        "delete_buffers": [
+          "place34727"
+        ]
+      },
+      {}
+    ],
+    "cpu": {
+      "cold": {
+        "wall_ms": 1751.4279771130532,
+        "backward_ms": 656.0105040000001,
+        "sweep_ms": 641.438757,
+        "endpoint_pins": 60173,
+        "downloaded_rf_pins": 2253456
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 19.81592579977587,
+          "backward_ms": 13.42887975,
+          "sweep_ms": 2.57020375
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 20.36896301433444,
+              "backward_ms": 13.645589,
+              "sweep_ms": 3.087987,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 17.549730837345123,
+              "backward_ms": 11.974966,
+              "sweep_ms": 1.172021,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 20.547959953546524,
+              "backward_ms": 13.890683,
+              "sweep_ms": 3.050573,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 20.557279931381345,
+              "backward_ms": 14.075349,
+              "sweep_ms": 3.1351,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 20.644522039219737,
+              "backward_ms": 13.829123000000001,
+              "sweep_ms": 2.982059,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 17.539991065859795,
+              "backward_ms": 11.921119000000001,
+              "sweep_ms": 1.129834,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 20.334676140919328,
+              "backward_ms": 13.704209,
+              "sweep_ms": 2.883798,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 20.744513953104615,
+              "backward_ms": 14.261068,
+              "sweep_ms": 3.016812,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 21.058020880445838,
+              "backward_ms": 14.210321,
+              "sweep_ms": 2.96744,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 17.591115087270737,
+              "backward_ms": 12.041977000000001,
+              "sweep_ms": 1.144328,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 20.5601598136127,
+              "backward_ms": 13.905173,
+              "sweep_ms": 3.052615,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 20.5063889734447,
+              "backward_ms": 14.039708,
+              "sweep_ms": 3.129275,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 20.713317906484008,
+              "backward_ms": 13.90731,
+              "sweep_ms": 2.9811400000000003,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 17.91160413995385,
+              "backward_ms": 12.32724,
+              "sweep_ms": 1.2019190000000002,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 20.487444009631872,
+              "backward_ms": 13.80774,
+              "sweep_ms": 3.0060249999999997,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 20.435114856809378,
+              "backward_ms": 13.950139,
+              "sweep_ms": 3.090477,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 20.819964120164514,
+              "backward_ms": 13.97764,
+              "sweep_ms": 3.047228,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 17.33462605625391,
+              "backward_ms": 11.754444,
+              "sweep_ms": 1.151028,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 20.112165017053485,
+              "backward_ms": 13.502817,
+              "sweep_ms": 3.013046,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 19.761343952268362,
+              "backward_ms": 13.361198,
+              "sweep_ms": 3.0695129999999997,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ]
+        ]
+      },
+      "delta": {
+        "median": {
+          "wall_ms": 8.303345239255577,
+          "backward_ms": 2.264438,
+          "sweep_ms": 2.23307725
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 9.335443144664168,
+              "backward_ms": 2.849497,
+              "sweep_ms": 2.8008170000000003,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 6.195556838065386,
+              "backward_ms": 0.89415,
+              "sweep_ms": 0.8756560000000001,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 9.023682912811637,
+              "backward_ms": 2.7063450000000002,
+              "sweep_ms": 2.665401,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 8.767089108005166,
+              "backward_ms": 2.669504,
+              "sweep_ms": 2.639265,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 8.714139927178621,
+              "backward_ms": 2.289134,
+              "sweep_ms": 2.252708,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 6.002764916047454,
+              "backward_ms": 0.76206,
+              "sweep_ms": 0.746487,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 8.585512870922685,
+              "backward_ms": 2.352135,
+              "sweep_ms": 2.312416,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 8.47152411006391,
+              "backward_ms": 2.4173739999999997,
+              "sweep_ms": 2.38694,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 8.70649702847004,
+              "backward_ms": 2.292066,
+              "sweep_ms": 2.255608,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 6.032672012224793,
+              "backward_ms": 0.7886679999999999,
+              "sweep_ms": 0.772613,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 8.94850306212902,
+              "backward_ms": 2.6822999999999997,
+              "sweep_ms": 2.637971,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 8.848248980939388,
+              "backward_ms": 2.753877,
+              "sweep_ms": 2.720352,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 9.122934890910983,
+              "backward_ms": 2.676526,
+              "sweep_ms": 2.6318930000000003,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 6.117763929069042,
+              "backward_ms": 0.84997,
+              "sweep_ms": 0.833077,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 9.211356053128839,
+              "backward_ms": 2.829513,
+              "sweep_ms": 2.786937,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 9.182614972814918,
+              "backward_ms": 3.045579,
+              "sweep_ms": 3.008985,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ],
+          [
+            {
+              "wall_ms": 9.427835932001472,
+              "backward_ms": 2.915588,
+              "sweep_ms": 2.8750519999999997,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            },
+            {
+              "wall_ms": 6.198751041665673,
+              "backward_ms": 0.920732,
+              "sweep_ms": 0.903892,
+              "endpoint_pins": 32,
+              "downloaded_rf_pins": 454
+            },
+            {
+              "wall_ms": 8.986006025224924,
+              "backward_ms": 2.699673,
+              "sweep_ms": 2.662393,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 648
+            },
+            {
+              "wall_ms": 8.60078795813024,
+              "backward_ms": 2.5217590000000003,
+              "sweep_ms": 2.490972,
+              "endpoint_pins": 112,
+              "downloaded_rf_pins": 650
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -2463924.2282822933,
+            -744.6221632101762,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 18.78801593557,
+            "backward_ms": 12.41373,
+            "sweep_ms": 1.784656,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        },
+        {
+          "timing": [
+            -2464211.575735414,
+            -770.0437358508949,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 16.34339801967144,
+            "backward_ms": 11.573279000000001,
+            "sweep_ms": 1.304614,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 450
+          }
+        },
+        {
+          "timing": [
+            -2464881.621715876,
+            -820.6543957014752,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.924226958304644,
+            "backward_ms": 11.233172,
+            "sweep_ms": 1.1320919999999999,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 450
+          }
+        },
+        {
+          "timing": [
+            -2463867.6338830157,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.674964059144258,
+            "backward_ms": 10.869056,
+            "sweep_ms": 0.977251,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463875.5068519837,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.746839111670852,
+            "backward_ms": 11.271593999999999,
+            "sweep_ms": 0.9664510000000001,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463862.384962001,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.811193035915494,
+            "backward_ms": 11.289508,
+            "sweep_ms": 1.036784,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463870.2780954833,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.759186819195747,
+            "backward_ms": 11.224484,
+            "sweep_ms": 1.101422,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463857.1794905663,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.964887803420424,
+            "backward_ms": 11.473094,
+            "sweep_ms": 1.084584,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463865.032270194,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.422134893015027,
+            "backward_ms": 10.922051999999999,
+            "sweep_ms": 1.010989,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463861.9171802774,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.328590059652925,
+            "backward_ms": 10.870503,
+            "sweep_ms": 0.921941,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2463869.783537664,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 15.56952390819788,
+            "backward_ms": 11.095775,
+            "sweep_ms": 0.929142,
+            "endpoint_pins": 32,
+            "downloaded_rf_pins": 454
+          }
+        },
+        {
+          "timing": [
+            -2465576.689733922,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 20.236518932506442,
+            "backward_ms": 13.547179,
+            "sweep_ms": 2.985389,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 648
+          }
+        },
+        {
+          "timing": [
+            -2465535.9001982347,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 19.376413198187947,
+            "backward_ms": 13.290697,
+            "sweep_ms": 3.081077,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        },
+        {
+          "timing": [
+            -2465547.4667977705,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 18.848444102331996,
+            "backward_ms": 13.509829,
+            "sweep_ms": 3.085238,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        },
+        {
+          "timing": [
+            -2465558.017196916,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 18.54783296585083,
+            "backward_ms": 13.235129,
+            "sweep_ms": 3.008788,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        },
+        {
+          "timing": [
+            -2465538.638842254,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 18.486092099919915,
+            "backward_ms": 13.213914,
+            "sweep_ms": 3.034732,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        },
+        {
+          "timing": [
+            -2463886.3438536366,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 19.13580298423767,
+            "backward_ms": 13.000240999999999,
+            "sweep_ms": 2.861919,
+            "endpoint_pins": 112,
+            "downloaded_rf_pins": 650
+          }
+        }
+      ]
+    },
+    "resident": {
+      "cold": {
+        "wall_ms": 456.2463460024446,
+        "backward_ms": 407.07023599999997,
+        "sweep_ms": 397.311635,
+        "endpoint_pins": 60173,
+        "downloaded_gradient_rows": 256721,
+        "downloaded_rf_pins": 0
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 33.21289975428954,
+          "backward_ms": 28.001688249999997,
+          "sweep_ms": 21.7976115
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 34.774448024109006,
+              "backward_ms": 29.254392,
+              "sweep_ms": 22.967762999999998,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256732,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 30.28471302241087,
+              "backward_ms": 25.658630000000002,
+              "sweep_ms": 19.699189,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256735,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 34.064413979649544,
+              "backward_ms": 28.653201,
+              "sweep_ms": 22.457227,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256652,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.72802399098873,
+              "backward_ms": 28.44053,
+              "sweep_ms": 22.078332999999997,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256666,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 35.00814805738628,
+              "backward_ms": 29.471038,
+              "sweep_ms": 22.977924,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256732,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 30.923845013603568,
+              "backward_ms": 26.263879,
+              "sweep_ms": 19.712671,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256735,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 34.30448193103075,
+              "backward_ms": 28.893940999999998,
+              "sweep_ms": 22.440897,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256652,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.44910591840744,
+              "backward_ms": 28.167824,
+              "sweep_ms": 22.064387,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256666,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 34.314933931455016,
+              "backward_ms": 28.768996,
+              "sweep_ms": 22.937003,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256732,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 30.11696203611791,
+              "backward_ms": 25.515016000000003,
+              "sweep_ms": 19.676067,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256735,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.72025606222451,
+              "backward_ms": 28.330989000000002,
+              "sweep_ms": 22.423109,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256652,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.990960801020265,
+              "backward_ms": 28.729253,
+              "sweep_ms": 22.000832000000003,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256666,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 34.96814193204045,
+              "backward_ms": 29.433394,
+              "sweep_ms": 22.980526,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256732,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 30.507461866363883,
+              "backward_ms": 25.874662,
+              "sweep_ms": 19.727076,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256735,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 34.11096008494496,
+              "backward_ms": 28.707159,
+              "sweep_ms": 22.441218999999997,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256652,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.76441402360797,
+              "backward_ms": 28.457285,
+              "sweep_ms": 22.041625,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256666,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 34.496522042900324,
+              "backward_ms": 28.980914,
+              "sweep_ms": 22.93991,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256732,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 30.422881012782454,
+              "backward_ms": 25.791704,
+              "sweep_ms": 19.682613,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256735,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.78752479329705,
+              "backward_ms": 28.394429,
+              "sweep_ms": 22.428183,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256652,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 33.41072588227689,
+              "backward_ms": 28.148592,
+              "sweep_ms": 22.018169,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 256666,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "device": {
+        "median": {
+          "wall_ms": 27.309354743920267,
+          "backward_ms": 22.14479875,
+          "sweep_ms": 21.762843750000002
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 28.543614083901048,
+              "backward_ms": 23.134822999999997,
+              "sweep_ms": 22.800615,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 24.47300497442484,
+              "backward_ms": 19.945192,
+              "sweep_ms": 19.598619000000003,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 28.06866797618568,
+              "backward_ms": 22.7329,
+              "sweep_ms": 22.368758999999997,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 27.565053896978498,
+              "backward_ms": 22.356531999999998,
+              "sweep_ms": 21.981441,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 28.671632055193186,
+              "backward_ms": 23.227343,
+              "sweep_ms": 22.868561,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 24.58588988520205,
+              "backward_ms": 20.002698,
+              "sweep_ms": 19.628427000000002,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 28.05074001662433,
+              "backward_ms": 22.70615,
+              "sweep_ms": 22.365153,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 27.58637792430818,
+              "backward_ms": 22.376832999999998,
+              "sweep_ms": 21.996241,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 28.74954999424517,
+              "backward_ms": 23.292281000000003,
+              "sweep_ms": 22.922984,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 24.69177613966167,
+              "backward_ms": 20.088078999999997,
+              "sweep_ms": 19.700776,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 28.128488920629025,
+              "backward_ms": 22.758741999999998,
+              "sweep_ms": 22.40436,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 27.6676039211452,
+              "backward_ms": 22.440093,
+              "sweep_ms": 22.023255,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 28.919838834553957,
+              "backward_ms": 23.408762,
+              "sweep_ms": 23.022592000000003,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 24.7399581130594,
+              "backward_ms": 20.146119,
+              "sweep_ms": 19.727811000000003,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 28.217362938448787,
+              "backward_ms": 22.813205,
+              "sweep_ms": 22.436049999999998,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 27.777615934610367,
+              "backward_ms": 22.535259,
+              "sweep_ms": 22.103174,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ],
+          [
+            {
+              "wall_ms": 29.341878136619925,
+              "backward_ms": 23.804876,
+              "sweep_ms": 23.130741999999998,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 26.120471069589257,
+              "backward_ms": 21.049501000000003,
+              "sweep_ms": 20.609835,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 28.40683306567371,
+              "backward_ms": 22.879206999999997,
+              "sweep_ms": 22.465816,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            },
+            {
+              "wall_ms": 27.824741089716554,
+              "backward_ms": 22.526172,
+              "sweep_ms": 22.100807,
+              "endpoint_pins": 60173,
+              "downloaded_gradient_rows": 0,
+              "downloaded_rf_pins": 0
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -2463924.2282822933,
+            -744.6221632101762,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 37.557727890089154,
+            "backward_ms": 32.017188000000004,
+            "sweep_ms": 22.989365000000003,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256732,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2464211.575735414,
+            -770.0437358508949,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.21127297729254,
+            "backward_ms": 27.550293,
+            "sweep_ms": 19.782255,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256732,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2464881.621715876,
+            -820.6543957014752,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 37.054165033623576,
+            "backward_ms": 32.398585,
+            "sweep_ms": 23.760832999999998,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256692,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463867.6338830157,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.11188688874245,
+            "backward_ms": 27.379362,
+            "sweep_ms": 19.81126,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463875.5068519837,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 31.78233513608575,
+            "backward_ms": 27.405362,
+            "sweep_ms": 19.81708,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463862.384962001,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 30.903839971870184,
+            "backward_ms": 26.570963,
+            "sweep_ms": 19.729133,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463870.2780954833,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.175361178815365,
+            "backward_ms": 27.793419,
+            "sweep_ms": 19.812572,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463857.1794905663,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 31.449513044208288,
+            "backward_ms": 27.096566,
+            "sweep_ms": 19.758865,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463865.032270194,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 31.857047928497195,
+            "backward_ms": 27.445306,
+            "sweep_ms": 19.765081,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463861.9171802774,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 31.543220160529017,
+            "backward_ms": 27.073152999999998,
+            "sweep_ms": 19.818642,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463869.783537664,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.273816876113415,
+            "backward_ms": 27.930929,
+            "sweep_ms": 19.728994999999998,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256735,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2465576.689733922,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 36.003123968839645,
+            "backward_ms": 30.506057,
+            "sweep_ms": 22.53186,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256652,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2465535.9001982347,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 35.22396506741643,
+            "backward_ms": 29.864244000000003,
+            "sweep_ms": 22.133823,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256666,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2465547.4667977705,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.68264280632138,
+            "backward_ms": 27.752598,
+            "sweep_ms": 20.682642,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256666,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2465558.017196916,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 31.568547943606973,
+            "backward_ms": 26.672006000000003,
+            "sweep_ms": 20.553423000000002,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256666,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2465538.638842254,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 32.24948886781931,
+            "backward_ms": 27.34948,
+            "sweep_ms": 20.644716,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256666,
+            "downloaded_rf_pins": 0
+          }
+        },
+        {
+          "timing": [
+            -2463886.3438536366,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 35.9586700797081,
+            "backward_ms": 30.241628,
+            "sweep_ms": 24.066699,
+            "endpoint_pins": 60173,
+            "downloaded_gradient_rows": 256721,
+            "downloaded_rf_pins": 0
+          }
+        }
+      ]
+    },
+    "full": {
+      "cold": {
+        "wall_ms": 3115.0351110845804,
+        "backward_ms": 1765.856276,
+        "sweep_ms": 1747.415683,
+        "endpoint_pins": 60173,
+        "downloaded_rf_pins": 2253456
+      },
+      "indexed": {
+        "median": {
+          "wall_ms": 961.3644841301721,
+          "backward_ms": 391.049184375,
+          "sweep_ms": 374.9330725
+        },
+        "samples": [
+          [
+            {
+              "wall_ms": 932.2487649042159,
+              "backward_ms": 383.313851,
+              "sweep_ms": 367.801329,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 1065.7829570118338,
+              "backward_ms": 448.842821,
+              "sweep_ms": 433.448921,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 892.9814950097352,
+              "backward_ms": 364.70320499999997,
+              "sweep_ms": 349.07826600000004,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 1014.9690359830856,
+              "backward_ms": 426.316283,
+              "sweep_ms": 410.159412,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            }
+          ],
+          [
+            {
+              "wall_ms": 885.0266661029309,
+              "backward_ms": 347.94811500000003,
+              "sweep_ms": 332.44516899999996,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 1002.5793819222599,
+              "backward_ms": 392.164378,
+              "sweep_ms": 376.748964,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 911.6112610790879,
+              "backward_ms": 374.680447,
+              "sweep_ms": 355.216329,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            },
+            {
+              "wall_ms": 985.7163110282272,
+              "backward_ms": 390.424375,
+              "sweep_ms": 374.56619,
+              "endpoint_pins": 60173,
+              "downloaded_rf_pins": 2253456
+            }
+          ]
+        ]
+      },
+      "sequence": [
+        {
+          "timing": [
+            -2463924.2282822933,
+            -744.6221632101762,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 888.2104570511729,
+            "backward_ms": 348.192538,
+            "sweep_ms": 333.03308300000003,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2464211.575735414,
+            -770.0437358508949,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 865.454546874389,
+            "backward_ms": 340.545096,
+            "sweep_ms": 324.900134,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2464881.621715876,
+            -820.6543957014752,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 863.5502529796213,
+            "backward_ms": 340.217256,
+            "sweep_ms": 324.914825,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463867.6338830157,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 966.0143698565662,
+            "backward_ms": 380.45970800000003,
+            "sweep_ms": 365.403272,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463875.5068519837,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1068.5195191763341,
+            "backward_ms": 482.578248,
+            "sweep_ms": 467.292414,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463862.384962001,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1193.0673320312053,
+            "backward_ms": 550.632163,
+            "sweep_ms": 534.963873,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463870.2780954833,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1070.8485380746424,
+            "backward_ms": 455.843057,
+            "sweep_ms": 440.305657,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463857.1794905663,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 999.1689720191061,
+            "backward_ms": 400.058978,
+            "sweep_ms": 384.371782,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463865.032270194,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 991.3053889758885,
+            "backward_ms": 407.499398,
+            "sweep_ms": 392.102146,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463861.9171802774,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 997.8378401137888,
+            "backward_ms": 401.752599,
+            "sweep_ms": 385.670141,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463869.783537664,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 993.4859361965209,
+            "backward_ms": 403.38759699999997,
+            "sweep_ms": 387.812184,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2465576.689733922,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 932.4887229595333,
+            "backward_ms": 388.652424,
+            "sweep_ms": 372.802367,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2465535.9001982347,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1008.958918042481,
+            "backward_ms": 410.56320800000003,
+            "sweep_ms": 395.10139100000004,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2465547.4667977705,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 993.3710410259664,
+            "backward_ms": 404.960247,
+            "sweep_ms": 389.317941,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2465558.017196916,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1039.1898730304092,
+            "backward_ms": 454.879382,
+            "sweep_ms": 438.710948,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2465538.638842254,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 1097.381504951045,
+            "backward_ms": 476.734326,
+            "sweep_ms": 460.76675,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        },
+        {
+          "timing": [
+            -2463886.3438536366,
+            -737.0501659546613,
+            -263216.08220972243,
+            -45.362005224175824
+          ],
+          "stats": {
+            "wall_ms": 926.0585159063339,
+            "backward_ms": 390.08543299999997,
+            "sweep_ms": 374.43621,
+            "endpoint_pins": 60173,
+            "downloaded_rf_pins": 2253456
+          }
+        }
+      ]
+    }
+  }
+}

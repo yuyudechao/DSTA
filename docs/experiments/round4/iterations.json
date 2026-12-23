@@ -1,0 +1,584 @@
+{
+  "aes": {
+    "one-load": {
+      "adaptive": [
+        {
+          "wall_s": 0.025930440984666348,
+          "backward_s": 0.006323058,
+          "sparse": true,
+          "rf_pins": 23734
+        },
+        {
+          "wall_s": 0.024440360954031348,
+          "backward_s": 0.005502345,
+          "sparse": true,
+          "rf_pins": 23734
+        },
+        {
+          "wall_s": 0.02033410407602787,
+          "backward_s": 0.005589999,
+          "sparse": true,
+          "rf_pins": 23734
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 2.842170943040401e-14,
+        "setup_ddelay": 0.0,
+        "hold_dload": 3.4416913763379853e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.03999004582874477,
+          "backward_s": 0.010918482,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.03500670311041176,
+          "backward_s": 0.009224355,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.037451280979439616,
+          "backward_s": 0.009468618,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ]
+    },
+    "one-delay": {
+      "adaptive": [
+        {
+          "wall_s": 0.023809868842363358,
+          "backward_s": 0.005355153,
+          "sparse": true,
+          "rf_pins": 24241
+        },
+        {
+          "wall_s": 0.005098061868920922,
+          "backward_s": 0.002638478,
+          "sparse": true,
+          "rf_pins": 2172
+        },
+        {
+          "wall_s": 0.004711787914857268,
+          "backward_s": 0.002326483,
+          "sparse": true,
+          "rf_pins": 2172
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 7.105427357601002e-15,
+        "setup_ddelay": 0.0,
+        "hold_dload": 3.4416913763379853e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.03929979493841529,
+          "backward_s": 0.010091919,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.0370219680480659,
+          "backward_s": 0.008486585,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.03719801898114383,
+          "backward_s": 0.008584049,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ]
+    },
+    "joint": {
+      "adaptive": [
+        {
+          "wall_s": 0.030407471116632223,
+          "backward_s": 0.009598442,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.030033119022846222,
+          "backward_s": 0.009603082,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.029920950066298246,
+          "backward_s": 0.00950092,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 0.0,
+        "setup_ddelay": 0.0,
+        "hold_dload": 0.0,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.03933185013011098,
+          "backward_s": 0.010704126,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.03549894504249096,
+          "backward_s": 0.009082968,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.03606647392734885,
+          "backward_s": 0.010159616,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ]
+    },
+    "distributed": {
+      "adaptive": [
+        {
+          "wall_s": 0.03558475710451603,
+          "backward_s": 0.010061544,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.035497223027050495,
+          "backward_s": 0.009554678,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.03489344893023372,
+          "backward_s": 0.009394425,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 0.0,
+        "setup_ddelay": 0.0,
+        "hold_dload": 0.0,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.04072413709945977,
+          "backward_s": 0.009772384,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.044351872988045216,
+          "backward_s": 0.009404445,
+          "sparse": false,
+          "rf_pins": 104148
+        },
+        {
+          "wall_s": 0.04000771092250943,
+          "backward_s": 0.009619121,
+          "sparse": false,
+          "rf_pins": 104148
+        }
+      ]
+    }
+  },
+  "jpeg": {
+    "one-load": {
+      "adaptive": [
+        {
+          "wall_s": 0.03139131818898022,
+          "backward_s": 0.014824115,
+          "sparse": true,
+          "rf_pins": 422
+        },
+        {
+          "wall_s": 0.02005680394358933,
+          "backward_s": 0.01404361,
+          "sparse": true,
+          "rf_pins": 422
+        },
+        {
+          "wall_s": 0.016812125919386744,
+          "backward_s": 0.010952926,
+          "sparse": true,
+          "rf_pins": 422
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 5.684341886080802e-14,
+        "setup_ddelay": 0.0,
+        "hold_dload": 2.1094237467877974e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.1568035720847547,
+          "backward_s": 0.055620088,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.1333172779995948,
+          "backward_s": 0.047841026,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.130332661094144,
+          "backward_s": 0.045042607,
+          "sparse": false,
+          "rf_pins": 366494
+        }
+      ]
+    },
+    "one-delay": {
+      "adaptive": [
+        {
+          "wall_s": 0.02576829702593386,
+          "backward_s": 0.012970009,
+          "sparse": true,
+          "rf_pins": 839
+        },
+        {
+          "wall_s": 0.015906392829492688,
+          "backward_s": 0.012280385,
+          "sparse": true,
+          "rf_pins": 417
+        },
+        {
+          "wall_s": 0.015013292897492647,
+          "backward_s": 0.01120093,
+          "sparse": true,
+          "rf_pins": 417
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 5.684341886080802e-14,
+        "setup_ddelay": 0.0,
+        "hold_dload": 2.1094237467877974e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.13114691083319485,
+          "backward_s": 0.049300512,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.1265109411906451,
+          "backward_s": 0.047531329,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.12564348406158388,
+          "backward_s": 0.046395574,
+          "sparse": false,
+          "rf_pins": 366494
+        }
+      ]
+    },
+    "joint": {
+      "adaptive": [
+        {
+          "wall_s": 0.04922986589372158,
+          "backward_s": 0.024421547,
+          "sparse": true,
+          "rf_pins": 11324
+        },
+        {
+          "wall_s": 0.04461898608133197,
+          "backward_s": 0.025349885,
+          "sparse": true,
+          "rf_pins": 11324
+        },
+        {
+          "wall_s": 0.042830683989450336,
+          "backward_s": 0.023942632,
+          "sparse": true,
+          "rf_pins": 11324
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 2.2737367544323206e-13,
+        "setup_ddelay": 0.0,
+        "hold_dload": 2.1094237467877974e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.1260145630221814,
+          "backward_s": 0.047211015,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.12657172395847738,
+          "backward_s": 0.047279299,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.12588562886230648,
+          "backward_s": 0.046625599,
+          "sparse": false,
+          "rf_pins": 366494
+        }
+      ]
+    },
+    "distributed": {
+      "adaptive": [
+        {
+          "wall_s": 0.13310567196458578,
+          "backward_s": 0.053374859,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.11026377999223769,
+          "backward_s": 0.048582609,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.1592414970509708,
+          "backward_s": 0.057491403,
+          "sparse": false,
+          "rf_pins": 366494
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 0.0,
+        "setup_ddelay": 0.0,
+        "hold_dload": 0.0,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.12995616206899285,
+          "backward_s": 0.046319203,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.1509635359980166,
+          "backward_s": 0.066517911,
+          "sparse": false,
+          "rf_pins": 366494
+        },
+        {
+          "wall_s": 0.15313036902807653,
+          "backward_s": 0.053066707,
+          "sparse": false,
+          "rf_pins": 366494
+        }
+      ]
+    }
+  },
+  "nyuzi": {
+    "one-load": {
+      "adaptive": [
+        {
+          "wall_s": 0.30276523693464696,
+          "backward_s": 0.13826788,
+          "sparse": true,
+          "rf_pins": 8
+        },
+        {
+          "wall_s": 0.18441012501716614,
+          "backward_s": 0.125221985,
+          "sparse": true,
+          "rf_pins": 8
+        },
+        {
+          "wall_s": 0.19011494214646518,
+          "backward_s": 0.128910726,
+          "sparse": true,
+          "rf_pins": 8
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 3.637978807091713e-12,
+        "setup_ddelay": 0.0,
+        "hold_dload": 7.99110777549572e-13,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 1.40480853500776,
+          "backward_s": 0.702163593,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9065393209457397,
+          "backward_s": 0.346246827,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9053715681657195,
+          "backward_s": 0.346205287,
+          "sparse": false,
+          "rf_pins": 2237886
+        }
+      ]
+    },
+    "one-delay": {
+      "adaptive": [
+        {
+          "wall_s": 0.22874540509656072,
+          "backward_s": 0.126373347,
+          "sparse": true,
+          "rf_pins": 67
+        },
+        {
+          "wall_s": 0.21846112608909607,
+          "backward_s": 0.139472176,
+          "sparse": true,
+          "rf_pins": 59
+        },
+        {
+          "wall_s": 0.18984928191639483,
+          "backward_s": 0.115293103,
+          "sparse": true,
+          "rf_pins": 59
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 3.637978807091713e-12,
+        "setup_ddelay": 0.0,
+        "hold_dload": 7.99110777549572e-13,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.9485816699452698,
+          "backward_s": 0.358357903,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9010377388913184,
+          "backward_s": 0.34234002,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.8918538140133023,
+          "backward_s": 0.330360524,
+          "sparse": false,
+          "rf_pins": 2237886
+        }
+      ]
+    },
+    "joint": {
+      "adaptive": [
+        {
+          "wall_s": 0.45098781306296587,
+          "backward_s": 0.208957633,
+          "sparse": true,
+          "rf_pins": 138702
+        },
+        {
+          "wall_s": 0.44150811806321144,
+          "backward_s": 0.202080207,
+          "sparse": true,
+          "rf_pins": 138702
+        },
+        {
+          "wall_s": 0.47573968302458525,
+          "backward_s": 0.225549675,
+          "sparse": true,
+          "rf_pins": 138702
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 3.637978807091713e-12,
+        "setup_ddelay": 0.0,
+        "hold_dload": 7.99110777549572e-13,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.9230868208687752,
+          "backward_s": 0.368347874,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.921013206942007,
+          "backward_s": 0.365057576,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9210590601433069,
+          "backward_s": 0.363245818,
+          "sparse": false,
+          "rf_pins": 2237886
+        }
+      ]
+    },
+    "distributed": {
+      "adaptive": [
+        {
+          "wall_s": 1.2036134148947895,
+          "backward_s": 0.692026534,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9517721571028233,
+          "backward_s": 0.385304206,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.8958381118718535,
+          "backward_s": 0.390923772,
+          "sparse": false,
+          "rf_pins": 2237886
+        }
+      ],
+      "gradient_linf": {
+        "setup_dload": 5.684341886080802e-14,
+        "setup_ddelay": 0.0,
+        "hold_dload": 1.7763568394002505e-15,
+        "hold_ddelay": 0.0
+      },
+      "full": [
+        {
+          "wall_s": 0.9232845709193498,
+          "backward_s": 0.363938208,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9403101510833949,
+          "backward_s": 0.377892595,
+          "sparse": false,
+          "rf_pins": 2237886
+        },
+        {
+          "wall_s": 0.9325442139524966,
+          "backward_s": 0.363755219,
+          "sparse": false,
+          "rf_pins": 2237886
+        }
+      ]
+    }
+  }
+}

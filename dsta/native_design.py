@@ -31,7 +31,11 @@ KERNEL = SRC.with_name('design_forward.cu')
 def binary():
     flute = SRC.with_name('flute')
     sources = b''.join((flute/name).read_bytes() for name in ('flute.cpp','flute.h','tables.S','POWV9.dat','POST9.dat'))
-    version = sha256(sources + SRC.read_bytes() + SRC.with_name('native_adjoint.hpp').read_bytes() + SRC.with_name('steiner_rc.hpp').read_bytes() + HEADER.read_bytes() + SRC.with_name('liberty_condition.hpp').read_bytes() + KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes() + KERNEL.with_name('native_reverse.hpp').read_bytes()).hexdigest()[:16]
+    headers = ('native_adjoint.hpp', 'native_resident.hpp', 'native_gpu_groups.hpp', 'native_groups.cuh',
+               'native_batch.hpp', 'native_buffers.hpp', 'native_endpoints.hpp', 'steiner_rc.hpp',
+               'liberty_condition.hpp', 'rc_waveform.hpp', 'native_reverse.hpp')
+    version = sha256(sources + SRC.read_bytes() + HEADER.read_bytes() + KERNEL.read_bytes() +
+                     b''.join(SRC.with_name(h).read_bytes() for h in headers)).hexdigest()[:16]
     return ROOT/'cache'/f'_native_design_{version}.so'
 
 
@@ -39,8 +43,10 @@ def build():
     import subprocess
     import torch
 
+    from .design_cuda import BINARY
+
     target = binary()
-    kernel = 'design_cuda_' + sha256(KERNEL.read_bytes() + KERNEL.with_name('rc_waveform.hpp').read_bytes() + KERNEL.with_name('native_reverse.hpp').read_bytes()).hexdigest()[:12] + '.so'
+    kernel = BINARY.name
     nvcc = shutil.which('nvcc')
     cuda_root = Path(nvcc).resolve().parents[1] if nvcc else Path('/usr/local/cuda')
     with TemporaryDirectory(dir=target.parent) as tmp:
@@ -123,16 +129,161 @@ def inputs(design,scene,workers,cache_dir,no_cache=False):
     return net,sdc,wire_rc,tech,config,hit,tech_seconds
 
 
-class NativeSession:
-    """Reuse a nominal physical graph. Each call supplies deltas from that graph."""
-    def __init__(self,design,scene='TC',workers=4,device=0,cache_dir=None,record_predecessors=False):
-        net,_,rc,tech,cfg,_,_=inputs(Path(design),scene,workers,Path(cache_dir or ROOT/'cache/graphs'))
-        cfg["record_predecessors"]=record_predecessors
-        self.engine=extension().prepare(str(net),tech,cfg,rc,workers,device)
+class SparseBatch:
+    """Owning CUDA snapshots of TNS changes for independent trials.
 
-    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=8, diagnostics=False, full=False, reverse='auto'):
-        """Return native timing and sparse first-order sensitivities when an objective is given."""
-        return self.engine.evaluate(0 if candidates=='all' else candidates,loads or {},edge_delays or {},objective or '',diagnostics,full,reverse)
+    rows holds the usual timing and group statistics, in input order.
+    column('dload') and column('ddelay') each return (trial_ids, ids,
+    replacements, differences). IDs are int64. The two FP64 matrices have
+    shape (nnz, 2), with setup first and hold second. Order within an axis
+    is unspecified. A zero replacement removes an active coordinate.
+    """
+    def __init__(self, rows, chunks, device):
+        import torch
+        self.rows = rows
+        self._chunks = chunks
+        self.device = torch.device('cuda', device)
+        self.nnz = sum(keys.shape[1] for keys, _, _ in chunks)
+
+    def column(self, axis):
+        """Return the packed CUDA columns for one axis, including all trials."""
+        import torch
+        if axis not in ('dload', 'ddelay'):
+            raise ValueError("axis must be 'dload' or 'ddelay'")
+        parts = []
+        for keys, values, split in self._chunks:
+            section = slice(None, split) if axis == 'dload' else slice(split, None)
+            parts.append((keys[1, section], keys[0, section], values[0, section], values[1, section]))
+        if not parts:
+            ids = torch.empty(0, dtype=torch.int64, device=self.device)
+            values = torch.empty((0, 2), dtype=torch.float64, device=self.device)
+            return ids, ids, values, values
+        if len(parts) == 1:
+            return parts[0]
+        return tuple(torch.cat(tensors) for tensors in zip(*parts))
+
+    def reduce(self, transform):
+        """Sum transform(ids, differences, axis) into a CUDA (trials, 2) tensor.
+
+        The callback returns one FP64 setup/hold pair per input row. With
+        a linear weighting, add the nominal score once per trial to obtain
+        the full directional derivative. Empty axes are skipped.
+        """
+        import torch
+        out = torch.zeros((len(self.rows), 2), dtype=torch.float64, device=self.device)
+        for axis in ('dload', 'ddelay'):
+            trials, ids, _, change = self.column(axis)
+            if ids.numel():
+                out.index_add_(0, trials, transform(ids, change, axis))
+        return out
+
+    def to_host(self):
+        """Explicitly download sorted replacements in evaluate_batch delta format."""
+        rows = [dict(r, gradients={}) for r in self.rows]
+        for axis, id_key in [('dload', 'net_ids'), ('ddelay', 'edge_ids')]:
+            owner, ids, values, _ = self.column(axis)
+            owner, ids, values = owner.cpu().numpy(), ids.cpu().numpy(), values.cpu().numpy()
+            order = np.lexsort((ids, owner))
+            bounds = np.searchsorted(owner[order], np.arange(len(rows)+1))
+            for i, row in enumerate(rows):
+                take = order[bounds[i]:bounds[i+1]]
+                grad = row['gradients']
+                grad[id_key] = ids[take].astype(np.int32)
+                grad['setup_'+axis] = values[take, 0]
+                grad['hold_'+axis] = values[take, 1]
+        return rows
+
+
+class NativeSession:
+    """Prepare the design or a replacement DEF with the same technology and SDC.
+
+    cuda_graph enables CUDA Graph scheduling of incremental TNS pullbacks.
+    Reserve buffer_capacity inserted buffers for net edits.
+    Use def_path to load that DEF without rewriting the design manifest.
+    """
+    def __init__(self, design, scene='TC', workers=4, device=0, cache_dir=None,
+                 record_predecessors=False, *, def_path=None, buffer_capacity=64, cuda_graph=True):
+        net, _, rc, tech, cfg, _, _ = inputs(Path(design), scene, workers, Path(cache_dir or ROOT/'cache/graphs'))
+        self.device = device
+        cfg["cuda_graph"] = cuda_graph
+        cfg["record_predecessors"] = record_predecessors
+        cfg["buffer_capacity"] = buffer_capacity
+        self.engine = extension().prepare(str(net if def_path is None else def_path), tech, cfg, rc, workers, device)
+
+    def evaluate(self, *, loads=None, edge_delays=None, objective=None, candidates=8, diagnostics=False,
+                 full=False, reverse='auto', resizes=None, placements=None,
+                 insert_buffers=(), delete_buffers=(), gradient_format='named'):
+        """Evaluate an absolute trial and optionally return sparse sensitivities.
+
+        resizes maps instance names to compatible combinational Liberty masters.
+        placements maps instance names to integer (x, y) in DEF database units,
+        preserving orientation. Omitted edits revert to the prepared DEF.
+        delete_buffers names original non-inverting buffers to bypass.
+        insert_buffers is an ordered list of dicts with instance, master, net,
+        new_net, sinks (pin names), position (DBU), and optional orientation.
+        Deletions precede insertions. Each insertion may split a previous net.
+        reverse='gpu_incremental' caches sparse contributions on the GPU
+        in groups of 16 endpoints for objective='tns'. Use gpu_updated_groups,
+        gpu_total_groups and tns_cache_initialized to inspect reuse. The first
+        request, a full sweep or a launch-width change rebuilds the groups.
+        reverse='resident' runs a full GPU pullback for TNS or WNS.
+        With either GPU backend, gradient_format='device' returns CUDA
+        float64 tensors dload and ddelay of shape (2, id_limit), setup first.
+        Removed IDs stay zero. Device snapshots cannot be combined with diagnostics.
+        gradient_format='indexed' exports the same nonzero coordinates as
+        NumPy arrays keyed by session net_ids and edge_ids, without names.
+        For objective='tns', 'delta' gives replacement rows since the previous
+        delta export. Clear the consumer state on gradient_reset, otherwise
+        match gradient_base_version to the last gradient_version. A zero pair
+        removes the row. A non-delta TNS query starts a new chain.
+        """
+        return self.engine.evaluate(0 if candidates == 'all' else candidates, loads or {}, edge_delays or {},
+                                    objective or '', diagnostics, full, reverse, resizes or {}, placements or {},
+                                    list(insert_buffers), list(delete_buffers), gradient_format)
+
+    def evaluate_batch(self, trials, *, candidates=8, batch_size=32, diagnostics=False,
+                       objective=None, gradient_format='indexed'):
+        """Screen independent absolute edits, in input order, against the original DEF.
+
+        Each mapping accepts the six edit arguments of evaluate(). By default
+        only scores are returned. objective='tns' also returns setup/hold
+        gradients. 'indexed' and 'device' give independent snapshots. 'delta'
+        gives replacement rows relative to the nominal indexed gradient for
+        the same K. Zero pairs remove a coordinate. A TNS batch ends any
+        scalar delta chain. 'device_delta' returns a SparseBatch instead of a list.
+        CUDA Graph counters are per chunk on its first row.
+        batch_size limits simultaneous trials. candidates is launch width K.
+        A scalar fallback handles clock edits and broad cones. The session
+        ends at nominal timing. diagnostics adds all RF endpoint slacks.
+        """
+        if batch_size < 1:
+            raise ValueError('batch_size must be positive')
+        edits = []
+        for trial in trials:
+            trial = dict(trial)
+            edits.append((trial.pop('loads', {}), trial.pop('edge_delays', {}),
+                          trial.pop('resizes', {}), trial.pop('placements', {}),
+                          list(trial.pop('insert_buffers', ())), list(trial.pop('delete_buffers', ()))))
+            if trial:
+                raise ValueError(f'Unsupported batch arguments {list(trial)}')
+        chunks = []
+        rows = self.engine.evaluate_batch(0 if candidates == 'all' else candidates, edits, batch_size, diagnostics,
+                                          objective or '', gradient_format, chunks)
+        if gradient_format == 'device_delta':
+            return SparseBatch(rows, chunks, self.device)
+        return rows
+
+    def evaluate_sparse_batch(self, trials, *, candidates=8, batch_size=32, diagnostics=False):
+        """Evaluate TNS gradients and return a SparseBatch without a host gradient transfer.
+
+        Repeated submissions with the same trial structure reuse resident GPU
+        candidate buffers. Nonzero load and delay values can change in place.
+        Compatible sizing and geometry changes can reuse the layout after
+        RC extraction. Scalar evaluation, changed connectivity or a new K
+        invalidate the prepared batch. Each result owns its CUDA storage.
+        """
+        return self.evaluate_batch(trials, candidates=candidates, batch_size=batch_size,
+                                   diagnostics=diagnostics, objective='tns', gradient_format='device_delta')
 
 
 def try_main(argv):

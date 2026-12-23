@@ -1,0 +1,14 @@
+{
+  "native": "_native_design_2517ddaebd7a9c08.so",
+  "full": true,
+  "coralnpu": {
+    "wall_ms": 17733.0010200385,
+    "reverse_ms": 2996.002206,
+    "samples": [
+      [
+        17733.0010200385,
+        2996.002206
+      ]
+    ]
+  }
+}

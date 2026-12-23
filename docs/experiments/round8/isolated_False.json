@@ -1,0 +1,115 @@
+{
+  "build": "_native_design_3ad77dea7fb8de82.so",
+  "design": "coralnpu",
+  "graph": false,
+  "indexed": {
+    "warmup": {
+      "wall_ms": 48.601372182019986,
+      "captures": 0,
+      "replays": 0
+    },
+    "samples": [
+      {
+        "wall_ms": 4.407856191392057,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.352880496298894,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.415254312334582,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.0657821809872985,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.373308562207967,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.28544518945273,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.356432313215919,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 4.5875534997321665,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 5.084348944365047,
+        "captures": 0,
+        "replays": 0
+      }
+    ],
+    "wall_ms": 4.373308562207967
+  },
+  "delta": {
+    "warmup": {
+      "wall_ms": 2.738768685958348,
+      "captures": 0,
+      "replays": 0
+    },
+    "samples": [
+      {
+        "wall_ms": 1.8152490665670484,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.398113632807508,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.2014337591826916,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.112686197506264,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.4494242388755083,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.099841120070778,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 1.8136938015231863,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.215098007582128,
+        "captures": 0,
+        "replays": 0
+      },
+      {
+        "wall_ms": 2.0484291308093816,
+        "captures": 0,
+        "replays": 0
+      }
+    ],
+    "wall_ms": 2.112686197506264
+  }
+}

@@ -10,7 +10,9 @@ import numpy as np
 import torch
 
 SOURCE = Path(__file__).with_name('design_forward.cu')
-BINARY = SOURCE.parents[1]/'cache'/('design_cuda_'+sha256(SOURCE.read_bytes() + SOURCE.with_name('rc_waveform.hpp').read_bytes() + SOURCE.with_name('native_reverse.hpp').read_bytes()).hexdigest()[:12]+'.so')
+_headers = ('rc_waveform.hpp', 'native_reverse.hpp', 'native_groups.cuh')
+_digest = sha256(SOURCE.read_bytes() + b''.join(SOURCE.with_name(h).read_bytes() for h in _headers))
+BINARY = SOURCE.parents[1]/'cache'/('design_cuda_'+_digest.hexdigest()[:12]+'.so')
 
 
 @lru_cache(maxsize=1)

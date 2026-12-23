@@ -1,0 +1,115 @@
+{
+  "build": "_native_design_3ad77dea7fb8de82.so",
+  "design": "coralnpu",
+  "graph": true,
+  "indexed": {
+    "warmup": {
+      "wall_ms": 46.63684243860189,
+      "captures": 2,
+      "replays": 3
+    },
+    "samples": [
+      {
+        "wall_ms": 5.004495367757045,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 5.775838188128546,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 4.575487124384381,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 4.492931242566556,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 4.5954168163007125,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 5.4564192541874945,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 4.849377248319797,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 5.836291864397936,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 5.288230808218941,
+        "captures": 0,
+        "replays": 5
+      }
+    ],
+    "wall_ms": 5.004495367757045
+  },
+  "delta": {
+    "warmup": {
+      "wall_ms": 1.9056379387620836,
+      "captures": 0,
+      "replays": 5
+    },
+    "samples": [
+      {
+        "wall_ms": 2.2759828134439886,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.2097760520409793,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.6933276967611164,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 1.9150088191963732,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.3488008155254647,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.2104931267676875,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.9247869388200343,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.666652188054286,
+        "captures": 0,
+        "replays": 5
+      },
+      {
+        "wall_ms": 2.2525728127220646,
+        "captures": 0,
+        "replays": 5
+      }
+    ],
+    "wall_ms": 2.2759828134439886
+  }
+}
