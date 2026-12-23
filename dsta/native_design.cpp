@@ -1402,8 +1402,11 @@ struct DirtyCone {
             level[l]=i;edge_level[l]=edge_ids.size();
         }
         }
-        device_edges=make_unique<GPU<I>>(edge_ids);
-        device_slots=make_unique<GPU<int>>(slots);
+        // Retain allocation capacity across edits. All launches use the
+        // current level offsets, never the high-water size of these buffers.
+        GpuTnsCache::upload(device_edges,edge_ids);
+        GpuTnsCache::upload(device_slots,slots);
+        if(!device_slots) device_slots=make_unique<GPU<int>>(0);
         sparse=indexed=true;
     }
     void all(const Schedule& s,bool electrical) {
@@ -1468,6 +1471,7 @@ struct ElectricalCache {
     unique_ptr<GPU<rcmodel::Drive>> wave[2];
     shared_ptr<vector<rcmodel::Result>> host_values;
     unique_ptr<GPU<unsigned char>> changed;
+    unique_ptr<GPU<int>> changed_ids;
     bool valid=false, incremental=false;
     void invalidate() { valid=false; incremental=false; }
     void edit(const vector<int>& drivers, size_t pins) {
@@ -1475,8 +1479,8 @@ struct ElectricalCache {
         if (valid) {
             if (!changed) changed=make_unique<GPU<unsigned char>>(4*pins);
             changed->zero();
-            GPU<int> ids(drivers);
-            cu(cudaError_t(dsta_mark_drivers(ids.n,ids.p,changed->p)));
+            GpuTnsCache::upload(changed_ids,drivers);
+            cu(cudaError_t(dsta_mark_drivers(drivers.size(),changed_ids->p,changed->p)));
             incremental=true;
         }
         valid=false;
@@ -1732,7 +1736,7 @@ void analyze(const Graph &g, const Schedule &s, const Domain &dom, int phase, Cl
     auto transition=[&](int v,int h){return inspect?(h?es[v]:ls[v]):compact[size_t(pos(v))*(cols+3)+cols+1+h];};
     cache.valid=cfg.graph_slew && parallel;
     if (tape || (!cfg.trace_pins.empty() && electrical.p)) {
-        if(ti==0 && refresh && download.device_edges->n && cache.host_values && cache.valid) {
+        if(ti==0 && refresh && download.edge_level.back() && cache.host_values && cache.valid) {
             int count=download.edge_level.back();
             GPU<rcmodel::Result> selected(size_t(2)*count);
             cu(cudaError_t(dsta_gather_samples(count,download.device_edges->p,electrical.p,selected.p)));
@@ -1998,6 +2002,8 @@ struct Prepared {
     EndpointCache scores;
     unique_ptr<GPU<double>> shifts;
     DirtyCone cone;
+    unique_ptr<GPU<ArcUpdate>> arc_updates;
+    unique_ptr<GPU<DeviceUpdate>> value_updates;
     vector<int> pending_slots;
     bool pending_electrical=false;
     bool session=false,diagnostics=false;
@@ -2136,8 +2142,15 @@ struct Prepared {
         };
         map<int,NetPatch> physical;
         if(topology) {
-            for(const auto& x:buffers.saved) physical.try_emplace(x.first);
-            for(const auto& x:trial.saved) physical.try_emplace(x.first);
+            if(!preview && buffers.deletions==trial.deletions) {
+                // The same bypasses are present on both sides. Only the
+                // previous and next split nets can change connectivity.
+                for(int i:buffers.split_nets) physical.try_emplace(i);
+                for(int i:trial.split_nets) physical.try_emplace(i);
+            } else {
+                for(const auto& x:buffers.saved) physical.try_emplace(x.first);
+                for(const auto& x:trial.saved) physical.try_emplace(x.first);
+            }
         }
         for (const auto& [i,state]:edits) {
             const auto& cell=g.inst[i];
@@ -2288,18 +2301,18 @@ struct Prepared {
             return;
         }
         if (!updates.empty()) {
-            GPU<ArcUpdate> list(updates);
+            GpuTnsCache::upload(arc_updates,updates);
             for (auto& pack:packed) if (pack)
-                cu(cudaError_t(dsta_update_arcs(list.n,list.p,pack->edges.p,pack->wire.p,
+                cu(cudaError_t(dsta_update_arcs(updates.size(),arc_updates->p,pack->edges.p,pack->wire.p,
                     electrical.partial?electrical.partial->p:nullptr,
                     electrical.partial_slots?electrical.partial_slots->p:nullptr)));
         }
-        auto upload=[](const vector<DeviceUpdate>& changes,double* dest) {
+        auto upload=[&](const vector<DeviceUpdate>& changes,double* dest) {
             if(changes.size()<=4) {
                 for(auto& x:changes) cu(cudaMemcpy(dest+x.index,&x.value,sizeof(double),cudaMemcpyHostToDevice));
             } else {
-                GPU<DeviceUpdate> list(changes);
-                cu(cudaError_t(dsta_update_values(changes.size(),list.p,dest)));
+                GpuTnsCache::upload(value_updates,changes);
+                cu(cudaError_t(dsta_update_values(changes.size(),value_updates->p,dest)));
             }
         };
         for (auto x:loads_changed) g.caps[x.index]=x.value;
@@ -2341,7 +2354,9 @@ struct Prepared {
                 invalidate=true;
             }
         }
-        if(topology && (buffers.clock_edit || trial.clock_edit)) {
+        bool clock_topology=buffers.clock_split || trial.clock_split ||
+            (buffers.deletions!=trial.deletions && (buffers.clock_edit || trial.clock_edit));
+        if(topology && clock_topology) {
             // Positive-unate buffers preserve the set and order of launch and
             // capture leaves. Rebuild their ancestry for common-path removal.
             clocks.clear();

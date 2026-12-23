@@ -107,6 +107,42 @@ END NETS
     def session(self, **kwargs):
         return NativeSession(self.root, cache_dir=self.root/'cache', workers=1, **kwargs)
 
+    def test_batch_bypass_direct_to_primary_input(self):
+        from examples.benchmark_resident_batch import gradient_error
+        path = self.root/'pi-buffer.def'
+        path.write_text(self.design.replace('COMPONENTS 3 ;', 'COMPONENTS 4 ;\n- B BUF + PLACED ( 500 0 ) N ;')
+                        .replace('NETS 6 ;', 'NETS 7 ;')
+                        .replace('( PIN I ) ( U A )', '( PIN I ) ( B A ) + USE SIGNAL ;\n- old ( B Y ) ( U A )'))
+        timer = self.session(def_path=path)
+        bypass = dict(delete_buffers=['B'])
+        opts = dict(objective='tns', gradient_format='indexed')
+        base = timer.evaluate(**opts, reverse='resident', full=True)
+        ref = timer.evaluate(**bypass, **opts, reverse='resident', full=True)
+        self.assertNotEqual(base['timing'], ref['timing'])
+        for repeat in range(2):
+            rows = timer.evaluate_batch([bypass, {}, bypass], **opts)
+            for row, expected in zip(rows, [ref, base, ref]):
+                self.assertEqual(row['batch_path'], 'fused')
+                self.assertEqual(row['candidate_cache_hit'], bool(repeat))
+                self.assertEqual(row['timing'], expected['timing'])
+                gradient_error(row['gradients'], expected['gradients'])
+
+    def test_continuous_splits_over_bypass(self):
+        from examples.benchmark_resident_batch import gradient_error
+        a = dict(instance='a', master='BUF', net='branch', new_net='split',
+                 sinks=['W/A'], position=(2500, 1000))
+        b = dict(a, instance='b', net='split', new_net='tail', position=(3000, 1000))
+        timer, ref = self.session(buffer_capacity=2), self.session(buffer_capacity=2)
+        opts = dict(objective='tns', gradient_format='indexed')
+        timer.evaluate(**opts, reverse='gpu_incremental')
+        for inserts in [[], [a], [a, b], [a], [], [a, b], []]:
+            edit = dict(delete_buffers=['V'], insert_buffers=inserts)
+            row = timer.evaluate(**opts, **edit, reverse='gpu_incremental')
+            fresh = ref.evaluate(**opts, **edit, reverse='resident', full=True)
+            self.assertFalse(row['tns_cache_initialized'])
+            self.assertEqual(row['timing'], fresh['timing'])
+            gradient_error(row['gradients'], fresh['gradients'])
+
     def test_batch_independent_absolute_edits(self):
         a = dict(instance='new', master='BUF', net='branch', new_net='a',
                  sinks=['V/A'], position=(2500, 1000))
@@ -425,6 +461,11 @@ END NETS
         rows = timer.evaluate_batch([local, wide, local], objective='tns', gradient_format='delta')
         device = timer.evaluate_sparse_batch([local, wide, local]).to_host()
         self.assertEqual(rows[1]['batch_path'], 'wide')
+        self.assertEqual([row['candidate_cache_hit'] for row in device], [True, False, True])
+        # A fallback turning local has to be classified again.
+        changed = timer.evaluate_batch([local, {}, local], objective='tns')
+        self.assertEqual([r['batch_path'] for r in changed], ['fused']*3)
+        self.assertFalse(any(r['candidate_cache_hit'] for r in changed))
         for row, sparse, edit in zip(rows, device, [local, wide, local]):
             full = timer.evaluate(**edit, **opts)
             gradient_error(replace(base['gradients'], row['gradients']), full['gradients'])

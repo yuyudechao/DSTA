@@ -74,6 +74,24 @@ int main() {
 
 
 class EditTest(unittest.TestCase):
+    def test_continuous_edit_route(self):
+        from examples.postcts.round_cases import edits, STATES
+        from examples.postcts.round_sweep import ORDER, BACK
+        from examples.postcts.round_walk import neighbors
+        plan = dict(size=dict(resizes={'u': 'A'}), second={'v': 'B'},
+                    insert=dict(insert_buffers=[{'net': 'x'}]), chain={'net': 'y'},
+                    bypass=dict(delete_buffers=['b']))
+        self.assertEqual(len(set(STATES)), 16)
+        self.assertEqual(BACK, ORDER[-2::-1]+(0,))
+        for current, nxt in zip(STATES, ORDER):
+            self.assertIn(nxt, neighbors(current))
+            self.assertFalse(nxt & 8 and not nxt & 2)
+            a, b = edits(plan, current), edits(plan, nxt)
+            self.assertEqual(sum(a[k] != b[k] for k in a), 1)
+        self.assertEqual(edits(plan, 31), dict(resizes={'u': 'A', 'v': 'B'},
+                         insert_buffers=[{'net': 'x'}, {'net': 'y'}], delete_buffers=['b']))
+        self.assertFalse(any(edits(plan, 0).values()))
+
     def test_independent_def_edits(self):
         from examples.postcts.edit_cases import records, rewrite
         text = """COMPONENTS 3 ;

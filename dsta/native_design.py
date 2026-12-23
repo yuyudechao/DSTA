@@ -262,6 +262,8 @@ class NativeSession:
         gives replacement rows relative to the nominal indexed gradient for
         the same K. Zero pairs remove a coordinate. A TNS batch ends any
         scalar delta chain. 'device_delta' returns a SparseBatch instead of a list.
+        In mixed TNS batches, reusable fused rows can report candidate_cache_hit
+        while clock or wide fallback rows are recomputed individually.
         CUDA Graph counters are per chunk on its first row.
         batch_size limits simultaneous trials. candidates is launch width K.
         A scalar fallback handles clock edits and broad cones. The session

@@ -9,9 +9,14 @@ __device__ int original_pin(const PullOverlay& view,int pin) {
 __device__ int packed_arc(const PullPlan& p,int j,bool local,int mode) {
     if(j<0 || !local) return j;
     auto* a=p.phases[0].local[mode].edges+6LL*j;
-    // A delay-only edit can start on a wire driven outside the cone.
-    // Its waveform and electrical Jacobian are still nominal.
-    if(a[2]<0 && p.overlay.slots[a[0]]<0) return p.overlay.original[j];
+    // A delay-only edit on a boundary wire retains its nominal waveform.
+    // Bypassing a buffer can instead reconnect that sink directly to a PI.
+    // A PI has no slot either, but the old driver Jacobian no longer applies.
+    if(a[2]<0 && p.overlay.slots[a[0]]<0) {
+        int base=p.overlay.original[j];
+        if(p.phases[0].base[mode].edges[6LL*base]==original_pin(p.overlay,a[0]))
+            return base;
+    }
     return p.arcs+j;
 }
 __device__ int slew_arc(const PullPlan& p,int pin,bool local,int mode) {

@@ -4,6 +4,8 @@
 
 [Post-CTS 编辑与梯度验证](docs/postcts_edits.md)覆盖 576 次换门、插入或删除缓冲器的测试，包含增量与全量 DSTA、OpenSTA 的误差和耗时，以及 TNS 梯度的有限差分验证。
 
+[连续编辑与批量候选验证](docs/postcts_rounds.md)记录多轮换门和缓冲器增删后的端点误差、TNS 梯度漂移、缓存重放及优化前后耗时。
+
 ## 使用方法
 
 在 Linux 上准备 Python、Tcl/Tk、支持 CUDA 的 PyTorch、C++17 编译器和 NVCC。以下命令编译引擎并使用默认设置分析 AES。

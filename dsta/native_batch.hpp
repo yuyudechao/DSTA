@@ -453,6 +453,7 @@ struct CandidateCache {
         }
     };
     vector<Key> keys;
+    vector<pair<int,string>> fallback;
     int width,limit;
     vector<unique_ptr<BatchGraph>> graphs;
     CandidateCache(const vector<BatchEdit>& edits,int k,int n):width(k),limit(n) {
@@ -460,6 +461,11 @@ struct CandidateCache {
     }
     bool reuse(Prepared& p,const CandidateCache& next,const vector<BatchEdit>& edits) {
         if(width!=next.width || limit!=next.limit || keys.size()!=next.keys.size()) return false;
+        // Scalar rows are re-evaluated on every submission. A structural
+        // change may make one fusible, so reclassify the entire batch.
+        for(auto& [i,reason]:fallback)
+            if(!(keys[i]==next.keys[i]) || !keys[i].loads.empty() || !keys[i].delays.empty())
+                return false;
         auto same_targets=[](const auto& a,const auto& b) {
             return a.size()==b.size() && equal(a.begin(),a.end(),b.begin(),
                                               [](auto& x,auto& y){return x.first==y.first;});
@@ -751,20 +757,21 @@ vector<py::dict> evaluate_batch(Prepared& p,int K,const vector<BatchEdit>& edits
         if(!jobs.empty()) output.pack(jobs,p.gpu_tns.totals(g),chunks);
         output.flush();
     };
+    vector<pair<int,string>> fallback;
     if(hit) {
         try {
             for(auto& batch:p.candidate_cache->graphs) run(*batch);
             p.candidate_cache->keys.swap(key->keys);
         } catch(...) {p.candidate_cache.reset();throw;}
-        return results;
+        fallback=p.candidate_cache->fallback;
     }
     size_t retained=0;
-    bool keep=gradients;
+    bool keep=gradients && !hit;
     DirtyCone dirty;
-    vector<pair<int,string>> fallback;
-    size_t free=0,total=0;cu(cudaMemGetInfo(&free,&total));
+    size_t free=0,total=0;
+    if(!hit) cu(cudaMemGetInfo(&free,&total));
     size_t budget=free/2;
-    for(int i=0;i<int(edits.size());) {
+    for(int i=0;!hit && i<int(edits.size());) {
         auto owner=make_unique<BatchGraph>();
         auto& batch=*owner;
         size_t bytes=0;
@@ -815,11 +822,10 @@ vector<py::dict> evaluate_batch(Prepared& p,int K,const vector<BatchEdit>& edits
         }
         run(batch);
         retained+=bytes;
-        if(gradients && fallback.empty() && retained<=min(budget/2,size_t(512)<<20))
-            key->graphs.push_back(move(owner));
-        else {keep=false;key->graphs.clear();}
+        if(keep && retained<=min(budget/2,size_t(512)<<20)) {
+            if(!batch.ranges.empty()) key->graphs.push_back(move(owner));
+        } else {keep=false;key->graphs.clear();}
     }
-    if(keep) p.candidate_cache=move(key);
     // Clock ancestry and large cones require the regular session evaluation.
     // All user inputs were validated before changing the nominal GPU state.
     if(!fallback.empty()) {
@@ -847,8 +853,14 @@ vector<py::dict> evaluate_batch(Prepared& p,int K,const vector<BatchEdit>& edits
                 }
                 results[i]=result;
             }
-        } catch(...) {restore();throw;}
+        } catch(...) {p.candidate_cache.reset();restore();throw;}
         restore();
+    }
+    // Publish only after the nominal state and group cache have been
+    // restored. The fused rows gather current nominal values on each use.
+    if(keep && !key->graphs.empty()) {
+        key->fallback=move(fallback);
+        p.candidate_cache=move(key);
     }
     return results;
 }

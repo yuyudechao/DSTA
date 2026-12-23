@@ -64,7 +64,8 @@ struct BufferTrial {
     unordered_map<int,int> routes;
     vector<Graph::Stage> stages;
     int added=0,removed=0;
-    bool clock_edit=false;
+    set<int> split_nets;
+    bool clock_edit=false,clock_split=false;
     // Swap back to the nominal connectivity or reinstate the trial after a
     // rejected edit. Physical parameters are committed separately in patch().
     void exchange(Graph& g) {
@@ -94,18 +95,20 @@ struct BufferTrial {
     }
     void apply(Graph& g,const NetNames& index,const vector<unique_ptr<Clocks>>& clocks) {
         require(specs.size()<=size_t(g.cfg.buffer_capacity),"Increase NativeSession buffer_capacity");
-        auto touch=[&](int i)->Net& {
+        auto touch=[&](int i,bool split=false)->Net& {
             require(i>=0 && !dead_nets.count(i),"Cannot edit a removed net");
             auto& n=g.nets[i];
-            if (!saved.count(i)) {
+            if(split) split_nets.insert(i);
+            if (!saved.count(i) || split) {
                 if (i<g.base_nets) {
                     bool clk=n.clock;
                     int root=2*n.pins.front();
                     for(auto& c:clocks) clk|=c->reachable[root] || c->reachable[root+1];
                     require(g.net_logic[i]<0,"Cannot edit a constant net: "+string(n.name));
                     clock_edit|=clk;
+                    clock_split|=clk && split;
                 }
-                saved.emplace(i,n);
+                saved.try_emplace(i,n);
             }
             g.routed[n.pins.front()]=i;
             return n;
@@ -149,9 +152,9 @@ struct BufferTrial {
                     "Duplicate or empty inserted net "+b.new_net);
             require(index.count(b.net) || named.count(b.net),"Unknown source net "+b.net);
             int ni=named.count(b.net)?named.at(b.net):index.at(b.net);
-            auto& src=touch(ni).pins;
+            auto& src=touch(ni,true).pins;
             int p=g.base_pins+2*i,cell=g.base_inst+i,no=g.base_nets+i;
-            auto& dst=touch(no);
+            auto& dst=touch(no,true);
             auto mi=g.tech.index.find(b.master);
             require(mi!=g.tech.index.end(),"Unknown buffer master "+b.master);
             auto [a,y]=ports(g,mi->second);
