@@ -1,4 +1,4 @@
-"""Clock-tree placement checks that don't require a GPU or external RTL."""
+"""Post-CTS placement and edit checks with optional CUDA replay."""
 from pathlib import Path
 import subprocess
 import tempfile
@@ -71,3 +71,59 @@ int main() {
             subprocess.run(['c++', '-std=c++17', '-I', str(ROOT/'dsta'), '-x', 'c++', '-', '-o', str(exe)],
                            input=source, text=True, check=True)
             subprocess.run([str(exe)], check=True)
+
+
+class EditTest(unittest.TestCase):
+    def test_independent_def_edits(self):
+        from examples.postcts.edit_cases import records, rewrite
+        text = """COMPONENTS 3 ;
+    - g INVx1_ASAP7_75t_R + PLACED ( 0 0 ) N ;
+    - b BUFx4_ASAP7_75t_R + SOURCE TIMING + PLACED ( 200 0 ) FS ;
+    - h INVx1_ASAP7_75t_R + PLACED ( 400 0 ) N ;
+END COMPONENTS
+NETS 3 ;
+    - source ( g Y ) ( b A ) + USE SIGNAL ;
+    - branch ( h A )
+      ( b Y ) + USE SIGNAL ;
+    - unused + USE SIGNAL ;
+END NETS
+"""
+        cells, nets = records(text)
+        plan = dict(source='source', out='branch', bypass=dict(delete_buffers=['b']),
+                    size=dict(resizes={'g': 'INVx2_ASAP7_75t_R'}),
+                    insert=dict(insert_buffers=[dict(instance='extra', master='BUFx2_ASAP7_75t_R',
+                                                     net='branch', new_net='added', sinks=['h/A'],
+                                                     position=[300, 0])]))
+        new_cells, new_nets = records(rewrite(text, cells, nets, plan, 'bypass'))
+        self.assertEqual(set(new_cells), {'g', 'h'})
+        self.assertEqual(new_nets['source'][1], [('g', 'Y'), ('h', 'A')])
+        self.assertNotIn('branch', new_nets)
+        new_cells, new_nets = records(rewrite(text, cells, nets, plan, 'insert'))
+        self.assertEqual(new_cells['extra'][1:3], (300, 0))
+        self.assertEqual(new_nets['added'][1], [('extra', 'Y'), ('h', 'A')])
+        self.assertEqual(new_nets['branch'][1], [('extra', 'A'), ('b', 'Y')])
+        new_cells, new_nets = records(rewrite(text, cells, nets, plan, 'size'))
+        self.assertEqual(new_cells['g'][0], 'INVx2_ASAP7_75t_R')
+        self.assertEqual(new_nets, nets)
+
+    @unittest.skipUnless((ROOT/'benchmarks/jpeg/input.def').is_file(), 'JPEG benchmark not prepared')
+    def test_replay_wide_scalar_cone(self):
+        from dsta.native_design import NativeSession, binary, extension
+        from examples.benchmark_resident_batch import gradient_error
+        if not binary().is_file() or not extension().devices():
+            self.skipTest('Native CUDA extension unavailable')
+        edit = dict(resizes={'_060649_': 'INVx2_ASAP7_75t_R'})
+        opts = dict(objective='tns', reverse='gpu_incremental', gradient_format='indexed')
+        timer = NativeSession(ROOT/'benchmarks/jpeg', allow_wide_cones=True)
+        initial = timer.evaluate(**opts)
+        self.assertFalse(initial['sparse_update'])
+        inc = timer.evaluate(**edit, **opts)
+        self.assertTrue(inc['sparse_update'])
+        self.assertFalse(inc['tns_cache_initialized'])
+        undo = timer.evaluate(**opts)
+        self.assertEqual(initial['timing'], undo['timing'])
+        gradient_error(undo['gradients'], initial['gradients'])
+        full = timer.evaluate(**edit, full=True, objective='tns', reverse='resident', gradient_format='indexed')
+        self.assertFalse(full['sparse_update'])
+        self.assertEqual(inc['timing'], full['timing'])
+        gradient_error(inc['gradients'], full['gradients'])

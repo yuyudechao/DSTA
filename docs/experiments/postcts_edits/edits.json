@@ -1,0 +1,2162 @@
+{
+  "blob_merge": {
+    "bypass": {
+      "delete_buffers": [
+        "wire12"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "60a9581eee7492f6a131c03313990802f3458b6779ae47ecc40010bf50079533",
+      "bypass": "3259d2f30e6864db432809ed2f5f131c66cf11cdf6f6d26fc0f45f753ac4915c",
+      "insert": "18f346219a58f06123c09be7baa23eaa89a5811f65fd0a98e177d67008a11a33",
+      "size": "a2f33dc4e9cf9503e30397f5be9ec47d8b7846f07a632c4eed7132cc3cd83c56"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_07477_",
+          "new_net": "dsta_split",
+          "position": [
+            60021,
+            41850
+          ],
+          "sinks": [
+            "_16052_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net12",
+    "size": {
+      "resizes": {
+        "_16050_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_07477_",
+    "source": "_05930_",
+    "use": "SIGNAL"
+  },
+  "ch_intrinsics_nolatches": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout44"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "f5b0f02531515a57e3df35a13876db38718fafdca8561030a460f95507c720b7",
+      "bypass": "9eee21837b94e1636c0884d7e468b12f3d1d085c7a0efc52fb359ace87342b0b",
+      "insert": "247f7780d7e17c1ab3f098ecab6ad2669844dfec5004a6e37323902c74a7eb62",
+      "size": "847107a6da4089af394c520e72c4b7b4582f8397965f87dc94d12846b37e126b"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_1038_",
+          "new_net": "dsta_split",
+          "position": [
+            15093,
+            5130
+          ],
+          "sinks": [
+            "_1772_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "AND3x1_ASAP7_75t_R",
+    "out": "net44",
+    "size": {
+      "resizes": {
+        "_1772_": "AND3x2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_1039_",
+    "source": "net45",
+    "use": "SIGNAL"
+  },
+  "diffeq1": {
+    "bypass": {
+      "delete_buffers": [
+        "wire11"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "45ed339cd8eff49e52cefbbeae56901577b0db1e36d1b89450caaf9ebb4c90f8",
+      "bypass": "3157c3fc99308eeaab72819a9d86d71adbb50f6c580cdf3b46a9d97d88b87157",
+      "insert": "6b9f01bcdc4446fb3f3647ad4c7b6fa1ed6a6414dbe11ea7866ef9a77559984d",
+      "size": "affb33188ed6916fae4469788c85470c99aaf93bfc0a48ae307b4ebe67606071"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_00399_",
+          "new_net": "dsta_split",
+          "position": [
+            11745,
+            30915
+          ],
+          "sinks": [
+            "_09136_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net11",
+    "size": {
+      "resizes": {
+        "_08924_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_07931_",
+    "source": "_08345_",
+    "use": "SIGNAL"
+  },
+  "diffeq2": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout111"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "61f1fe98b3dc8ed3dfeb1ddd089a973e7f048d6eab66becfe60ae99874326671",
+      "bypass": "475583ada2592d36c71ebd6637571f131f92f7064dc9aef4943f52c08535785a",
+      "insert": "787703940f55a11e49eb6f00e2eacf77cece1c2c81a36b0ea6b5307683da0981",
+      "size": "5896edbc36ac76e232f5ac225a93de5077664d70a1b3dbb36218cf7a433c7ce4"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_06332_",
+          "new_net": "dsta_split",
+          "position": [
+            17604,
+            18765
+          ],
+          "sinks": [
+            "_08627_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net111",
+    "size": {
+      "resizes": {
+        "_08626_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_06332_",
+    "source": "dxport[0]",
+    "use": "SIGNAL"
+  },
+  "dynamic_node": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout197"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "bb71d6ef3d6787e252b9727985544225b5a095d18b3ad07726b4e98fa8e875cf",
+      "bypass": "407664802b049906a83a350d225d348814a4433efa04f61569dff3d9b0da1cbf",
+      "insert": "f29b30998c6a0d70762be559f370363ee8e0f416ef1f2d885fe7b4cfdd3876a5",
+      "size": "41d4914303fd771ed5e8530b501972f791533002b342bc5f4a45400761aeafcb"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "net197",
+          "new_net": "dsta_split",
+          "position": [
+            29133,
+            62505
+          ],
+          "sinks": [
+            "_11577_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND4xp25_ASAP7_75t_R",
+    "out": "net197",
+    "size": {
+      "resizes": {
+        "_16651_": "NAND4xp75_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_04740_",
+    "source": "net199",
+    "use": "SIGNAL"
+  },
+  "gcd": {
+    "bypass": {
+      "delete_buffers": [
+        "load_slew3"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "a57808ebfa755e1bcd283153babdf48903534b641a2cac75fee3eb4e29f5f49e",
+      "bypass": "d46a4047c3ae3d83d675e5d90b337cc6fee1e084616783c756e2e5c55d532c3f",
+      "insert": "0dc76fb67eb67b996a44c35a02aa98746d148baaa0d58633e536b8b3e6c09fb1",
+      "size": "16deae99332e351a4b0427103c43bf7c4bd954d12ae857e7865b6e41216b8d46"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_150_",
+          "new_net": "dsta_split",
+          "position": [
+            9936,
+            6885
+          ],
+          "sinks": [
+            "_329_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net3",
+    "size": {
+      "resizes": {
+        "_380_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_187_",
+    "source": "_187_",
+    "use": "SIGNAL"
+  },
+  "mkPktMerge": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout715"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "0bfe020e1ce5a0c4474572f374e218ac944a7505f67df9788b88c0779a3306ae",
+      "bypass": "c9eab64d97ccb38482893f3e32d5a7176b2d8620ac8e8e45a01a9352cc8dfa25",
+      "insert": "db7879a62cf450de273944e6b8852eb7415c0a308cc9d08ff1e56fb2ca29e595",
+      "size": "38ee8be34849279e92a6623b6366e679312400551f292274740cb0f1df086595"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_27075_",
+          "new_net": "dsta_split",
+          "position": [
+            28134,
+            53190
+          ],
+          "sinks": [
+            "_47514_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net715",
+    "size": {
+      "resizes": {
+        "_47513_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_27075_",
+    "source": "_15858_",
+    "use": "SIGNAL"
+  },
+  "mkSMAdapter4B": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout237"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "035fe4f0525a0cfb50581b821a6efb5d86682522556f47083d353d28df8d9edb",
+      "bypass": "691a04f4a6da25db5fbf2a4002df94a6fe94bfe92170497069e4453a943d0188",
+      "insert": "055bfa57163c29f27a276f273e5bc179aa5333f9b7c75e16542d98532c59e615",
+      "size": "0f900ee589f74d94665beebfb722bbda289b1f2e013de9e91345ec67d33fa549"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_03328_",
+          "new_net": "dsta_split",
+          "position": [
+            33021,
+            37935
+          ],
+          "sinks": [
+            "_07804_/D"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net237",
+    "size": {
+      "resizes": {
+        "_07803_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_03328_",
+    "source": "_00123_",
+    "use": "SIGNAL"
+  },
+  "or1200": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout565"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "9593c91b3c8da7ee6d5639a2950035ea5ef1b9e48295d1bc2f1a71239afcfaff",
+      "bypass": "06688080e648cc1660104f5d9f3745b09930df7e29f7df63cf78d85e164ed8b0",
+      "insert": "3bfedb115ae60e4adb4d0a811d61e5a24b8ebf93bef78debe5048f21f992e8b1",
+      "size": "cd3cd6fc089472342603d6d59d97492375e03a53a7d145f90ca968042174eb5e"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_12466_",
+          "new_net": "dsta_split",
+          "position": [
+            31536,
+            48600
+          ],
+          "sinks": [
+            "_18037_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "net565",
+    "size": {
+      "resizes": {
+        "_18033_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_12466_",
+    "source": "_12483_",
+    "use": "SIGNAL"
+  },
+  "picorv32": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout319"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "9286b6d872557610b44208242b7f5ba4984f361e0288754363029245121e7472",
+      "bypass": "ce7ee9562fdfcc31b3a3073986db674f746b340560e891265541a41432b22785",
+      "insert": "839a952ea19486b3542e7c5adce2bec3764a0b0c37749ec1f6d95355b7e13428",
+      "size": "390341e5eb969abe62b522010ed0a7ed63a53d7df3a42dd5463775543c31405f"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_09573_",
+          "new_net": "dsta_split",
+          "position": [
+            31806,
+            37800
+          ],
+          "sinks": [
+            "_29125_/D"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net319",
+    "size": {
+      "resizes": {
+        "_27706_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_08522_",
+    "source": "_08522_",
+    "use": "SIGNAL"
+  },
+  "raygentop_nolatches": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout1787"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "bba0db390fd544774b4e7ed3f8c4d0f90001d97fed76b9e6c2aac66a1a35474c",
+      "bypass": "6bc367d710272341a721ba6aa819657208f7334af3c791831024089f386d2000",
+      "insert": "1f4fb0eebf40109c592ca07ef3550e2089a71c070f9a456890617d61e3b5f3db",
+      "size": "e81695b4b94ec2b8ffa7f244db2af12ae4640e5b0a88a303cae1c8917c1f3eb9"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_23558_",
+          "new_net": "dsta_split",
+          "position": [
+            35586,
+            59670
+          ],
+          "sinks": [
+            "fanout1787/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "net1787",
+    "size": {
+      "resizes": {
+        "_39919_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_23558_",
+    "source": "_23558_",
+    "use": "SIGNAL"
+  },
+  "riscv32i": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout299"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "1bfb74de4589c3f958d88eec627325f0f7dab06d3117cb951c7b6a6bee6ac7f4",
+      "bypass": "edd46e013527e21374d2e67831131d8e40386fb93da30b250f926c13214b00a0",
+      "insert": "dd01172db2db820122b3eca9f7e17af1fdc4d20b8461cdf6364c352cd4df00f3",
+      "size": "19243d47eb6f0a0aa447a362530a31dc1c3203be1e80f2128a7c34b643405810"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_04621_",
+          "new_net": "dsta_split",
+          "position": [
+            19467,
+            36855
+          ],
+          "sinks": [
+            "_10309_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net299",
+    "size": {
+      "resizes": {
+        "_10271_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_04621_",
+    "source": "net301",
+    "use": "SIGNAL"
+  },
+  "s1196": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "08646c23dde9308955cb9a1fa69fb0f257208ebd3c7b9ceb76baf644a7a90ea9",
+      "bypass": "f8c22578c1eb04beeba06cca6ebc00e07bec83a4ca4d8fee1b196b1d00750ca0",
+      "insert": "e34b7d3378429885fb91a8d5f92eea097f0b4cb712be922550809b037b7d3032",
+      "size": "f145e5c9d6b84852cfc17e2da40987a41efde4c0b3cdab88b9b8974c61e47f57"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_046_",
+          "new_net": "dsta_split",
+          "position": [
+            8532,
+            5265
+          ],
+          "sinks": [
+            "_304_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_303_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_046_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s1238": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "2d19793b8fb1174464cc6f4f848153af4a820f17d2d537752e10cfab0fd6490e",
+      "bypass": "079a7eea716023aab44d513b3ab0a48dd74142454d5ca1054173a246b25da777",
+      "insert": "9303a83b506f075634cef77777fa7d2bac51719232e4bc3405101211ff7e3cf7",
+      "size": "0e1514a49142681490992c932f5cc8dcf9fafcfff8059058a2c3be896fa2b986"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_056_",
+          "new_net": "dsta_split",
+          "position": [
+            6561,
+            7290
+          ],
+          "sinks": [
+            "_343_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_366_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_081_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s13207": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout5"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "89c6bd9e0a61902452593f9ecba42cdcb37573015fdaa348e116169e67f5a3db",
+      "bypass": "d517015c79bb4a4894cfac013d71214c96dedeafeeb308698853b3948e8c7e2f",
+      "insert": "812fecfcc5db68be15bc7ca919cea3735ecb8d03a9a35c84385de9b99e631d1d",
+      "size": "a42502c86cec0d63db9033d00f9417c83ec09a83845a38a9bea8c9e6bd860fb0"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_0584_",
+          "new_net": "dsta_split",
+          "position": [
+            16956,
+            10800
+          ],
+          "sinks": [
+            "_2830_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net5",
+    "size": {
+      "resizes": {
+        "_2806_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_0584_",
+    "source": "blif_reset_net",
+    "use": "SIGNAL"
+  },
+  "s1423": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout1"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "ec103c30dcdc9675aab8dec2bb95b9c4bb8572184918c776a10ebb93efa91029",
+      "bypass": "dc0f00fd2cd48a14b1fa09af4f911929321a6e4d5b3872e4fcd89018c84d7ba4",
+      "insert": "b9c82f09d9d4ce23fb13b57fa708c200e6b9f010ca3d1cd2ef1d55121812497e",
+      "size": "5b30709bd8524894069f4951db199064d53b8d73e965971057517ce5ae52ea84"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_253_",
+          "new_net": "dsta_split",
+          "position": [
+            8964,
+            4455
+          ],
+          "sinks": [
+            "_572_/A2"
+          ]
+        }
+      ]
+    },
+    "old_master": "INVx1_ASAP7_75t_R",
+    "out": "net1",
+    "size": {
+      "resizes": {
+        "_481_": "INVx2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_175_",
+    "source": "blif_reset_net",
+    "use": "SIGNAL"
+  },
+  "s1488": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "4a9f2e22eef41b7c827ce13b401a73694ea3b1ea9e48194fcf960e5c08d49d41",
+      "bypass": "a68f8bc733bfb5ef473dd24516f2d67408a7a4fae860e5419c3b72628e6713b6",
+      "insert": "a53a47b5458d8c171ed7ddeb410b52ed63df9c7040ca8598e49462d9b01ce21b",
+      "size": "20be69cec866b58a96e8861d1e7fc3520c47846b6a9482ac866962214f040bd7"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_259_",
+          "new_net": "dsta_split",
+          "position": [
+            6561,
+            3780
+          ],
+          "sinks": [
+            "_323_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_318_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_259_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s1494": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "e75ce9f45bba02e175b300995690873ce77d698bb076d988ed53de8f50d057b6",
+      "bypass": "2b5b2a7a84775d75a3dabf06e5498ded0e29a047a49e3da79ad4fc216de63ef5",
+      "insert": "e6f688a5e4b1a3cffa495185225329e58bf18c80cf8f24beaf2416097b5e905d",
+      "size": "2dd3e649c1440f61a557db90bb4b709fee05dd3938d574fb0be899f9e4ef123b"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_026_",
+          "new_net": "dsta_split",
+          "position": [
+            8721,
+            8505
+          ],
+          "sinks": [
+            "_365_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_361_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_026_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s15850": {
+    "bypass": {
+      "delete_buffers": [
+        "load_slew6"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "699b7cbe41cfaaea2fa7d740aeaaf4932af91023fac5adcf8b550fabdeb8cf22",
+      "bypass": "dea2eaee779c4f79899b6e3858fac1fb5f69e48cae9e65d5786a5dbd221cf517",
+      "insert": "0648f85560791c12da93902ef4fedc483b6f0cfecf8eafff9623807addd6d089",
+      "size": "fb2313949a5652d93d0cfed57338b549af3283d017d376741126ceff3be296ae"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_0142_",
+          "new_net": "dsta_split",
+          "position": [
+            12339,
+            7425
+          ],
+          "sinks": [
+            "_3316_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "INVx1_ASAP7_75t_R",
+    "out": "net6",
+    "size": {
+      "resizes": {
+        "_3319_": "INVx2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_0337_",
+    "source": "net4",
+    "use": "SIGNAL"
+  },
+  "s208_1": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "b8c82300c442ed7fd091f6686f1e7ebec70060ca2a84a68423de1a7e64d9f176",
+      "bypass": "cc4099e6c734548d90bd1057e449b5f4eef71178631bddf331a1f2e5854a4415",
+      "insert": "29f4e16c9f1a4ccd261322abb04708f6adef7180d2a63de5efc14c8d781a541d",
+      "size": "a81f081a3895ddc5cade7d7f10411e6c767668f60f79339cd86c5f550d2443f8"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_025_",
+          "new_net": "dsta_split",
+          "position": [
+            2322,
+            3645
+          ],
+          "sinks": [
+            "_060_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_079_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "I112",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s27": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "b51bc5d8d4b39d01b1210c6d727068af7c410707d485a855047a8269e8e04351",
+      "bypass": "3c1f51e53494889dc3c801b24dddb896046321629078b7c23974d174edc50b24",
+      "insert": "03111ddafa8c7d98266015e2ad8a26cafd2c3497795b30d49302738e3feed8c4",
+      "size": "d414eb39fc75dcf121b84874d41085122bd387f1b0db16ddbbb3070d09b159ea"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "G13",
+          "new_net": "dsta_split",
+          "position": [
+            2457,
+            3375
+          ],
+          "sinks": [
+            "_26_/D"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_22_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "G13",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s298": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "bec85b1e34dc74ae5da943d6d67e8636245319df3d76e44d6ee2e23e9ef96bf6",
+      "bypass": "93af6225c8d0a9ada304b612c9dd4db582d0279fd12f3ea2562502f56698245a",
+      "insert": "26e4310e8517bb9be60581b86650d00b9a2045d66dfa58ef5be1fd128e77cb4f",
+      "size": "17135de56618e306e6734cd76c2ad0ad97397d3f93d33d320645acb81d6fae46"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_043_",
+          "new_net": "dsta_split",
+          "position": [
+            4482,
+            3915
+          ],
+          "sinks": [
+            "_096_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_093_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_041_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s344": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "2a445aef22fc5e03d8bc4f0a480d7b40d7b6ff44c7a135a2e7fb18ab3a39a9bc",
+      "bypass": "f16b8cd7dbc9fda7a6f146062e7989d8314aa160877b5ed4dc3f84811baff195",
+      "insert": "083f022fe9cd8e5d146d3f825ac093459b8a88fd4c9b9f647a8947b5aa2f6448",
+      "size": "16bfe553a619eafe49c395e7117bddb0989e2ff5d093d1ec1c2b3b268c013205"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_061_",
+          "new_net": "dsta_split",
+          "position": [
+            5562,
+            3105
+          ],
+          "sinks": [
+            "_104_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND3xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_103_": "NAND3x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_061_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s349": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "f0dc787b1e94f50d6839c3770e0e64d8064076a443a317b1195b84a7ac3d3d59",
+      "bypass": "e0097b7d54cfce05104646164ffe559fef50b15dcceb0d5523da175c0975f80a",
+      "insert": "dd2daf44b43ca4fad4cd17cd44fe1589719c3fb3a0cb99e95027c72f05b76090",
+      "size": "5adf0daa87ba846ab83464e8d0e4319f4bd283b02a9326404a316e02fce900c3"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_066_",
+          "new_net": "dsta_split",
+          "position": [
+            5076,
+            3645
+          ],
+          "sinks": [
+            "_111_/A2"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND3xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_107_": "NAND3x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_064_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s382": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "716f65c552018851ae9d380974e1eb0824d01ebe690ed967a5ded95dc37242c5",
+      "bypass": "e713c04b7ca974ac25cde57d3da317d29248ebeeba55ac9626a263b147c77859",
+      "insert": "bb882128cdc346ca140b81ab7d86f88e2d366122d4068dad49861a639e1425d3",
+      "size": "0d81932c862e6a7ef88361dadbf719baa9fbc80e993bf98480b67d6b2d7f089b"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_080_",
+          "new_net": "dsta_split",
+          "position": [
+            7236,
+            3915
+          ],
+          "sinks": [
+            "_125_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_135_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_088_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s386": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "cad7331c400a29db51b5319ad75d56ecae55306f65bffb6676ca02cde3aaed6a",
+      "bypass": "8473610dbbd7f296555351c230bf7b5e20beaf33f304149a7f3075e690fa7cc2",
+      "insert": "7a28a3f5ebedd9a476f82980f58f23e73c51d3d8a887cd510a97bf3af938a9d7",
+      "size": "73fb845424b761047953ac647cc730a7858cef5923301179fadeab7bf230f5df"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_025_",
+          "new_net": "dsta_split",
+          "position": [
+            3267,
+            4995
+          ],
+          "sinks": [
+            "_096_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_085_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_025_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s400": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "e1558dda3ed771504a68a070594ad7f6464173954ee040ff73ddb578d47f7bf7",
+      "bypass": "7a464e07dcdc004feb2e4adaaee3b07120161b48d94d112426a5c57ec3f77e02",
+      "insert": "bfb0f6de15eb34004d92aab814d23fa49f69a52371526177c33ce0ef6431a730",
+      "size": "0e7feb1f1910270ce14c894cb5e146616c02ee7d11e5f8751f6ef15217020fbf"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_083_",
+          "new_net": "dsta_split",
+          "position": [
+            7479,
+            3240
+          ],
+          "sinks": [
+            "_150_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_145_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_080_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s420_1": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "ec161461adf3bebeaa6eb1c741e20f6e6e04b860c469156928c8dfb12fad1fd4",
+      "bypass": "91824ae4dfa316113ce04e52bdf240e59d923aec378e739c4969930c6739cb1b",
+      "insert": "4b93b56328093c0b416ba10e8f1b8967926e6525ff30e0e8e52838fd47a7a15b",
+      "size": "8af1088c9a4481631780ea2a898e303bc3730f2ece26336bfc1181b60658d5ca"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_079_",
+          "new_net": "dsta_split",
+          "position": [
+            4374,
+            3105
+          ],
+          "sinks": [
+            "_125_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_125_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_080_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s444": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "203b754336f5d8aa5c4abd277bc72e156c9440511c9fdb0f538c24071c6dd7bd",
+      "bypass": "1bfe5f7117a462cc935aafb362edf057d5f3818c651f15967a36b52c24cd0ff2",
+      "insert": "73ff984a625dd0294e6c958a2ca94339bc82c4d06c0e4dbff5fb0a3161a8e5cd",
+      "size": "65abbdbf9bdc38cc1a5c00bd26b66ce962a89eb95d8920874e845b8976bb3eb4"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_090_",
+          "new_net": "dsta_split",
+          "position": [
+            7020,
+            4185
+          ],
+          "sinks": [
+            "_134_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_123_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_082_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s510": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "d55389de9b75b07266d90bc90c04c2eb62b4c15a7a4448a806a7ca17c1281850",
+      "bypass": "ccf0217dd3ec3ecd0ef5f36b484ea4251349d01dfa2dd9d040e6675f30987007",
+      "insert": "4432c5ca40f798e57d0f96b73b513d7cbf61112cb465a2d3ba2d1fbbe116e58c",
+      "size": "7b7dc91238f7ea636679979898823c1b3ef63df56fdfee3bc5ba9372b7ee3946"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_079_",
+          "new_net": "dsta_split",
+          "position": [
+            3483,
+            4590
+          ],
+          "sinks": [
+            "_135_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_138_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_083_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s526": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "c8f05cdfe54ec9419067c14e50cbff0d66442afaa52132578a909a07ae0777c6",
+      "bypass": "faa8ea75b1d433d46d6118ea2a0d610a4eb1995dbf5fe682102d83de5479c29a",
+      "insert": "01249e6832a76b9bc6b033fd707b89d231ad6656a4457e10fdf041fdf4607368",
+      "size": "36e6fe8d50aea867338dc019d736e99df14e967f3a7ba21593b0686779d0f104"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_087_",
+          "new_net": "dsta_split",
+          "position": [
+            7344,
+            5940
+          ],
+          "sinks": [
+            "_135_/A2"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_145_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_045_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s526n": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "5df9b898e8b05fc9405568c833f36d6a3156f0872108844f78758a9b22b9fde9",
+      "bypass": "4d67f8e4cf984dcf99d2547ad5609d4eeb8b7623355cab68931ccff28e4481d7",
+      "insert": "47ac8dcbaf340bb73b683395d5f0f634bfee5198cdaf385123a5ef780953b895",
+      "size": "2fa1f5a94b1d9224bdad6a1ff1254bc91cd735bde9619562e3fa7f9707a108df"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_085_",
+          "new_net": "dsta_split",
+          "position": [
+            6939,
+            5130
+          ],
+          "sinks": [
+            "_132_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_145_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_047_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s5378": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout2"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "dad94744f646766a961f6bd2a7142494cf0775190331052dba5a2b8df378451a",
+      "bypass": "3c57e28d598be9a0a98e483194777575c2795e71efe27042461e87dbf442579c",
+      "insert": "0a442d7fe60940f734e2bb0bae97922097b93b85eff770c64b0de638ecf80f78",
+      "size": "308cb36a05c6bd01d4bcca8956362292ec602d0d8a4daf002971bc9f18eed0b0"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "n1945gat",
+          "new_net": "dsta_split",
+          "position": [
+            14769,
+            10125
+          ],
+          "sinks": [
+            "_0990_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND4xp25_ASAP7_75t_R",
+    "out": "net2",
+    "size": {
+      "resizes": {
+        "_1002_": "NAND4xp75_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_0462_",
+    "source": "net3",
+    "use": "SIGNAL"
+  },
+  "s641": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "2e6b0e84f44fa4f0f920512010242d63f0dbb0df50da59cd8539736461a2fa70",
+      "bypass": "fd7729213d26717f95c0e2a623855f742f222bb88e70168a2905722849313da2",
+      "insert": "9789091d62552e570c2c1ffffc8ecd8b8cbd34c5837c3d4c6a76ec0662323c9d",
+      "size": "d6d093882711e27b9068910338ad7100e6ef199019c3a155c2119c7cf0b50819"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_050_",
+          "new_net": "dsta_split",
+          "position": [
+            4428,
+            4320
+          ],
+          "sinks": [
+            "_136_/A1"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND3xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_126_": "NAND3x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_049_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s713": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_0__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "83361c4696ba51188e68216a927b2fcfba40b41b18c78f8b82c89b783e751adf",
+      "bypass": "63e43eaca44423f52c8f6cb99472f417a79be8e8f05ac187bdf346e069ccc2d8",
+      "insert": "9d9e1f2c0c682a2d81a076c0d2c237635d43c2cfea438f9232c35256d097ed90",
+      "size": "06184dcc544602bdabf926bca16c33171278c0ffa6f44f83149199c06c26ea3d"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_051_",
+          "new_net": "dsta_split",
+          "position": [
+            5562,
+            4320
+          ],
+          "sinks": [
+            "_139_/D"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND3xp33_ASAP7_75t_R",
+    "out": "clknet_1_0__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_226_": "NAND3x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_050_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s820": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "07bda0926a301a88f080d3c208e6475e5b2dfbd7b8681c2028b15a8bcdcf06ed",
+      "bypass": "7e7fefd19e5fbcaeb50b0775f7d07dcdb843c30060ba6dc667264dbdfaa18f92",
+      "insert": "2aac4e6d88a009aaddd4bd1a8ae278870c2b0c0c0b5aa0e2e7b36fab72f7ad14",
+      "size": "b497285ec7f1f542353d34414d5d283b9997a5f9be0b69a2d524f63b7fd61218"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_089_",
+          "new_net": "dsta_split",
+          "position": [
+            5778,
+            3240
+          ],
+          "sinks": [
+            "_138_/C"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_137_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_089_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s832": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "250b78af20c6802a121d51dc353846d3e385d849d7dcd2ad59e12b837d9fcc81",
+      "bypass": "3162494f6922a44eed597aafd703879c4017105a33041a0bf4e79b99ec571e3a",
+      "insert": "c00b935428ae73cb3f414eb136ac8a2e9a6e48b03922ebf502b79873bcba9102",
+      "size": "89e1bd168a88d6301cfd800ab6423f1c205bb3b021f5b3b65b669d9ed71b2717"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_092_",
+          "new_net": "dsta_split",
+          "position": [
+            6372,
+            3375
+          ],
+          "sinks": [
+            "_144_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_143_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_092_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s838_1": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_2_2__f_blif_clk_net"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "05657ce37860987410f42ecf5986e9d699c5f45083656a7a2b11a6c2ee3365c5",
+      "bypass": "9346c045438ff9b74cea971b7d8b6cb7aeb8fd87b3e7f103aa22b59aa639d4e3",
+      "insert": "2b712a177a07c2a867ba8f2b6ced82f30f8f3ee6a76764e0a0b6d601038b439d",
+      "size": "ced1032e2c7fb68c424ab23939f32783bf5d927f186e2338e32ec239bcb77e8d"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_090_",
+          "new_net": "dsta_split",
+          "position": [
+            3294,
+            8235
+          ],
+          "sinks": [
+            "_227_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_2_2__leaf_blif_clk_net",
+    "size": {
+      "resizes": {
+        "_227_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_091_",
+    "source": "clknet_0_blif_clk_net",
+    "use": "CLOCK"
+  },
+  "s9234_1": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout5"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "ce523d8c0ec72e878b7899c9209225bb739cf394bc7520e97362c99409985367",
+      "bypass": "a5bda04cc72f2a852708c74106366fcbc55594ddf661f5cc48f148a0584c46a9",
+      "insert": "99d8ca8caa6e59b6b3f0e0f84738bf0889160cdc6423eea2fcc73b69a87be08e",
+      "size": "6e7cec2aab7f12b77d1553dbd442a2729dab74c8c505d6d10c69451801698999"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_0317_",
+          "new_net": "dsta_split",
+          "position": [
+            15066,
+            4320
+          ],
+          "sinks": [
+            "_0850_/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net5",
+    "size": {
+      "resizes": {
+        "_0912_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_0377_",
+    "source": "blif_reset_net",
+    "use": "SIGNAL"
+  },
+  "sha": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout47"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "6fa2d62cb924cda2d9d47ff97b739a7ec78c841256c564edbdaeb953035ed63e",
+      "bypass": "11cafb10dfbe778641501c2ec21abf8a681722e38c91ee022ab7be231d30b0f4",
+      "insert": "f96debf6e93dc2f16f6747a6aa5a80f7cbfb71a21a71efd33b9f9fb41cab820a",
+      "size": "14dc5a1fe1f3c5ea2a566e13655b41698f97c42a23ec15ce43f3dc53be495aa3"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_01948_",
+          "new_net": "dsta_split",
+          "position": [
+            20682,
+            15930
+          ],
+          "sinks": [
+            "fanout48/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "net47",
+    "size": {
+      "resizes": {
+        "_05216_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_01945_",
+    "source": "net48",
+    "use": "SIGNAL"
+  },
+  "spi": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_1_1__f_clk"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "a3a3e33d489a4c227351e869fcd9b501c1a3197729a4b15f741bab743c90def6",
+      "bypass": "2873f47c933966046312fba95e48e56797db492ea531f32a42cbe98097df1c10",
+      "insert": "6f4ebdc6e441e54b057ba34b2fe222acb653e62c41dfccf65415fc7ee1406fae",
+      "size": "c4cbfc1d0f957fa2ba42e62a161ab3473216ee8978b4c042740f517285d7d78c"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_096_",
+          "new_net": "dsta_split",
+          "position": [
+            6966,
+            5535
+          ],
+          "sinks": [
+            "_163_/D"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "clknet_1_1__leaf_clk",
+    "size": {
+      "resizes": {
+        "_146_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_054_",
+    "source": "clknet_0_clk",
+    "use": "CLOCK"
+  },
+  "spree": {
+    "bypass": {
+      "delete_buffers": [
+        "clkbuf_leaf_1147_clk"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "f4b9860c02051aeae10b81ed6e2e94cefcf6fea0fd935faa604758a8bc70cd2e",
+      "bypass": "1093fc5fc242df1c8a82f511f58cb6829e23d8100f6ec5b379bae4ba34b7fc85",
+      "insert": "db432fe52ef1198bbfc2d4fa619a8a2e9624f12d442e3ed804d55e49ec298727",
+      "size": "b2a08956175d44137b466c480953dc76c062de4bccef5986da990f904dfb8849"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_101318_",
+          "new_net": "dsta_split",
+          "position": [
+            118692,
+            139860
+          ],
+          "sinks": [
+            "_214911_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "XOR2xp5_ASAP7_75t_R",
+    "out": "clknet_leaf_1147_clk",
+    "size": {
+      "resizes": {
+        "_214976_": "XOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_101386_",
+    "source": "clknet_10_419_0_clk",
+    "use": "CLOCK"
+  },
+  "spree-buffered": {
+    "bypass": {
+      "delete_buffers": [
+        "split_buf_2202"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "8d13b778f3091eb23f120073cd612ea5d6d5414cc3575e5e306bc84c3a2d0798",
+      "bypass": "48066e66eab9f2e0bc32d6ac4aa0ccfb976291e135563c6722a26255052d9255",
+      "insert": "f1c7ebd4763efab0e64f9a66f1fa820044db775b1ec98bc8fc94173988c557e2",
+      "size": "193504a37233e45c15d29fec01d92095616127c845cab205c19e46d26edf6dca"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_101318_",
+          "new_net": "dsta_split",
+          "position": [
+            118692,
+            139860
+          ],
+          "sinks": [
+            "_214911_/B"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "split_net_2202",
+    "size": {
+      "resizes": {
+        "_214900_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_101312_",
+    "source": "_000117_",
+    "use": "SIGNAL"
+  },
+  "stereovision0": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout516"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "740bfa28b878235a8433fcc413cd6d004dc006c11b24d5d71e7d83f6af670349",
+      "bypass": "c63ed9b3e7898f63769a2cf2681df2af377a50c5a25a87390c9ca9e05fa2bd43",
+      "insert": "53d3e0fd1347a36659aecb8a5f7c32a86b18ba45741d043c993edf6fff188056",
+      "size": "ce082991d543094c47cf36565f05a0d76e29200fc9a532c95619d6eb0cb36469"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_00306_",
+          "new_net": "dsta_split",
+          "position": [
+            18765,
+            38745
+          ],
+          "sinks": [
+            "fanout545/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "NAND2xp33_ASAP7_75t_R",
+    "out": "net516",
+    "size": {
+      "resizes": {
+        "_41443_": "NAND2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_26833_",
+    "source": "_00480_",
+    "use": "SIGNAL"
+  },
+  "stereovision1": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout397"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "df84dc15a848c54895fabdc96d94ccf60201df1a28d9d3d6145b57693b1a1450",
+      "bypass": "0471de6c32c4d0990eac80581adad01f24813881e665929aad4fec25d77730c3",
+      "insert": "ae09688aeaea170d5daea104efe71b047697be17eb55421ac81017b3b0487863",
+      "size": "4cfb63c024e7168f4ed56789e70bb55f2f592655a59c601b62173300da0040a4"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "port_bus_2to1_1_inst.vidin_new_data_scld_1_2to3_left",
+          "new_net": "dsta_split",
+          "position": [
+            131112,
+            71145
+          ],
+          "sinks": [
+            "fanout246/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "INVx1_ASAP7_75t_R",
+    "out": "net397",
+    "size": {
+      "resizes": {
+        "_090516_": "INVx2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "port_bus_2to1_1_inst.vidin_new_data_scld_1_2to3_left",
+    "source": "net412",
+    "use": "SIGNAL"
+  },
+  "stereovision2": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout365"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "97bff3f521332073c6ef907b4710a71db6a8e51c43992fd5a9edd9124157aeed",
+      "bypass": "4237e66d06936585c5aa88bf124b6fcf6583ecefe737b7e4aaac48170721900c",
+      "insert": "573a07275fd968b93d3a44822228b533a481c89e81ce07e030de17560f7be134",
+      "size": "913e46e864794a31bd396bf524b6438949729fda5591cdb0ced7fdaf69226f91"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_014695_",
+          "new_net": "dsta_split",
+          "position": [
+            212031,
+            93420
+          ],
+          "sinks": [
+            "fanout597/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "INVx1_ASAP7_75t_R",
+    "out": "net365",
+    "size": {
+      "resizes": {
+        "_152358_": "INVx2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "v_nd_s1_left",
+    "source": "_014691_",
+    "use": "SIGNAL"
+  },
+  "tpu": {
+    "bypass": {
+      "delete_buffers": [
+        "fanout182"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "57b037e1eebed368dbf9237fe4d338fe4bc9f02daea2ba9c1603a71ffc771cfa",
+      "bypass": "e19401cab6d0525012a528444831dd248ef28bee5ec5de1417a4e462a80883a0",
+      "insert": "f50025679989fa8860d2aec6d98c8d666ef43798743867ad39a1767a79412177",
+      "size": "85d64affc7ea871d35535d37f99c2a527f1d33433c370eabf7c6ddf3e6feaa78"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "net182",
+          "new_net": "dsta_split",
+          "position": [
+            92691,
+            6750
+          ],
+          "sinks": [
+            "fanout161/A"
+          ]
+        }
+      ]
+    },
+    "old_master": "INVx1_ASAP7_75t_R",
+    "out": "net182",
+    "size": {
+      "resizes": {
+        "_42484_": "INVx2_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_40122_",
+    "source": "_40122_",
+    "use": "SIGNAL"
+  },
+  "uart": {
+    "bypass": {
+      "delete_buffers": [
+        "load_slew1"
+      ]
+    },
+    "delete": {
+      "delete_buffers": [
+        "dsta_buf"
+      ]
+    },
+    "hashes": {
+      "base": "f4eb056b3cfd4d10df7e39d5157e09828a0a6bc7714f7cff54ee33a79936763b",
+      "bypass": "6602cf8869f658f7f66954b3f1e4a0dafd4b946dddcc3325f90890ebeb516c9f",
+      "insert": "8fafc227193e4fd49abe6b4bc7b54c1908fb215c585f1a20f2c5f99b9e68198a",
+      "size": "623bdbea26ee3b3093efd4e94da39cddc0d436ae2899f66c6da5f6c3399efc5b"
+    },
+    "insert": {
+      "insert_buffers": [
+        {
+          "instance": "dsta_buf",
+          "master": "BUFx2_ASAP7_75t_R",
+          "net": "_201_",
+          "new_net": "dsta_split",
+          "position": [
+            11448,
+            11340
+          ],
+          "sinks": [
+            "_483_/A1"
+          ]
+        }
+      ]
+    },
+    "old_master": "NOR2xp33_ASAP7_75t_R",
+    "out": "net1",
+    "size": {
+      "resizes": {
+        "_566_": "NOR2x1_ASAP7_75t_R"
+      }
+    },
+    "size_net": "_270_",
+    "source": "_205_",
+    "use": "SIGNAL"
+  }
+}

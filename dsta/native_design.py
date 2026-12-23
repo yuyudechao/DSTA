@@ -206,11 +206,16 @@ class NativeSession:
     cuda_graph enables CUDA Graph scheduling of incremental TNS pullbacks.
     Reserve buffer_capacity inserted buffers for net edits.
     Use def_path to load that DEF without rewriting the design manifest.
+    For scalar validation, allow_wide_cones keeps the incremental schedule
+    even when more than a third of the graph is dirty. Initial evaluation
+    and explicit full=True still run full sweeps. Batch limits are unchanged.
     """
     def __init__(self, design, scene='TC', workers=4, device=0, cache_dir=None,
-                 record_predecessors=False, *, def_path=None, buffer_capacity=64, cuda_graph=True):
+                 record_predecessors=False, *, def_path=None, buffer_capacity=64, cuda_graph=True,
+                 allow_wide_cones=False):
         net, _, rc, tech, cfg, _, _ = inputs(Path(design), scene, workers, Path(cache_dir or ROOT/'cache/graphs'))
         self.device = device
+        cfg["allow_wide_cones"] = allow_wide_cones
         cfg["cuda_graph"] = cuda_graph
         cfg["record_predecessors"] = record_predecessors
         cfg["buffer_capacity"] = buffer_capacity

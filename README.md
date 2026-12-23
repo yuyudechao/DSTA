@@ -2,6 +2,8 @@
 
 [外部 post-CTS 对照报告](docs/postcts.md)覆盖 47 个新设计、48 份布局、144 个工艺角场景。报告给出 DSTA 与 OpenSTA 的[逐项误差](docs/experiments/postcts/accuracy.csv)、[运行时间](docs/experiments/postcts/wall_tc.csv)、大误差原因和复现步骤。
 
+[Post-CTS 编辑与梯度验证](docs/postcts_edits.md)覆盖 576 次换门、插入或删除缓冲器的测试，包含增量与全量 DSTA、OpenSTA 的误差和耗时，以及 TNS 梯度的有限差分验证。
+
 ## 使用方法
 
 在 Linux 上准备 Python、Tcl/Tk、支持 CUDA 的 PyTorch、C++17 编译器和 NVCC。以下命令编译引擎并使用默认设置分析 AES。

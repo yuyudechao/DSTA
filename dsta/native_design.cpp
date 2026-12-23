@@ -324,7 +324,7 @@ struct Config {
     bool no_pi_hold, no_macro_hold, budget;
     string electrical = "edge";
     bool graph_slew=true, dense=false, share_clock=true, record=false, indexed=false;
-    bool cuda_graph=true;
+    bool cuda_graph=true, allow_wide_cones=false;
     int buffer_capacity=0;
     string reverse="auto";
     double data_slew=0.;
@@ -335,6 +335,7 @@ struct Config {
     map<int,double> shifts;
     double pi, out_req, unc[2], slew, load, budgets[3];
     explicit Config(py::dict d) {
+        if(d.contains("allow_wide_cones")) allow_wide_cones=d["allow_wide_cones"].cast<bool>();
         if(d.contains("cuda_graph")) cuda_graph=d["cuda_graph"].cast<bool>();
         if(d.contains("buffer_capacity")) buffer_capacity=d["buffer_capacity"].cast<int>();
         require(buffer_capacity>=0 && buffer_capacity<=INT_MAX/4,"Invalid buffer capacity");
@@ -1346,7 +1347,8 @@ struct DirtyCone {
     bool sparse=false, indexed=false;
     vector<unsigned char> seen;
     vector<int> queue;
-    void build(const Graph& g,const Schedule& s,const vector<int>& roots,bool electrical,bool upload=true) {
+    void build(const Graph& g,const Schedule& s,const vector<int>& roots,bool electrical,bool upload=true,
+               bool allow_wide=false) {
         sparse=indexed=false;
         if (!roots.empty() && seen.empty()) seen.resize(2*g.pins.size());
         for (int v:queue) seen[v]=0;
@@ -1362,7 +1364,8 @@ struct DirtyCone {
             if (k>=0) {
                 slots.push_back(k);
                 edges+=s.row[k+1]-s.row[k];
-                if(edges>size_t(g.base_arcs)/3 && g.base_arcs>256) return;
+                // Keep the scalar diagnostic override separate from batch memory limits.
+                if(!allow_wide && edges>size_t(g.base_arcs)/3 && g.base_arcs>256) return;
             }
             s.fanout(v,electrical,[&](int d,bool){visit(d);});
         }
@@ -2325,7 +2328,7 @@ struct Prepared {
         upload(edges_changed,shifts->p);
         cone.sparse=cone.indexed=false;
         if(!full && !clocks.empty() && cfg.graph_slew && cfg.electrical=="edge")
-            cone.build(g,s,roots,!electrical.valid);
+            cone.build(g,s,roots,!electrical.valid,true,cfg.allow_wide_cones);
 
         // Topology and clock ancestry survive compatible edits. Only clock
         // values and the derived check operands depend on the changed arcs.

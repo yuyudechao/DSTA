@@ -86,7 +86,10 @@ def build(work, name, top, clock, period, files):
     for i, path in enumerate(files):
         shutil.copyfile(path, dest/f'rtl{i}.v')
     inputs = ' '.join(f'rtl{i}.v' for i in range(len(files)))
-    if files[0].is_relative_to(work/'vtr'):
+    # Even unused RAM modules change Yosys's internal numbering. Match
+    # the original source lists used for the published post-CTS layouts.
+    no_ram = {'sha', 'diffeq1', 'blob_merge', 'stereovision0', 'stereovision1', 'stereovision2'}
+    if files[0].is_relative_to(work/'vtr') and name not in no_ram:
         # VTR distributes these synthesizable RAM definitions separately.
         primitives = (work/'vtr/vtr_flow/primitives.v').read_text()
         ram = re.findall(r'^module (?:single|dual)_port_ram\b.*?^endmodule', primitives, re.M | re.S)
